@@ -1,0 +1,14 @@
+{
+  "name": "autotube-flow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automated HTML video rendering and YouTube publishing pipeline",
+  "type": "module",
+  "scripts": {
+    "render": "node src/render.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "playwright": "^1.57.0"
+  }
+}

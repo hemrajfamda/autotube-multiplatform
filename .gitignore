@@ -1,32 +1,12 @@
-# Secrets & credentials (NEVER commit)
 .env
 .env.*
 !.env.example
-*.session
-*.session-journal
-service_account*.json
-client_secret*.json
+secrets/
+credentials.json
 token.json
-
-# Temporary media downloads
-tmp_downloads/
+node_modules/
+dist/
+temp/
+renders/
 *.mp4
-*.mov
-*.mkv
-
-# Python artifacts
-__pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-env/
-.pytest_cache/
-.coverage
-htmlcov/
-
-# OS & editor files
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
+*.log
