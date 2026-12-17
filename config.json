@@ -1,0 +1,50 @@
+{
+  "project_name": "AutoTube MultiPlatform Automation",
+  "timezone": "Asia/Kolkata",
+  "queue_mode": "scheduled",
+  "schedule_slots": [
+    "09:00",
+    "13:00",
+    "15:00",
+    "18:00"
+  ],
+  "continuous_mode_delay_seconds": 60,
+  "max_jobs_per_run": 1,
+  "max_retries": 3,
+  "retry_backoff_minutes": 15,
+  "stale_processing_timeout_minutes": 45,
+  "sheet_name": "queue",
+  "settings_sheet_name": "settings",
+  "temp_download_dir": "tmp_downloads",
+  "telegram_bot_api_max_bytes": 20971520,
+  "platforms": {
+    "youtube": true,
+    "instagram": true,
+    "facebook": true
+  },
+  "youtube": {
+    "privacy_status": "public",
+    "category_id": "22",
+    "default_description": "Uploaded automatically via AutoTube MultiPlatform Automation.",
+    "default_tags": [
+      "shorts",
+      "video",
+      "autotube"
+    ],
+    "made_for_kids": false
+  },
+  "instagram": {
+    "share_to_feed": true,
+    "poll_interval_seconds": 10,
+    "max_poll_attempts": 30,
+    "cleanup_hosted_media_after_publish": true
+  },
+  "facebook": {
+    "resumable_threshold_bytes": 52428800,
+    "chunk_size_bytes": 10485760
+  },
+  "media_host": {
+    "provider": "cloudinary",
+    "folder": "autotube_temp"
+  }
+}
