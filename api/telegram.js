@@ -1,4 +1,3 @@
-
 import crypto from "node:crypto";
 
 const OWNER = process.env.GITHUB_OWNER || "hemrajfamda";
@@ -48,8 +47,8 @@ export default async function handler(req, res) {
     return res.status(401).send("Unauthorized");
   }
 
-  if (!process.env.GITHUB_TOKEN) {
-    return res.status(500).json({ ok: false, error: "GitHub token missing" });
+  if (!process.env.AUTOTUBE_DISPATCH_TOKEN) {
+    return res.status(500).json({ ok: false, error: "GitHub dispatch token missing" });
   }
 
   try {
@@ -86,7 +85,7 @@ export default async function handler(req, res) {
       method: "POST",
       headers: {
         Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+        Authorization: `Bearer ${process.env.AUTOTUBE_DISPATCH_TOKEN}`,
         "X-GitHub-Api-Version": "2022-11-28",
         "Content-Type": "application/json"
       },
