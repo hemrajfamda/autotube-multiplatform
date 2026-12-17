@@ -1,3 +1,4 @@
+
 name: AutoTube MultiPlatform - Direct MP4 YouTube Upload
 
 on:
@@ -128,6 +129,27 @@ jobs:
           echo "hashtags=$HASHTAGS" >> "$GITHUB_OUTPUT"
           echo "visibility=$VISIBILITY" >> "$GITHUB_OUTPUT"
 
+      - name: Telegram - GitHub received request
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          curl -fsS -X POST \
+            "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=📥 AutoTube: GitHub तक वीडियो का अनुरोध पहुँच गया है। Workflow Run: ${RUN_ID}. अब डाउनलोड शुरू होगा।"
+
+      - name: Telegram - Download started
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -fsS -X POST \
+            "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=⏳ AutoTube: Telegram से Original MP4 डाउनलोड शुरू हो रहा है।"
+
       - name: Download original MP4 from Telegram
         id: download
         env:
@@ -207,8 +229,40 @@ jobs:
           echo "duration=$(cat output/duration.txt)" >> "$GITHUB_OUTPUT"
           echo "Original MP4 downloaded without rendering or music mixing."
 
+      - name: Telegram - Download successful
+        if: success() && steps.download.outcome == 'success'
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -fsS -X POST \
+            "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=✅ AutoTube: Telegram से वीडियो सफलतापूर्वक डाउनलोड हो गई। अब YouTube Upload की तैयारी होगी।"
+
+      - name: Telegram - Download failed
+        if: failure() && steps.download.outcome == 'failure'
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -fsS -X POST \
+            "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=❌ AutoTube: GitHub तक अनुरोध पहुँच गया, लेकिन Telegram से वीडियो डाउनलोड नहीं हुई। GitHub Actions में Download original MP4 from Telegram का लॉग देखें।"
+
       - name: Install YouTube API package
         run: npm install --no-save googleapis
+
+      - name: Telegram - YouTube upload started
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -fsS -X POST \
+            "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=📤 AutoTube: YouTube पर वीडियो अपलोड शुरू हो रहा है।"
 
       - name: Upload original MP4 to YouTube
         id: youtube_upload
@@ -314,6 +368,7 @@ jobs:
           YOUTUBE_URL: ${{ steps.youtube_upload.outputs.youtube_url }}
           VIDEO_TITLE: ${{ steps.prepare.outputs.title }}
           UPLOAD_ERROR: ${{ steps.youtube_upload.outputs.upload_error }}
+          DOWNLOAD_OUTCOME: ${{ steps.download.outcome }}
 
         run: |
           set -e
@@ -325,8 +380,10 @@ jobs:
 
           if [ -n "$YOUTUBE_URL" ]; then
             MSG="✅ AutoTube: Video uploaded\n\n${VIDEO_TITLE}\n\n${YOUTUBE_URL}"
+          elif [ "$DOWNLOAD_OUTCOME" = "failure" ]; then
+            MSG="❌ AutoTube: Telegram MP4 download failed. GitHub Actions Download step log देखें।"
           else
-            MSG="❌ AutoTube: Upload failed\n${UPLOAD_ERROR}"
+            MSG="❌ AutoTube: YouTube upload failed\n${UPLOAD_ERROR}"
           fi
 
           jq -n \
