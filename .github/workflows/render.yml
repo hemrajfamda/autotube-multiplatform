@@ -1,429 +1,79 @@
 
-name: AutoTube MultiPlatform - Queue Direct MP4 Upload
+name: Telegram Video to GitHub
 
 on:
-  workflow_dispatch:
-    inputs:
-      job_id:
-        description: "Job ID"
-        required: false
-        type: string
-      file_id:
-        description: "Telegram file ID"
-        required: false
-        type: string
-      telegram_chat_id:
-        description: "Source chat ID"
-        required: false
-        type: string
-      telegram_message_id:
-        description: "Source message ID"
-        required: false
-        type: string
-      file_name:
-        description: "MP4 filename"
-        required: false
-        type: string
-        default: "video.mp4"
-      file_size:
-        description: "File size bytes"
-        required: false
-        type: string
-      title:
-        description: "YouTube title"
-        required: false
-        type: string
-      description:
-        description: "YouTube description"
-        required: false
-        type: string
-      hashtags:
-        description: "Hashtags"
-        required: false
-        type: string
-      visibility:
-        description: "public/unlisted/private"
-        required: false
-        type: string
-        default: "unlisted"
-
   repository_dispatch:
     types: [telegram_video_upload]
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  upload:
+  save-video:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
 
     steps:
-      - name: Prepare payload
-        id: prep
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download video from Telegram
         env:
-          EVENT: ${{ github.event_name }}
-
-          I_JOB: ${{ inputs.job_id }}
-          I_FILE: ${{ inputs.file_id }}
-          I_CHAT: ${{ inputs.telegram_chat_id }}
-          I_MSG: ${{ inputs.telegram_message_id }}
-          I_NAME: ${{ inputs.file_name }}
-          I_SIZE: ${{ inputs.file_size }}
-          I_TITLE: ${{ inputs.title }}
-          I_DESC: ${{ inputs.description }}
-          I_HASH: ${{ inputs.hashtags }}
-          I_VIS: ${{ inputs.visibility }}
-
-          P_JOB: ${{ github.event.client_payload.job_id }}
-          P_FILE: ${{ github.event.client_payload.file_id }}
-          P_CHAT: ${{ github.event.client_payload.telegram_chat_id }}
-          P_MSG: ${{ github.event.client_payload.telegram_message_id }}
-          P_NAME: ${{ github.event.client_payload.file_name }}
-          P_SIZE: ${{ github.event.client_payload.file_size }}
-          P_TITLE: ${{ github.event.client_payload.title }}
-          P_DESC: ${{ github.event.client_payload.description }}
-          P_HASH: ${{ github.event.client_payload.hashtags }}
-          P_VIS: ${{ github.event.client_payload.visibility }}
-
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          FILE_ID: ${{ github.event.client_payload.file_id }}
+          ORIGINAL_NAME: ${{ github.event.client_payload.file_name }}
+          MESSAGE_ID: ${{ github.event.client_payload.telegram_message_id }}
         run: |
-          set -euo pipefail
+          set -e
 
-          if [ "$EVENT" = repository_dispatch ]; then
-            vals=(
-              "$P_JOB" "$P_FILE" "$P_CHAT" "$P_MSG"
-              "$P_NAME" "$P_SIZE" "$P_TITLE" "$P_DESC"
-              "$P_HASH" "$P_VIS"
-            )
-          else
-            vals=(
-              "$I_JOB" "$I_FILE" "$I_CHAT" "$I_MSG"
-              "$I_NAME" "$I_SIZE" "$I_TITLE" "$I_DESC"
-              "$I_HASH" "$I_VIS"
-            )
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$FILE_ID" ]; then
+            echo "Missing Telegram token or file_id"
+            exit 1
           fi
 
-          defaults=(
-            "run-$GITHUB_RUN_ID" "" "" ""
-            "video.mp4" "0" "AutoTube Video"
-            "" "" "unlisted"
-          )
+          FILE_INFO=$(curl -fsS \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getFile?file_id=${FILE_ID}")
 
-          keys=(
-            job_id file_id chat_id message_id
-            file_name file_size title description
-            hashtags visibility
-          )
+          FILE_PATH=$(echo "$FILE_INFO" | jq -r '.result.file_path // empty')
 
-          for i in "${!keys[@]}"; do
-            v="${vals[$i]:-${defaults[$i]}}"
-            printf '%s=%s\n' "${keys[$i]}" "$v" >> "$GITHUB_OUTPUT"
-          done
+          if [ -z "$FILE_PATH" ]; then
+            echo "Telegram file not found"
+            exit 1
+          fi
 
-      - name: Telegram - workflow started
-        env:
-          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TITLE: ${{ steps.prep.outputs.title }}
+          mkdir -p incoming-videos
 
+          SAFE_NAME=$(basename "${ORIGINAL_NAME:-video.mp4}")
+          SAFE_NAME=$(echo "$SAFE_NAME" | tr -cd 'A-Za-z0-9._-')
+          case "$SAFE_NAME" in
+            *.mp4|*.MP4) ;;
+            *) SAFE_NAME="video.mp4" ;;
+          esac
+
+          DEST="incoming-videos/${MESSAGE_ID:-$(date +%s)}-${SAFE_NAME}"
+
+          curl -fsSL \
+            "https://api.telegram.org/file/bot${TELEGRAM_BOT_TOKEN}/${FILE_PATH}" \
+            -o "$DEST"
+
+          if [ ! -s "$DEST" ]; then
+            echo "Downloaded file is empty"
+            exit 1
+          fi
+
+          echo "VIDEO_PATH=$DEST" >> "$GITHUB_ENV"
+          echo "Saved video: $DEST"
+
+      - name: Commit video to repository
         run: |
-          if [ -n "$BOT" ] && [ -n "$CHAT" ]; then
-            curl -sS -X POST \
-              "https://api.telegram.org/bot${BOT}/sendMessage" \
-              --data-urlencode "chat_id=$CHAT" \
-              --data-urlencode "text=📥 AutoTube GitHub Workflow शुरू: $TITLE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add incoming-videos/
+          if git diff --cached --quiet; then
+            echo "No new video to commit"
+            exit 1
           fi
 
-      - name: Download Telegram MP4 (Bot API small; Telethon fallback/large)
-        id: download
-        env:
-          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          API_ID: ${{ secrets.TELEGRAM_API_ID }}
-          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
-          SESSION: ${{ secrets.TELETHON_SESSION_STRING }}
-
-          FILE_ID: ${{ steps.prep.outputs.file_id }}
-          CHAT_ID: ${{ steps.prep.outputs.chat_id }}
-          MSG_ID: ${{ steps.prep.outputs.message_id }}
-          SIZE: ${{ steps.prep.outputs.file_size }}
-
-        run: |
-          set -euo pipefail
-
-          mkdir -p output
-
-          python3 -m pip install --break-system-packages telethon
-
-          if [ -n "$FILE_ID" ] && [ -n "$BOT" ] && {
-            [ "${SIZE:-0}" -eq 0 ] ||
-            [ "${SIZE:-0}" -le 20971520 ];
-          }; then
-
-            INFO=$(curl -fsS --retry 3 \
-              "https://api.telegram.org/bot${BOT}/getFile?file_id=${FILE_ID}" || true)
-
-            PATH_TG=$(echo "$INFO" |
-              jq -r '.result.file_path // empty' 2>/dev/null || true)
-
-            if [ -n "$PATH_TG" ]; then
-              curl -fL --retry 4 \
-                "https://api.telegram.org/file/bot${BOT}/${PATH_TG}" \
-                -o output/video.mp4 || rm -f output/video.mp4
-            fi
-          fi
-
-          if [ ! -s output/video.mp4 ]; then
-
-            test -n "$SESSION" &&
-            test -n "$API_ID" &&
-            test -n "$API_HASH" &&
-            test -n "$CHAT_ID" &&
-            test -n "$MSG_ID" || {
-              echo "Bot API failed/large file; Telethon credentials or source IDs missing"
-              exit 1
-            }
-
-            python3 - <<'PY'
-          import os, asyncio
-          from telethon import TelegramClient
-          from telethon.sessions import StringSession
-
-          async def main():
-              client = TelegramClient(
-                  StringSession(os.environ["SESSION"]),
-                  int(os.environ["API_ID"]),
-                  os.environ["API_HASH"]
-              )
-
-              await client.start()
-
-              msg = await client.get_messages(
-                  int(os.environ["CHAT_ID"]),
-                  ids=int(os.environ["MSG_ID"])
-              )
-
-              if not msg or not msg.media:
-                  raise RuntimeError("Source Telegram message has no media")
-
-              result = await msg.download_media(file="output/video.mp4")
-
-              await client.disconnect()
-
-              if not result:
-                  raise RuntimeError("Telethon download returned empty result")
-
-          asyncio.run(main())
-          PY
-
-          fi
-
-          test -s output/video.mp4
-
-          echo "Original MP4 downloaded; no render or music mix."
-
-      - name: Telegram - download failed
-        if: failure() && steps.download.outcome == 'failure'
-        env:
-          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
-
-        run: |
-          if [ -n "$BOT" ] && [ -n "$CHAT" ]; then
-            curl -sS -X POST \
-              "https://api.telegram.org/bot${BOT}/sendMessage" \
-              --data-urlencode "chat_id=$CHAT" \
-              --data-urlencode "text=❌ AutoTube MP4 डाउनलोड फेल। Bot API छोटे वीडियो के लिए; बड़ी वीडियो में Telethon Session, API ID/Hash और source message IDs जाँचें।"
-          fi
-
-      - name: Install YouTube package
-        run: npm install --no-save googleapis
-
-      - name: Upload MP4 to YouTube
-        id: yt
-
-        env:
-          CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-
-          TITLE: ${{ steps.prep.outputs.title }}
-          DESC: ${{ steps.prep.outputs.description }}
-          HASH: ${{ steps.prep.outputs.hashtags }}
-          VIS: ${{ steps.prep.outputs.visibility }}
-
-        run: |
-          node <<'NODE'
-          const fs = require("fs");
-          const { google } = require("googleapis");
-
-          const out = (k, v) =>
-            fs.appendFileSync(
-              process.env.GITHUB_OUTPUT,
-              `${k}=${String(v || "").replace(/[\r\n]+/g, " ").trim()}\n`
-            );
-
-          async function main() {
-            for (const k of [
-              "CLIENT_ID",
-              "CLIENT_SECRET",
-              "REFRESH_TOKEN"
-            ]) {
-              if (!process.env[k]) {
-                throw Error(k + " secret missing");
-              }
-            }
-
-            const title = (
-              process.env.TITLE || "AutoTube Video"
-            ).slice(0, 100);
-
-            const desc = process.env.DESC || "";
-
-            const hashes =
-              (process.env.HASH || "").match(/#[\p{L}\p{N}_]+/gu) || [];
-
-            const tags = [
-              ...new Set(hashes.map(x => x.slice(1)))
-            ].slice(0, 30);
-
-            const vis = [
-              "public",
-              "unlisted",
-              "private"
-            ].includes((process.env.VIS || "unlisted").toLowerCase())
-              ? (process.env.VIS || "unlisted").toLowerCase()
-              : "unlisted";
-
-            const auth = new google.auth.OAuth2(
-              process.env.CLIENT_ID,
-              process.env.CLIENT_SECRET
-            );
-
-            auth.setCredentials({
-              refresh_token: process.env.REFRESH_TOKEN
-            });
-
-            const yt = google.youtube({
-              version: "v3",
-              auth
-            });
-
-            const r = await yt.videos.insert({
-              part: ["snippet", "status"],
-
-              requestBody: {
-                snippet: {
-                  title,
-                  description: [
-                    desc,
-                    hashes.join(" ")
-                  ].filter(Boolean).join("\n\n"),
-                  categoryId: "22",
-                  tags
-                },
-
-                status: {
-                  privacyStatus: vis,
-                  selfDeclaredMadeForKids: false
-                }
-              },
-
-              media: {
-                mimeType: "video/mp4",
-                body: fs.createReadStream("output/video.mp4")
-              }
-            });
-
-            if (!r.data.id) {
-              throw Error("YouTube returned no video ID");
-            }
-
-            out(
-              "url",
-              "https://www.youtube.com/watch?v=" + r.data.id
-            );
-
-            out("error", "");
-          }
-
-          main().catch(e => {
-            console.error(e);
-            out("error", e.message);
-            process.exitCode = 1;
-          });
-          NODE
-
-      - name: Telegram - final result
-        if: always()
-        env:
-          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
-          URL: ${{ steps.yt.outputs.url }}
-          TITLE: ${{ steps.prep.outputs.title }}
-          ERROR: ${{ steps.yt.outputs.error }}
-          DL: ${{ steps.download.outcome }}
-
-        run: |
-          if [ -z "$BOT" ] || [ -z "$CHAT" ]; then
-            exit 0
-          fi
-
-          if [ -n "$URL" ]; then
-            MSG="✅ YouTube Upload सफल\n$TITLE\n$URL"
-          elif [ "$DL" = failure ]; then
-            MSG="❌ Telegram MP4 Download Failed। GitHub Actions Download log देखें।"
-          else
-            MSG="❌ YouTube Upload Failed\n$TITLE\n$ERROR"
-          fi
-
-          curl -sS -X POST \
-            "https://api.telegram.org/bot${BOT}/sendMessage" \
-            --data-urlencode "chat_id=$CHAT" \
-            --data-urlencode "text=$MSG"
-
-      - name: Report result to Apps Script Queue
-        if: always()
-        env:
-          RESULT_URL: ${{ secrets.AUTOTUBE_RESULT_WEBHOOK_URL }}
-          RESULT_SECRET: ${{ secrets.WEBHOOK_SECRET }}
-          JOB_ID: ${{ steps.prep.outputs.job_id }}
-          URL: ${{ steps.yt.outputs.url }}
-          ERROR: ${{ steps.yt.outputs.error }}
-          DL: ${{ steps.download.outcome }}
-
-        run: |
-          if [ -z "$RESULT_URL" ] || [ -z "$RESULT_SECRET" ]; then
-            echo "Queue result webhook secrets missing"
-            exit 0
-          fi
-
-          STATUS=failed
-
-          [ -n "$URL" ] && STATUS=success
-
-          [ "$DL" = failure ] &&
-            ERROR="Telegram MP4 download failed; check Actions download logs"
-
-          jq -n \
-            --arg secret "$RESULT_SECRET" \
-            --arg job "$JOB_ID" \
-            --arg status "$STATUS" \
-            --arg url "$URL" \
-            --arg error "$ERROR" \
-            '{result_secret:$secret,job_id:$job,status:$status,youtube_url:$url,error:$error}' \
-            > result.json
-
-          curl -sS -X POST \
-            "${RESULT_URL}?secret=${RESULT_SECRET}" \
-            -H "Content-Type: application/json" \
-            -d @result.json
-
-      - name: Upload temporary artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-
-        with:
-          name: autotube-${{ steps.prep.outputs.job_id }}
-          path: output/video.mp4
-          if-no-files-found: warn
-          retention-days: 1
+          git commit -m "Add Telegram video"
+          git push
