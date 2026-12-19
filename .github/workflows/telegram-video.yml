@@ -1,4 +1,3 @@
-
 name: Telegram Video Receiver
 
 on:
@@ -7,6 +6,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: telegram-video-receiver
+  cancel-in-progress: false
 
 jobs:
   receive-video:
@@ -97,6 +100,7 @@ jobs:
           fi
 
           git commit -m "Add Telegram video"
+          git pull --rebase
           git push
 
           echo "Video successfully saved in repository"
