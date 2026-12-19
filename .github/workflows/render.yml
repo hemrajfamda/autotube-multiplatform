@@ -1,115 +1,712 @@
 
-name: Telegram Video to GitHub
+name: AutoTube Flow - Cloud Renderer
 
 on:
-  repository_dispatch:
-    types: [telegram_video_upload]
   workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Video Job ID"
+        required: false
+        type: string
+      file_id:
+        description: "Telegram HTML File ID"
+        required: false
+        type: string
+      file_name:
+        description: "HTML File Name"
+        required: false
+        type: string
+      html_code:
+        description: "HTML Code from Telegram"
+        required: false
+        type: string
+      chat_id:
+        description: "Telegram Group Chat ID"
+        required: false
+        type: string
+      queue_mode:
+        description: "AutoTube Queue Mode"
+        required: false
+        type: string
+        default: "manual"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  save-video:
+  render:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
-      - name: Checkout repository
+      - name: Checkout project
         uses: actions/checkout@v4
 
-      - name: Notify Telegram - Processing Started
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg jq
+
+      - name: Install packages
+        run: npm install
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # ==========================================
+      # 1. PREPARE HTML INPUT
+      # ==========================================
+
+      - name: Prepare HTML input
+        id: prepare
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          CHAT_ID: ${{ github.event.client_payload.telegram_chat_id }}
-          FILE_ID: ${{ github.event.client_payload.file_id }}
+          TELEGRAM_BOT_TOKEN: ${{ inputs.queue_mode == 'queue' && secrets.NEW_TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
+          FILE_ID: ${{ inputs.file_id }}
+          HTML_CODE: ${{ inputs.html_code }}
+          REQUESTED_JOB_ID: ${{ inputs.job_id }}
+        run: |
+          mkdir -p input output
+
+          JOB_ID="${REQUESTED_JOB_ID:-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}}"
+          echo "job_id=$JOB_ID" >> "$GITHUB_OUTPUT"
+          echo "created_at=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
+
+          if [ -n "$HTML_CODE" ]; then
+            python3 - <<'PY'
+          import os
+          from pathlib import Path
+          Path("input/video.html").write_text(
+              os.environ["HTML_CODE"], encoding="utf-8"
+          )
+          PY
+
+          elif [ -n "$FILE_ID" ]; then
+            if [ -z "$TELEGRAM_BOT_TOKEN" ]; then
+              echo "Telegram bot token is missing"
+              exit 1
+            fi
+
+            FILE_INFO=$(curl -fsS \
+              "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getFile?file_id=${FILE_ID}")
+
+            FILE_PATH=$(echo "$FILE_INFO" | jq -r '.result.file_path // empty')
+
+            if [ -z "$FILE_PATH" ]; then
+              echo "Telegram file path not found"
+              exit 1
+            fi
+
+            curl -fsS \
+              "https://api.telegram.org/file/bot${TELEGRAM_BOT_TOKEN}/${FILE_PATH}" \
+              -o input/video.html
+
+          else
+            echo "No Telegram input provided"
+            cp test-video.html input/video.html
+          fi
+
+          if [ ! -s input/video.html ]; then
+            echo "HTML input is empty"
+            exit 1
+          fi
+
+          if [ "$(wc -c < input/video.html)" -gt 20971520 ]; then
+            echo "HTML input exceeds 20 MB"
+            exit 1
+          fi
+
+          echo "HTML input prepared successfully."
+
+      # ==========================================
+      # 2. RENDER MP4 VIDEO
+      # ==========================================
+
+      - name: Render MP4
+        id: render_video
+        run: |
+          node src/render.js input/video.html output/video.mp4 60
+
+          if [ ! -s output/video.mp4 ]; then
+            echo "Video rendering failed: MP4 not found"
+            exit 1
+          fi
+
+          echo "Video rendering completed."
+
+      # ==========================================
+      # 3. SEND VIDEO TO TELEGRAM
+      # ==========================================
+
+      - name: Send MP4 to Telegram Group
+        id: telegram_delivery
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ inputs.queue_mode == 'queue' && secrets.NEW_TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ inputs.queue_mode == 'queue' && inputs.chat_id || secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ -z "$CHAT_ID" ]; then
-            echo "Telegram chat ID missing. Notification skipped."
-          elif [ -z "$FILE_ID" ]; then
-            curl -sS -X POST \
-              "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-              --data-urlencode "chat_id=$CHAT_ID" \
-              --data-urlencode "text=GitHub trigger mila, lekin video file_id nahi mila. Upload failed."
-            echo "FILE_ID is missing."
-          else
-            curl -sS -X POST \
-              "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-              --data-urlencode "chat_id=$CHAT_ID" \
-              --data-urlencode "text=Brother, GitHub par video pahunch gayi hai. Video ki processing shuru ho gayi hai. 🎬"
+            echo "Telegram chat_id is missing"
+            exit 1
           fi
 
-      - name: Download video from Telegram
+          if [ ! -s output/video.mp4 ]; then
+            echo "MP4 file not found"
+            exit 1
+          fi
+
+          RESPONSE=$(curl -sS \
+            -X POST \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" \
+            -F "chat_id=${CHAT_ID}" \
+            -F "video=@output/video.mp4;type=video/mp4" \
+            -F "caption=AutoTube Flow: Rendering completed.")
+
+          echo "$RESPONSE" | jq '{ok: .ok, description: .description}'
+          echo "$RESPONSE" | jq -e '.ok == true' > /dev/null
+
+          echo "Telegram delivery completed."
+
+      # ==========================================
+      # 4. INSTALL YOUTUBE API
+      # ==========================================
+
+      - name: Install YouTube API package
+        run: npm install --no-save googleapis
+
+      # ==========================================
+      # 5. YOUTUBE UPLOAD WITH SEO METADATA
+      # ==========================================
+
+      - name: Upload MP4 to YouTube and Notify Telegram
+        id: youtube_upload
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          FILE_ID: ${{ github.event.client_payload.file_id }}
-          ORIGINAL_NAME: ${{ github.event.client_payload.file_name }}
-          MESSAGE_ID: ${{ github.event.client_payload.telegram_message_id }}
+          TELEGRAM_BOT_TOKEN: ${{ inputs.queue_mode == 'queue' && secrets.NEW_TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ inputs.queue_mode == 'queue' && inputs.chat_id || secrets.TELEGRAM_CHAT_ID }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          HTML_FILE_NAME: ${{ inputs.file_name }}
         run: |
-          set -e
+          node <<'NODE'
+          const fs = require("fs");
+          const path = require("path");
+          const { google } = require("googleapis");
 
-          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$FILE_ID" ]; then
-            echo "Missing Telegram token or file_id"
-            exit 1
-          fi
+          // =====================================
+          // GITHUB OUTPUT
+          // =====================================
 
-          FILE_INFO=$(curl -fsS \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getFile?file_id=${FILE_ID}")
+          function setOutput(name, value) {
+            const safe = String(value ?? "")
+              .replace(/[\r\n]+/g, " ")
+              .trim();
 
-          FILE_PATH=$(echo "$FILE_INFO" | jq -r '.result.file_path // empty')
+            fs.appendFileSync(
+              process.env.GITHUB_OUTPUT,
+              `${name}=${safe}\n`
+            );
+          }
 
-          if [ -z "$FILE_PATH" ]; then
-            echo "Telegram file not found"
-            exit 1
-          fi
+          // =====================================
+          // READ HTML META TAGS
+          // =====================================
 
-          mkdir -p incoming-videos
+          function getMeta(html, name) {
+            const tags = html.match(/<meta\b[^>]*>/gi) || [];
 
-          SAFE_NAME=$(basename "${ORIGINAL_NAME:-video.mp4}")
-          SAFE_NAME=$(echo "$SAFE_NAME" | tr -cd 'A-Za-z0-9._-')
+            for (const tag of tags) {
+              const nameMatch = tag.match(
+                /\bname\s*=\s*["']([^"']+)["']/i
+              );
 
-          case "$SAFE_NAME" in
-            *.mp4|*.MP4) ;;
-            *) SAFE_NAME="video.mp4" ;;
-          esac
+              const propertyMatch = tag.match(
+                /\bproperty\s*=\s*["']([^"']+)["']/i
+              );
 
-          DEST="incoming-videos/${MESSAGE_ID:-$(date +%s)}-${SAFE_NAME}"
+              const key = (
+                nameMatch?.[1] ||
+                propertyMatch?.[1] ||
+                ""
+              ).toLowerCase();
 
-          curl -fsSL \
-            "https://api.telegram.org/file/bot${TELEGRAM_BOT_TOKEN}/${FILE_PATH}" \
-            -o "$DEST"
+              if (key === name.toLowerCase()) {
+                const content = tag.match(
+                  /\bcontent\s*=\s*["']([^"']*)["']/i
+                );
 
-          if [ ! -s "$DEST" ]; then
-            echo "Downloaded file is empty"
-            exit 1
-          fi
+                return content ? content[1].trim() : "";
+              }
+            }
 
-          echo "Saved video: $DEST"
+            return "";
+          }
 
-      - name: Commit video to repository
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          // =====================================
+          // READ AUTOTUBE SEO JSON
+          // =====================================
 
-          git add incoming-videos/
+          function getMetadata(html) {
+            const match = html.match(
+              /<script\b(?=[^>]*\bid\s*=\s*["']youtube-seo-metadata["'])[^>]*>([\s\S]*?)<\/script>/i
+            );
 
-          if git diff --cached --quiet; then
-            echo "No new video to commit"
-            exit 1
-          fi
+            if (match) {
+              try {
+                return JSON.parse(match[1].trim());
+              } catch (error) {
+                console.error(
+                  "SEO JSON parsing failed:",
+                  error.message
+                );
+              }
+            }
 
-          git commit -m "Add Telegram video"
-          git push
+            return {};
+          }
 
-      - name: Notify Telegram - Video Saved
+          // =====================================
+          // CLEAN AND EXTRACT HASHTAGS
+          // =====================================
+
+          function extractHashtags(value) {
+            const matches =
+              String(value || "").match(/#[\p{L}\p{N}_]+/gu) || [];
+
+            const seen = new Set();
+
+            return matches.filter(tag => {
+              const key = tag.toLowerCase();
+
+              if (seen.has(key)) return false;
+
+              seen.add(key);
+              return true;
+            }).slice(0, 30);
+          }
+
+          // =====================================
+          // PREPARE YOUTUBE TITLE
+          // =====================================
+
+          function makeTitle(originalTitle, hashtags) {
+            let title = String(
+              originalTitle || "AutoTube Flow Short"
+            ).trim();
+
+            const titleHashtags = hashtags
+              .filter(tag => !title.toLowerCase().includes(tag.toLowerCase()))
+              .slice(0, 3);
+
+            const suffix = titleHashtags.length
+              ? " " + titleHashtags.join(" ")
+              : "";
+
+            if (title.length + suffix.length <= 100) {
+              return title + suffix;
+            }
+
+            const available = 100 - suffix.length;
+
+            return (
+              title.slice(0, Math.max(0, available)).trimEnd() +
+              suffix
+            );
+          }
+
+          // =====================================
+          // PREPARE DESCRIPTION
+          // =====================================
+
+          function makeDescription(descriptionText, hashtags) {
+            let description = String(
+              descriptionText || "Created with AutoTube Flow."
+            ).trim();
+
+            const missingHashtags = hashtags.filter(
+              tag => !description.toLowerCase().includes(tag.toLowerCase())
+            );
+
+            if (missingHashtags.length > 0) {
+              description +=
+                "\n\n" + missingHashtags.join(" ");
+            }
+
+            return description.slice(0, 5000);
+          }
+
+          // =====================================
+          // TELEGRAM NOTIFICATION
+          // =====================================
+
+          async function notifyTelegram(message) {
+            try {
+              const token = process.env.TELEGRAM_BOT_TOKEN;
+              const chatId = process.env.TELEGRAM_CHAT_ID;
+
+              if (!token || !chatId) {
+                console.error(
+                  "Telegram notification secrets are missing"
+                );
+                return;
+              }
+
+              const response = await fetch(
+                `https://api.telegram.org/bot${token}/sendMessage`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json"
+                  },
+                  body: JSON.stringify({
+                    chat_id: chatId,
+                    text: message,
+                    disable_web_page_preview: false
+                  })
+                }
+              );
+
+              const result = await response.json();
+
+              if (!result.ok) {
+                console.error(
+                  "Telegram notification failed:",
+                  result.description
+                );
+              }
+            } catch (error) {
+              console.error(
+                "Telegram notification error:",
+                error.message
+              );
+            }
+          }
+
+          // =====================================
+          // MAIN YOUTUBE UPLOAD
+          // =====================================
+
+          async function uploadVideo() {
+            console.log("Reading HTML SEO metadata...");
+
+            const html = fs.readFileSync(
+              "input/video.html",
+              "utf8"
+            );
+
+            const metadata = getMetadata(html);
+
+            // TITLE
+            const htmlTitle =
+              html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]
+                ?.trim() || "";
+
+            const fileName = path.basename(
+              process.env.HTML_FILE_NAME || "AutoTube-Video.html",
+              path.extname(process.env.HTML_FILE_NAME || "AutoTube-Video.html")
+            );
+
+            const originalTitle =
+              metadata.title ||
+              getMeta(html, "youtube-title") ||
+              getMeta(html, "title") ||
+              htmlTitle ||
+              fileName ||
+              "AutoTube Flow Short";
+
+            // DESCRIPTION
+            const descriptionText =
+              metadata.description ||
+              getMeta(html, "youtube-description") ||
+              getMeta(html, "description") ||
+              "Created with AutoTube Flow.";
+
+            // HASHTAGS
+            const hashtagSource =
+              metadata.hashtags ||
+              getMeta(html, "youtube-hashtags") ||
+              "";
+
+            const hashtags = extractHashtags(hashtagSource);
+
+            // FINAL TITLE
+            const title = makeTitle(
+              originalTitle,
+              hashtags
+            );
+
+            // FINAL DESCRIPTION
+            const description = makeDescription(
+              descriptionText,
+              hashtags
+            );
+
+            // YOUTUBE TAGS
+            const metadataTags = Array.isArray(metadata.tags)
+              ? metadata.tags
+              : [];
+
+            const cleanTags = [
+              ...new Set([
+                ...hashtags.map(tag => tag.replace(/^#/, "")),
+                ...metadataTags.map(tag =>
+                  String(tag).replace(/^#/, "").trim()
+                ).filter(Boolean)
+              ])
+            ].filter(Boolean);
+
+            // YouTube tags total length limit
+            const youtubeTags = [];
+            let totalTagLength = 0;
+
+            for (const tag of cleanTags) {
+              const nextLength = totalTagLength + tag.length;
+
+              if (youtubeTags.length >= 30 || nextLength > 450) {
+                break;
+              }
+
+              youtubeTags.push(tag);
+              totalTagLength += tag.length;
+            }
+
+            // SAVE OUTPUTS
+            setOutput("title", title);
+            setOutput("hashtags", hashtags.join(" "));
+            setOutput("youtube_url", "");
+            setOutput("visibility", "public");
+            setOutput("upload_error", "");
+
+            // CHECK SECRETS
+            const required = [
+              "YOUTUBE_CLIENT_ID",
+              "YOUTUBE_CLIENT_SECRET",
+              "YOUTUBE_REFRESH_TOKEN"
+            ];
+
+            for (const name of required) {
+              if (!process.env[name]) {
+                throw new Error(name + " is missing");
+              }
+            }
+
+            if (!fs.existsSync("output/video.mp4")) {
+              throw new Error("MP4 file not found");
+            }
+
+            // LOG SEO INFORMATION
+            console.log("--------------------------------");
+            console.log("AUTOTUBE SEO INFORMATION");
+            console.log("--------------------------------");
+
+            console.log("Original title:", originalTitle);
+            console.log("Final title:", title);
+            console.log("Description:", description);
+            console.log("Hashtags:", hashtags);
+            console.log("YouTube tags:", youtubeTags);
+
+            console.log("--------------------------------");
+
+            // GOOGLE OAUTH
+            const oauth2Client = new google.auth.OAuth2(
+              process.env.YOUTUBE_CLIENT_ID,
+              process.env.YOUTUBE_CLIENT_SECRET
+            );
+
+            oauth2Client.setCredentials({
+              refresh_token: process.env.YOUTUBE_REFRESH_TOKEN
+            });
+
+            const youtube = google.youtube({
+              version: "v3",
+              auth: oauth2Client
+            });
+
+            // UPLOAD VIDEO
+            console.log("Starting YouTube upload...");
+
+            const response = await youtube.videos.insert({
+              part: ["snippet", "status"],
+
+              requestBody: {
+                snippet: {
+                  title: title,
+                  description: description,
+                  categoryId: "22",
+                  tags: youtubeTags
+                },
+
+                status: {
+                  privacyStatus: "public",
+                  selfDeclaredMadeForKids: false
+                }
+              },
+
+              media: {
+                mimeType: "video/mp4",
+                body: fs.createReadStream(
+                  "output/video.mp4"
+                )
+              }
+            });
+
+            const videoId = response.data.id;
+
+            if (!videoId) {
+              throw new Error(
+                "YouTube did not return a video ID"
+              );
+            }
+
+            const videoUrl =
+              `https://www.youtube.com/watch?v=${videoId}`;
+
+            setOutput("youtube_url", videoUrl);
+
+            console.log("--------------------------------");
+            console.log("YOUTUBE UPLOAD SUCCESSFUL");
+            console.log("Video URL:", videoUrl);
+            console.log("--------------------------------");
+
+            // TELEGRAM SUCCESS NOTIFICATION
+            await notifyTelegram(
+              "✅ AutoTube Flow: YouTube Upload Successful!\n\n" +
+              "🎬 Title: " + title + "\n\n" +
+              "🏷 Hashtags: " +
+              (hashtags.join(" ") || "None") +
+              "\n\n🌍 Visibility: Public\n\n" +
+              "🔗 YouTube Link:\n" + videoUrl
+            );
+          }
+
+          // =====================================
+          // ERROR HANDLING
+          // =====================================
+
+          uploadVideo().catch(async error => {
+            console.error(
+              "YouTube upload failed:",
+              error.message
+            );
+
+            setOutput(
+              "upload_error",
+              error.message
+            );
+
+            await notifyTelegram(
+              "❌ AutoTube Flow: YouTube Upload Failed!\n\n" +
+              "Error: " + error.message +
+              "\n\nMP4 may already have been delivered to Telegram."
+            );
+
+            process.exitCode = 1;
+          });
+          NODE
+
+      # ==========================================
+      # 6. SEND VIDEO RECORD TO DASHBOARD
+      # ==========================================
+
+      - name: Send video record to AutoTube Dashboard
+        if: always()
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          CHAT_ID: ${{ github.event.client_payload.telegram_chat_id }}
+          DASHBOARD_WEBHOOK_URL: ${{ secrets.DASHBOARD_WEBHOOK_URL }}
+          DASHBOARD_WEBHOOK_SECRET: ${{ secrets.DASHBOARD_WEBHOOK_SECRET }}
+          JOB_ID: ${{ steps.prepare.outputs.job_id }}
+          CREATED_AT: ${{ steps.prepare.outputs.created_at }}
+          VIDEO_TITLE: ${{ steps.youtube_upload.outputs.title }}
+          VIDEO_HASHTAGS: ${{ steps.youtube_upload.outputs.hashtags }}
+          YOUTUBE_URL: ${{ steps.youtube_upload.outputs.youtube_url }}
+          VISIBILITY: ${{ steps.youtube_upload.outputs.visibility }}
+          UPLOAD_ERROR: ${{ steps.youtube_upload.outputs.upload_error }}
+          RENDER_OUTCOME: ${{ steps.render_video.outcome }}
+          TELEGRAM_OUTCOME: ${{ steps.telegram_delivery.outcome }}
+          YOUTUBE_OUTCOME: ${{ steps.youtube_upload.outcome }}
+          FILE_NAME: ${{ inputs.file_name }}
         run: |
-          if [ -n "$CHAT_ID" ]; then
-            curl -sS -X POST \
-              "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-              --data-urlencode "chat_id=$CHAT_ID" \
-              --data-urlencode "text=Video GitHub Repository ke incoming-videos folder mein successfully save ho gayi hai. ✅"
-          else
-            echo "Chat ID missing. Success notification skipped."
+          if [ -z "$DASHBOARD_WEBHOOK_URL" ] || [ -z "$DASHBOARD_WEBHOOK_SECRET" ]; then
+            echo "Dashboard secrets are missing"
+            exit 1
           fi
+
+          TITLE="${VIDEO_TITLE:-${FILE_NAME:-AutoTube Video}}"
+
+          if [ "$RENDER_OUTCOME" = "success" ] && \
+             [ "$TELEGRAM_OUTCOME" = "success" ] && \
+             [ "$YOUTUBE_OUTCOME" = "success" ]; then
+            STATUS="success"
+          else
+            STATUS="failed"
+          fi
+
+          if [ "$TELEGRAM_OUTCOME" = "success" ]; then
+            TELEGRAM_STATUS="sent"
+          elif [ "$TELEGRAM_OUTCOME" = "failure" ]; then
+            TELEGRAM_STATUS="failed"
+          else
+            TELEGRAM_STATUS="not_run"
+          fi
+
+          ERROR_TEXT="${UPLOAD_ERROR:-}"
+
+          if [ "$RENDER_OUTCOME" = "failure" ]; then
+            ERROR_TEXT="Video rendering failed"
+          elif [ "$TELEGRAM_OUTCOME" = "failure" ]; then
+            ERROR_TEXT="Telegram video delivery failed"
+          elif [ "$YOUTUBE_OUTCOME" = "failure" ] && [ -z "$ERROR_TEXT" ]; then
+            ERROR_TEXT="YouTube upload failed"
+          fi
+
+          PAYLOAD=$(jq -n \
+            --arg secret "$DASHBOARD_WEBHOOK_SECRET" \
+            --arg jobId "$JOB_ID" \
+            --arg title "$TITLE" \
+            --arg hashtags "$VIDEO_HASHTAGS" \
+            --arg status "$STATUS" \
+            --arg telegramStatus "$TELEGRAM_STATUS" \
+            --arg youtubeUrl "$YOUTUBE_URL" \
+            --arg visibility "${VISIBILITY:-public}" \
+            --arg createdAt "$CREATED_AT" \
+            --arg error "$ERROR_TEXT" \
+            '{
+              secret: $secret,
+              jobId: $jobId,
+              title: $title,
+              hashtags: $hashtags,
+              status: $status,
+              telegramStatus: $telegramStatus,
+              youtubeUrl: $youtubeUrl,
+              visibility: $visibility,
+              createdAt: $createdAt,
+              error: $error
+            }')
+
+          RESPONSE=$(curl -fsSL \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            "$DASHBOARD_WEBHOOK_URL")
+
+          echo "Dashboard response received."
+
+          echo "$RESPONSE" | jq -c \
+            'if type == "object" then
+              {ok: .ok, success: .success, message: .message}
+            else .
+            end'
+
+      # ==========================================
+      # 7. SAVE VIDEO ARTIFACT
+      # ==========================================
+
+      - name: Upload video artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autotube-video-${{ inputs.job_id || 'manual-test' }}
+          path: output/video.mp4
+          if-no-files-found: warn
+          retention-days: 3
