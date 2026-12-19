@@ -1,0 +1,102 @@
+
+name: Telegram Video Receiver
+
+on:
+  repository_dispatch:
+    types: [telegram_video_upload]
+
+permissions:
+  contents: write
+
+jobs:
+  receive-video:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Validate Telegram Payload
+        env:
+          FILE_ID: ${{ github.event.client_payload.file_id }}
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          set -e
+
+          if [ -z "$BOT_TOKEN" ]; then
+            echo "TELEGRAM_BOT_TOKEN secret is missing"
+            exit 1
+          fi
+
+          if [ -z "$FILE_ID" ]; then
+            echo "Telegram file_id is missing"
+            exit 1
+          fi
+
+      - name: Download Telegram Video
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          FILE_ID: ${{ github.event.client_payload.file_id }}
+          FILE_NAME: ${{ github.event.client_payload.file_name }}
+          MESSAGE_ID: ${{ github.event.client_payload.telegram_message_id }}
+        run: |
+          set -e
+
+          INFO=$(curl -fsS \
+            "https://api.telegram.org/bot${BOT_TOKEN}/getFile?file_id=${FILE_ID}")
+
+          FILE_PATH=$(echo "$INFO" | jq -r '.result.file_path // empty')
+          FILE_SIZE=$(echo "$INFO" | jq -r '.result.file_size // 0')
+
+          if [ -z "$FILE_PATH" ]; then
+            echo "Telegram file path not found"
+            exit 1
+          fi
+
+          if [ "$FILE_SIZE" -gt 20000000 ]; then
+            echo "File exceeds Telegram Bot API download limit"
+            exit 1
+          fi
+
+          mkdir -p incoming-videos
+
+          SAFE_NAME=$(basename "${FILE_NAME:-video.mp4}")
+          SAFE_NAME=$(echo "$SAFE_NAME" | tr -cd 'A-Za-z0-9._-')
+
+          if [ -z "$SAFE_NAME" ]; then
+            SAFE_NAME="video.mp4"
+          fi
+
+          ID="${MESSAGE_ID:-$(date +%s)}"
+          DEST="incoming-videos/${ID}-${SAFE_NAME}"
+
+          curl -fsSL \
+            "https://api.telegram.org/file/bot${BOT_TOKEN}/${FILE_PATH}" \
+            -o "$DEST"
+
+          if [ ! -s "$DEST" ]; then
+            echo "Downloaded file is empty"
+            exit 1
+          fi
+
+          echo "VIDEO_SAVED=$DEST"
+          echo "Video downloaded successfully"
+
+      - name: Save Video to GitHub
+        run: |
+          set -e
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add incoming-videos/
+
+          if git diff --cached --quiet; then
+            echo "No new video to save"
+            exit 1
+          fi
+
+          git commit -m "Add Telegram video"
+          git push
+
+          echo "Video successfully saved in repository"
