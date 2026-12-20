@@ -1,11 +1,12 @@
+
 import asyncio
 import hashlib
 import json
 import os
 import re
+import requests
 from datetime import datetime, timezone, timedelta
 
-import requests
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
@@ -19,7 +20,7 @@ def now_ist():
     return datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def clean_str(val) -> str:
+def clean_str(val):
     if val is None:
         return ""
     s = str(val).strip()
@@ -28,24 +29,23 @@ def clean_str(val) -> str:
     return s
 
 
-def clean_id(val) -> str:
+def clean_id(val):
     s = clean_str(val)
-    if not s:
-        return ""
-    try:
-        # Agar Apps Script/JSON se "123456.0" jaisa float string aaye to clean integer banao
-        if re.fullmatch(r"-?\d+\.0+", s):
-            return str(int(float(s)))
-    except Exception:
-        pass
+    if re.fullmatch(r"-?\d+\.0+", s):
+        return str(int(float(s)))
     return s
 
 
 def load_queue():
     if not os.path.exists(QUEUE_FILE):
-        return {"videos": []}
+        return {"videos": [], "pending_metadata": []}
+
     with open(QUEUE_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+
+    data.setdefault("videos", [])
+    data.setdefault("pending_metadata", [])
+    return data
 
 
 def save_queue(data):
@@ -53,45 +53,19 @@ def save_queue(data):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def get_fallback_chat_id(queue_data) -> str:
-    for env_key in ("TELEGRAM_CHAT_ID", "DEFAULT_TELEGRAM_CHAT_ID", "ADMIN_CHAT_ID"):
-        val = clean_id(os.environ.get(env_key))
-        if val:
-            return val
-    # Last resort: pichle uploaded/queued video ka chat_id uthao
-    for item in reversed(queue_data.get("videos", [])):
-        val = clean_id(item.get("chat_id"))
-        if val:
-            return val
-    return ""
-
-
-def load_github_event() -> dict:
-    event_path = os.environ.get("GITHUB_EVENT_PATH", "")
-    if not event_path or not os.path.exists(event_path):
+def load_github_event():
+    path = os.environ.get("GITHUB_EVENT_PATH", "")
+    if not path or not os.path.exists(path):
         return {}
+
     try:
-        with open(event_path, "r", encoding="utf-8") as f:
+        with open(path, "r", encoding="utf-8") as f:
             return json.load(f)
-    except Exception as e:
-        print(f"Could not read GITHUB_EVENT_PATH: {e}")
+    except Exception:
         return {}
 
 
-def first_non_empty(dicts, keys, is_id=False) -> str:
-    cleaner = clean_id if is_id else clean_str
-    for d in dicts:
-        if not isinstance(d, dict):
-            continue
-        for k in keys:
-            if k in d:
-                val = cleaner(d.get(k))
-                if val:
-                    return val
-    return ""
-
-
-def extract_payload_from_event(event: dict) -> dict:
+def extract_payload(event):
     cp = event.get("client_payload") or {}
     inputs = event.get("inputs") or {}
 
@@ -102,83 +76,107 @@ def extract_payload_from_event(event: dict) -> dict:
             cp = {}
 
     tp = cp.get("telegram_payload") or cp.get("update") or cp.get("payload") or {}
+
     if isinstance(tp, str):
         try:
             tp = json.loads(tp)
         except Exception:
             tp = {}
 
-    msg_objs = []
+    objects = []
+
     for container in (cp, tp, inputs):
         if not isinstance(container, dict):
             continue
-        msg_objs.append(container)
-        for sub_key in ("message", "channel_post", "edited_message", "edited_channel_post", "data"):
-            sub = container.get(sub_key)
-            if isinstance(sub, dict):
-                msg_objs.append(sub)
 
-    media_objs = []
-    chat_objs = []
-    for obj in msg_objs:
-        for mk in ("video", "document", "animation"):
-            if isinstance(obj.get(mk), dict):
-                media_objs.append(obj[mk])
-        for ck in ("chat", "from", "sender_chat"):
-            if isinstance(obj.get(ck), dict):
-                chat_objs.append(obj[ck])
+        objects.append(container)
 
-    file_id = first_non_empty(msg_objs + media_objs, ["file_id", "fileId", "telegram_file_id"])
-    file_unique_id = first_non_empty(msg_objs + media_objs, ["file_unique_id", "fileUniqueId"])
-    message_id = first_non_empty(msg_objs, ["message_id", "messageId", "msg_id"], is_id=True)
-    chat_id = first_non_empty(msg_objs, ["chat_id", "chatId", "telegram_chat_id"], is_id=True)
+        for key in (
+            "message", "channel_post", "edited_message",
+            "edited_channel_post", "data", "reply_to_message"
+        ):
+            value = container.get(key)
+            if isinstance(value, dict):
+                objects.append(value)
+
+    def get(keys):
+        for obj in objects:
+            for key in keys:
+                value = clean_str(obj.get(key))
+                if value:
+                    return value
+        return ""
+
+    media = []
+
+    for obj in objects:
+        for key in ("video", "document", "animation"):
+            if isinstance(obj.get(key), dict):
+                media.append(obj[key])
+
+    file_id = get(["file_id", "fileId", "telegram_file_id"])
+
+    if not file_id:
+        for obj in media:
+            file_id = clean_str(obj.get("file_id"))
+            if file_id:
+                break
+
+    file_unique_id = get(["file_unique_id", "fileUniqueId"])
+
+    message_id = clean_id(get(["message_id", "messageId", "msg_id"]))
+    chat_id = clean_id(get(["chat_id", "chatId", "telegram_chat_id"]))
+
     if not chat_id:
-        chat_id = first_non_empty(chat_objs, ["id"], is_id=True)
+        for obj in objects:
+            chat = obj.get("chat")
+            if isinstance(chat, dict):
+                chat_id = clean_id(chat.get("id"))
+                if chat_id:
+                    break
 
-    caption = first_non_empty(
-        msg_objs,
-        ["caption", "video_caption", "telegram_caption", "text", "raw_caption"],
-    )
+    caption = get(["caption", "video_caption", "telegram_caption", "text", "raw_caption"])
 
-    # Agar webhook ne title/description/hashtags alag-alag fields me bheje hon
-    if not caption:
-        sep_title = first_non_empty(msg_objs, ["title", "video_title"])
-        sep_desc = first_non_empty(msg_objs, ["description", "video_description"])
-        sep_tags = first_non_empty(msg_objs, ["hashtags", "tags"])
-        parts = []
-        if sep_title:
-            parts.append(f"Title: {sep_title}")
-        if sep_desc:
-            parts.append(f"Description: {sep_desc}")
-        if sep_tags:
-            parts.append(sep_tags)
-        caption = "\n".join(parts).strip()
+    visibility = get(["visibility", "privacyStatus", "privacy"])
 
-    visibility = first_non_empty(msg_objs, ["visibility", "privacyStatus", "privacy"])
+    # Reply metadata support
+    reply_to_message_id = ""
 
-    print(f"Event client_payload keys: {list(cp.keys()) if isinstance(cp, dict) else type(cp).__name__}")
+    for obj in objects:
+        reply = obj.get("reply_to_message")
+        if isinstance(reply, dict):
+            reply_to_message_id = clean_id(reply.get("message_id"))
+            break
+
+    # Bulk metadata fields
+    videos = cp.get("videos") if isinstance(cp, dict) else None
+
+    if not isinstance(videos, list):
+        videos = []
+
     return {
         "file_id": file_id,
         "file_unique_id": file_unique_id,
         "caption": caption,
         "chat_id": chat_id,
         "message_id": message_id,
+        "reply_to_message_id": reply_to_message_id,
         "visibility": visibility,
+        "videos": videos,
+        "metadata_only": not bool(file_id),
     }
 
 
-def send_telegram_message(chat_id: str, text: str):
+def send_telegram_message(chat_id, text):
     token = clean_str(os.environ.get("TELEGRAM_BOT_TOKEN"))
     chat_id = clean_id(chat_id)
-    if not token:
-        print("WARNING: TELEGRAM_BOT_TOKEN is missing. Cannot send Telegram notification.")
-        return False
-    if not chat_id:
-        print("WARNING: chat_id is empty. Cannot send Telegram notification.")
+
+    if not token or not chat_id:
+        print("Telegram notification skipped: token/chat_id missing")
         return False
 
     try:
-        resp = requests.post(
+        response = requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
             data={
                 "chat_id": chat_id,
@@ -187,174 +185,199 @@ def send_telegram_message(chat_id: str, text: str):
             },
             timeout=30,
         )
-        print(f"Telegram sendMessage ({resp.status_code}) to {chat_id}: {resp.text}")
-        return resp.ok
+
+        print("Telegram sendMessage:", response.status_code, response.text)
+        return response.ok
+
     except Exception as e:
-        print(f"ERROR sending Telegram message to {chat_id}: {e}")
+        print("Telegram notification error:", e)
         return False
 
 
-def parse_caption(caption: str, default_visibility: str = ""):
+def parse_caption(caption, default_visibility=""):
     caption = (caption or "").replace("\r\n", "\n").strip()
-    hashtags = list(dict.fromkeys(re.findall(r"#([^\s#]+)", caption)))
 
-    vis_match = re.search(
-        r"(?im)^[^\w\n]*visibility\s*[:\-]\s*(public|unlisted|private)\b", caption
+    hashtags = list(dict.fromkeys(
+        re.findall(r"#([^\s#]+)", caption)
+    ))
+
+    visibility_match = re.search(
+        r"(?im)^\s*visibility\s*[:\-]\s*(public|unlisted|private)\b",
+        caption
     )
+
     visibility = (
-        vis_match.group(1).lower()
-        if vis_match
-        else (default_visibility or os.environ.get("YOUTUBE_VISIBILITY", "public")).lower()
+        visibility_match.group(1).lower()
+        if visibility_match
+        else (
+            default_visibility
+            or os.environ.get("YOUTUBE_VISIBILITY", "public")
+        ).lower()
     )
+
     if visibility not in ("public", "unlisted", "private"):
         visibility = "public"
 
-    clean_caption = re.sub(
-        r"(?im)^[^\w\n]*visibility\s*[:\-]\s*(public|unlisted|private)\s*$", "", caption
+    caption = re.sub(
+        r"(?im)^\s*visibility\s*[:\-]\s*(public|unlisted|private)\s*$",
+        "",
+        caption
     ).strip()
 
-    title = ""
-    desc = ""
+    title_match = re.search(
+        r"(?im)^\s*title\s*[:\-]\s*(.*)$",
+        caption
+    )
 
-    # Case 1: Caption me "Title:" ya "Description:" likha ho (single ya multi-line)
-    title_header = re.search(r"(?im)^[^\w\n]*title\s*[:\-]\s*(.*)$", clean_caption)
-    desc_header = re.search(r"(?im)^[^\w\n]*description\s*[:\-]\s*(.*)$", clean_caption)
+    desc_match = re.search(
+        r"(?im)^\s*description\s*[:\-]\s*(.*)$",
+        caption
+    )
 
-    if title_header:
-        title_inline = title_header.group(1).strip()
-        after_title = clean_caption[title_header.end():]
-        if desc_header and desc_header.start() > title_header.start():
-            between = clean_caption[title_header.end():desc_header.start()].strip()
-            title = title_inline if title_inline else (between.splitlines()[0].strip() if between else "")
-            desc_inline = desc_header.group(1).strip()
-            after_desc = clean_caption[desc_header.end():].strip()
-            desc = "\n".join(p for p in [desc_inline, after_desc] if p).strip()
+    if title_match:
+        title = title_match.group(1).strip()
+
+        if desc_match:
+            desc = desc_match.group(1).strip()
+            remaining = caption[desc_match.end():].strip()
+            if remaining:
+                desc += "\n" + remaining
         else:
-            remaining_lines = [l.strip() for l in after_title.splitlines() if l.strip()]
-            if title_inline:
-                title = title_inline
-                desc = "\n".join(remaining_lines)
-            elif remaining_lines:
-                title = remaining_lines[0]
-                desc = "\n".join(remaining_lines[1:])
+            remaining = caption[title_match.end():].strip()
+            desc = remaining
+
     else:
-        # Case 2: Bina label ke seedha caption (1st line = Title, baaki = Description)
-        lines = [line.strip() for line in clean_caption.splitlines() if line.strip()]
+        lines = [line.strip() for line in caption.splitlines() if line.strip()]
+
         if lines:
             title = lines[0]
-            desc = "\n".join(lines[1:]) if len(lines) > 1 else lines[0]
+            desc = "\n".join(lines[1:])
+        else:
+            title = ""
+            desc = ""
 
-    # YouTube title me '<' aur '>' allowed nahi hote
-    title = re.sub(r"^\*+|\*+$", "", title).replace("<", "").replace(">", "").strip()
+    title = title.replace("<", "").replace(">", "").strip()
+
     if not title:
         title = "Untitled Video"
 
     if not desc:
         desc = title
 
-    # Missing hashtags ko description ke end me add karo (bina duplicate kiye)
-    missing_tags = [f"#{h}" for h in hashtags if f"#{h}".lower() not in desc.lower()]
+    missing_tags = [
+        "#" + tag for tag in hashtags
+        if ("#" + tag).lower() not in desc.lower()
+    ]
+
     if missing_tags:
-        desc = f"{desc}\n\n{' '.join(missing_tags)}".strip()
+        desc += "\n\n" + " ".join(missing_tags)
 
-    # Clean YouTube tags (no '<' or '>', max 15 tags, total length <= 450)
-    clean_tags = []
-    total_len = 0
-    for h in hashtags[:15]:
-        t = h.replace("<", "").replace(">", "").strip()
-        if t and total_len + len(t) + 1 <= 450:
-            clean_tags.append(t)
-            total_len += len(t) + 1
+    tags = []
+    total_length = 0
 
-    return title[:100], desc[:5000], clean_tags, visibility
+    for tag in hashtags[:15]:
+        if total_length + len(tag) + 1 <= 450:
+            tags.append(tag)
+            total_length += len(tag) + 1
+
+    return title[:100], desc[:5000], tags, visibility
 
 
-def is_duplicate_by_id(queue_data, file_unique_id: str, file_id: str):
+def is_duplicate_by_id(queue_data, file_unique_id, file_id):
     for item in queue_data["videos"]:
         if item.get("status") in ("uploaded", "uploading"):
             if file_unique_id and item.get("file_unique_id") == file_unique_id:
                 return item
+
             if file_id and item.get("file_id") == file_id:
                 return item
+
     return None
 
 
-def is_duplicate_by_hash(queue_data, file_hash: str):
+def is_duplicate_by_hash(queue_data, file_hash):
     for item in queue_data["videos"]:
         if item.get("status") == "uploaded" and item.get("file_hash") == file_hash:
             return item
+
     return None
 
 
-def compute_sha256(path: str):
+def compute_sha256(path):
     h = hashlib.sha256()
+
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
+
     return h.hexdigest()
 
 
-async def fetch_caption_with_telethon(chat_id: str, message_id: str):
-    api_id = int(os.environ["TELEGRAM_API_ID"])
-    api_hash = os.environ["TELEGRAM_API_HASH"]
-    bot_token = os.environ["TELEGRAM_BOT_TOKEN"]
+async def download_with_telethon(chat_id, message_id, out_path):
+    client = TelegramClient(
+        "bot_session",
+        int(os.environ["TELEGRAM_API_ID"]),
+        os.environ["TELEGRAM_API_HASH"]
+    )
 
-    client = TelegramClient("bot_session_caption", api_id, api_hash)
-    await client.start(bot_token=bot_token)
+    await client.start(bot_token=os.environ["TELEGRAM_BOT_TOKEN"])
+
     try:
-        msg = await client.get_messages(int(float(chat_id)), ids=int(float(message_id)))
-        if msg:
-            text = getattr(msg, "raw_text", None) or getattr(msg, "message", None) or getattr(msg, "text", None)
-            if text:
-                return text.strip()
-        return ""
-    finally:
-        await client.disconnect()
+        msg = await client.get_messages(
+            int(float(chat_id)),
+            ids=int(float(message_id))
+        )
 
-
-async def download_with_telethon(chat_id: str, message_id: str, out_path: str):
-    api_id = int(os.environ["TELEGRAM_API_ID"])
-    api_hash = os.environ["TELEGRAM_API_HASH"]
-    bot_token = os.environ["TELEGRAM_BOT_TOKEN"]
-
-    client = TelegramClient("bot_session", api_id, api_hash)
-    await client.start(bot_token=bot_token)
-    try:
-        msg = await client.get_messages(int(float(chat_id)), ids=int(float(message_id)))
         if not msg or not msg.media:
-            raise RuntimeError("Telethon: Message or media not found.")
+            raise RuntimeError("Telegram media not found")
+
         await client.download_media(msg, file=out_path)
+
     finally:
         await client.disconnect()
+
     return out_path
 
 
-def download_telegram_video(file_id: str, chat_id: str, message_id: str, out_path: str = "video.mp4"):
+def download_telegram_video(file_id, chat_id, message_id, out_path="video.mp4"):
     token = os.environ["TELEGRAM_BOT_TOKEN"]
-    resp = requests.get(
+
+    response = requests.get(
         f"https://api.telegram.org/bot{token}/getFile",
         params={"file_id": file_id},
         timeout=30,
     ).json()
 
-    if resp.get("ok") and resp.get("result", {}).get("file_path"):
-        file_path = resp["result"]["file_path"]
-        with requests.get(f"https://api.telegram.org/file/bot{token}/{file_path}", stream=True, timeout=300) as r:
+    if response.get("ok"):
+        file_path = response["result"]["file_path"]
+
+        with requests.get(
+            f"https://api.telegram.org/file/bot{token}/{file_path}",
+            stream=True,
+            timeout=300,
+        ) as r:
             r.raise_for_status()
+
             with open(out_path, "wb") as f:
                 for chunk in r.iter_content(chunk_size=1024 * 1024):
                     if chunk:
                         f.write(chunk)
+
         return out_path
 
-    if os.environ.get("TELEGRAM_API_ID") and os.environ.get("TELEGRAM_API_HASH") and chat_id and message_id:
-        print("Bot API limit hit (>20MB). Switching to Telethon MTProto...")
-        return asyncio.run(download_with_telethon(chat_id, message_id, out_path))
+    if (
+        os.environ.get("TELEGRAM_API_ID")
+        and os.environ.get("TELEGRAM_API_HASH")
+        and chat_id and message_id
+    ):
+        return asyncio.run(
+            download_with_telethon(chat_id, message_id, out_path)
+        )
 
-    raise RuntimeError(f"Telegram download failed: {resp.get('description', 'Unknown error')}")
+    raise RuntimeError(response.get("description", "Telegram download failed"))
 
 
-def upload_to_youtube(video_path: str, title: str, description: str, tags: list, visibility: str):
+def upload_to_youtube(video_path, title, description, tags, visibility):
     creds = Credentials(
         None,
         refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"],
@@ -362,7 +385,9 @@ def upload_to_youtube(video_path: str, title: str, description: str, tags: list,
         client_id=os.environ["YOUTUBE_CLIENT_ID"],
         client_secret=os.environ["YOUTUBE_CLIENT_SECRET"],
     )
+
     youtube = build("youtube", "v3", credentials=creds)
+
     body = {
         "snippet": {
             "title": title,
@@ -374,57 +399,155 @@ def upload_to_youtube(video_path: str, title: str, description: str, tags: list,
             "privacyStatus": visibility,
         },
     }
-    media = MediaFileUpload(video_path, mimetype="video/mp4", resumable=True, chunksize=5 * 1024 * 1024)
-    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+
+    media = MediaFileUpload(
+        video_path,
+        mimetype="video/mp4",
+        resumable=True,
+        chunksize=5 * 1024 * 1024
+    )
+
+    request = youtube.videos().insert(
+        part="snippet,status",
+        body=body,
+        media_body=media
+    )
 
     response = None
+
     while response is None:
         _, response = request.next_chunk()
 
-    return f"https://youtu.be/{response['id']}"
+    return "https://youtu.be/" + response["id"]
+
+
+def find_video_by_message(queue_data, message_id):
+    message_id = clean_id(message_id)
+
+    for item in queue_data["videos"]:
+        if clean_id(item.get("message_id")) == message_id:
+            return item
+
+    return None
+
+
+def process_metadata_event(ev, queue_data):
+    reply_id = ev.get("reply_to_message_id")
+    caption = ev.get("caption", "")
+
+    # Single video Reply
+    if reply_id:
+        video = find_video_by_message(queue_data, reply_id)
+
+        if video:
+            video["caption"] = caption
+            video["metadata_received"] = True
+            video["updated_at"] = now_ist()
+            save_queue(queue_data)
+
+            send_telegram_message(
+                ev.get("chat_id"),
+                f"✅ Metadata received for video #{video.get('id')}\n"
+                "You can now run the upload workflow."
+            )
+
+            return True
+
+    # Bulk metadata
+    bulk_videos = ev.get("videos", [])
+
+    if bulk_videos:
+        pending = [
+            v for v in queue_data["videos"]
+            if v.get("status") == "pending_metadata"
+        ]
+
+        for index, metadata in enumerate(bulk_videos):
+            if index >= len(pending):
+                break
+
+            pending[index]["caption"] = clean_str(metadata.get("caption"))
+            pending[index]["metadata_received"] = True
+            pending[index]["updated_at"] = now_ist()
+
+        save_queue(queue_data)
+
+        send_telegram_message(
+            ev.get("chat_id"),
+            f"✅ Bulk metadata received for {min(len(bulk_videos), len(pending))} videos."
+        )
+
+        return True
+
+    return False
 
 
 def main():
     event = load_github_event()
-    ev = extract_payload_from_event(event)
+    ev = extract_payload(event)
     queue_data = load_queue()
+
+    # Metadata-only event: do not attempt upload without video
+    if ev.get("metadata_only"):
+        if process_metadata_event(ev, queue_data):
+            return
+
+        send_telegram_message(
+            ev.get("chat_id"),
+            "⚠️ Metadata received, but matching video is not in queue yet."
+        )
+        return
 
     file_id = clean_str(os.environ.get("TELEGRAM_FILE_ID")) or ev["file_id"]
     file_unique_id = clean_str(os.environ.get("TELEGRAM_FILE_UNIQUE_ID")) or ev["file_unique_id"]
     caption = clean_str(os.environ.get("TELEGRAM_CAPTION")) or ev["caption"]
-    chat_id = clean_id(os.environ.get("TELEGRAM_CHAT_ID")) or ev["chat_id"] or get_fallback_chat_id(queue_data)
+    chat_id = clean_id(os.environ.get("TELEGRAM_CHAT_ID")) or ev["chat_id"]
     message_id = clean_id(os.environ.get("TELEGRAM_MESSAGE_ID")) or ev["message_id"]
-    default_visibility = ev["visibility"]
-
-    print(f"Resolved chat_id: {chat_id or 'EMPTY'} | message_id: {message_id or 'EMPTY'}")
 
     if not file_id:
         raise RuntimeError("TELEGRAM_FILE_ID is missing")
 
-    # Agar env aur event dono me caption khali ho, to Telethon se direct message se caption nikal lo
-    if not caption and os.environ.get("TELEGRAM_API_ID") and os.environ.get("TELEGRAM_API_HASH") and chat_id and message_id:
-        try:
-            print("Caption is empty. Fetching caption directly from Telegram message via Telethon...")
-            caption = asyncio.run(fetch_caption_with_telethon(chat_id, message_id))
-        except Exception as cap_err:
-            print(f"Could not fetch caption via Telethon: {cap_err}")
-
-    print(f"Received Caption ({len(caption)} chars): {repr(caption)}")
-
     dup = is_duplicate_by_id(queue_data, file_unique_id, file_id)
+
     if dup:
-        msg = (
-            f"⚠️ Duplicate Video Detected! यह वीडियो पहले ही अपलोड हो चुका है।\n"
-            f"📌 Title: {dup.get('title')}\n"
-            f"🔗 Link: {dup.get('youtube_url', 'Processing...')}"
+        send_telegram_message(
+            chat_id,
+            f"⚠️ Duplicate video detected\n"
+            f"Title: {dup.get('title')}\n"
+            f"Link: {dup.get('youtube_url', 'Processing')}"
         )
-        print(msg)
-        send_telegram_message(chat_id, msg)
         return
 
-    title, desc, tags, visibility = parse_caption(caption, default_visibility)
-    print(f"Parsed Title: {title}")
-    print(f"Parsed Visibility: {visibility} | Tags: {tags}")
+    # Video without metadata: save pending and wait
+    if not caption.strip():
+        record = {
+            "id": len(queue_data["videos"]) + 1,
+            "file_id": file_id,
+            "file_unique_id": file_unique_id,
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "caption": "",
+            "title": "",
+            "status": "pending_metadata",
+            "metadata_received": False,
+            "youtube_url": "",
+            "file_hash": "",
+            "created_at": now_ist(),
+            "updated_at": now_ist(),
+        }
+
+        queue_data["videos"].append(record)
+        save_queue(queue_data)
+
+        send_telegram_message(
+            chat_id,
+            f"📥 Video received and saved as pending metadata.\n"
+            f"Video ID: {record['id']}\n"
+            "Reply to this video with Title, Description and Hashtags."
+        )
+        return
+
+    title, desc, tags, visibility = parse_caption(caption, ev.get("visibility", ""))
 
     record = {
         "id": len(queue_data["videos"]) + 1,
@@ -432,47 +555,62 @@ def main():
         "file_unique_id": file_unique_id,
         "chat_id": chat_id,
         "message_id": message_id,
-        "title": title,
         "caption": caption,
-        "visibility": visibility,
+        "title": title,
         "status": "uploading",
+        "metadata_received": True,
+        "visibility": visibility,
         "file_hash": "",
         "youtube_url": "",
         "error": "",
         "created_at": now_ist(),
         "updated_at": now_ist(),
     }
+
     queue_data["videos"].append(record)
     save_queue(queue_data)
 
     try:
         video_path = download_telegram_video(file_id, chat_id, message_id)
-
         file_hash = compute_sha256(video_path)
-        dup_hash = is_duplicate_by_hash(queue_data, file_hash)
-        if dup_hash:
-            queue_data["videos"].pop()
+
+        duplicate_hash = is_duplicate_by_hash(queue_data, file_hash)
+
+        if duplicate_hash:
+            record["status"] = "duplicate"
+            record["file_hash"] = file_hash
             save_queue(queue_data)
-            msg = (
-                f"⚠️ Duplicate Video (Same File Content)! यह वीडियो पहले से अपलोड है।\n"
-                f"📌 Title: {dup_hash.get('title')}\n"
-                f"🔗 Link: {dup_hash.get('youtube_url')}"
+
+            send_telegram_message(
+                chat_id,
+                f"⚠️ Same video already uploaded.\n"
+                f"Title: {duplicate_hash.get('title')}\n"
+                f"Link: {duplicate_hash.get('youtube_url')}"
             )
-            print(msg)
-            send_telegram_message(chat_id, msg)
             return
 
         record["file_hash"] = file_hash
-        youtube_url = upload_to_youtube(video_path, title, desc, tags, visibility)
+
+        youtube_url = upload_to_youtube(
+            video_path,
+            title,
+            desc,
+            tags,
+            visibility
+        )
 
         record["status"] = "uploaded"
         record["youtube_url"] = youtube_url
         record["updated_at"] = now_ist()
+
         save_queue(queue_data)
 
-        msg = f"✅ Video Uploaded to YouTube!\n\n📌 Title: {title}\n🔗 Link: {youtube_url}"
-        print(msg)
-        send_telegram_message(chat_id, msg)
+        send_telegram_message(
+            chat_id,
+            f"✅ YouTube Upload Complete!\n\n"
+            f"📌 Title: {title}\n"
+            f"🔗 Link: {youtube_url}"
+        )
 
     except Exception as e:
         record["status"] = "failed"
@@ -480,9 +618,10 @@ def main():
         record["updated_at"] = now_ist()
         save_queue(queue_data)
 
-        err_msg = f"❌ Upload Failed!\n\n📌 Title: {title}\n⚠️ Error: {str(e)}\n\nदोबारा कोशिश के लिए /retry भेजें।"
-        print(err_msg)
-        send_telegram_message(chat_id, err_msg)
+        send_telegram_message(
+            chat_id,
+            f"❌ Upload Failed\nTitle: {title}\nError: {e}"
+        )
         raise
 
 
