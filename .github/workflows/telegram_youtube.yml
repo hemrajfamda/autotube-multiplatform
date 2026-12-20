@@ -93,9 +93,9 @@ jobs:
             echo "chat_id=$CHAT_ID"
             echo "message_id=$MSG_ID"
             echo "command=$CMD"
-            echo "caption<<EOF"
+            echo "caption<<EOF_CAPTION_END"
             echo "$CAPTION"
-            echo "EOF"
+            echo "EOF_CAPTION_END"
           } >> "$GITHUB_OUTPUT"
 
       - name: Run Video Uploader
@@ -131,16 +131,35 @@ jobs:
       - name: Save Updated queue.json
         if: always()
         run: |
+          if [ ! -f queue.json ]; then
+            echo "No queue.json found, skipping push."
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          if [ -f queue.json ]; then
-            git add queue.json
-          fi
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          cp queue.json /tmp/queue_latest.json
 
-          if ! git diff --staged --quiet; then
+          for i in 1 2 3 4 5; do
+            git fetch origin "$BRANCH"
+            git checkout -B "$BRANCH" "origin/$BRANCH"
+            cp /tmp/queue_latest.json queue.json
+            git add queue.json
+
+            if git diff --staged --quiet; then
+              echo "No changes in queue.json."
+              exit 0
+            fi
+
             git commit -m "Update queue.json [skip ci]"
-            git fetch origin ${{ github.ref_name }}
-            git rebase -X theirs origin/${{ github.ref_name }} || git rebase --abort
-            git push --force origin HEAD:${{ github.ref_name }}
-          fi
+            if git push origin "$BRANCH"; then
+              echo "Push successful!"
+              exit 0
+            fi
+
+            echo "Push failed, retrying ($i/5)..."
+            sleep 3
+          done
+          exit 1
