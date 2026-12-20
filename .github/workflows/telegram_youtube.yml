@@ -1,10 +1,10 @@
-
 name: Telegram to YouTube Automation
 
 on:
   repository_dispatch:
     types:
       - telegram_video_upload
+      - telegram_metadata
       - telegram_command
 
   workflow_dispatch:
@@ -17,29 +17,24 @@ on:
         options:
           - upload
           - command
-
       command:
-        description: "Command name if mode is command"
+        description: "Command, for example /status"
         required: false
         default: ""
-
       file_id:
         description: "Telegram video file_id"
         required: false
         default: ""
-
       caption:
-        description: "Video title, description and hashtags"
+        description: "Video metadata"
         required: false
         default: ""
-
       chat_id:
-        description: "Telegram group/chat ID"
+        description: "Telegram chat ID"
         required: false
         default: ""
-
       message_id:
-        description: "Telegram video message ID"
+        description: "Telegram message ID"
         required: false
         default: ""
 
@@ -51,7 +46,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  upload:
+  pipeline:
     runs-on: ubuntu-24.04
 
     steps:
@@ -69,141 +64,68 @@ jobs:
       - name: Install Requirements
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then
-            pip install -r requirements.txt
-          fi
+          pip install requests google-api-python-client google-auth telethon
 
-      - name: Extract Telegram Payload
-        id: payload
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          EVENT_ACTION: ${{ github.event.action }}
-          INPUT_MODE: ${{ inputs.mode }}
-          INPUT_COMMAND: ${{ inputs.command }}
-          INPUT_FILE_ID: ${{ inputs.file_id }}
-          INPUT_CAPTION: ${{ inputs.caption }}
-          INPUT_CHAT_ID: ${{ inputs.chat_id }}
-          INPUT_MESSAGE_ID: ${{ inputs.message_id }}
-        run: |
-          python - <<'PY'
-          import os
-          import json
-
-          event_path = os.environ.get("GITHUB_EVENT_PATH", "")
-          event = {}
-
-          if event_path and os.path.exists(event_path):
-              with open(event_path, "r", encoding="utf-8") as f:
-                  event = json.load(f)
-
-          cp = event.get("client_payload", {})
-          if isinstance(cp, str):
-              try:
-                  cp = json.loads(cp)
-              except Exception:
-                  cp = {}
-
-          mode = os.environ.get("INPUT_MODE", "upload")
-          action = os.environ.get("EVENT_ACTION", "")
-
-          if action == "telegram_command":
-              mode = "command"
-
-          file_id = os.environ.get("INPUT_FILE_ID", "")
-          caption = os.environ.get("INPUT_CAPTION", "")
-          chat_id = os.environ.get("INPUT_CHAT_ID", "")
-          message_id = os.environ.get("INPUT_MESSAGE_ID", "")
-
-          file_id = file_id or str(cp.get("file_id", ""))
-          caption = caption or str(cp.get("caption", ""))
-          chat_id = chat_id or str(cp.get("chat_id", ""))
-          message_id = message_id or str(cp.get("message_id", ""))
-
-          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"mode={mode}\n")
-              f.write(f"command={os.environ.get('INPUT_COMMAND', '')}\n")
-              f.write(f"file_id={file_id}\n")
-              f.write(f"chat_id={chat_id}\n")
-              f.write(f"message_id={message_id}\n")
-
-          print("Mode:", mode)
-          print("Video file ID:", "Present" if file_id else "Missing")
-          print("Chat ID:", chat_id)
-          print("Message ID:", message_id)
-          PY
-
-      - name: Run Video Uploader
-        if: steps.payload.outputs.mode == 'upload'
+      - name: Prepare Video or Metadata
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
-
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-
-          TELEGRAM_FILE_ID: ${{ steps.payload.outputs.file_id }}
-          TELEGRAM_FILE_UNIQUE_ID: ${{ github.event.client_payload.file_unique_id }}
-          TELEGRAM_CAPTION: ${{ inputs.caption || github.event.client_payload.caption }}
-          TELEGRAM_CHAT_ID: ${{ steps.payload.outputs.chat_id }}
-          TELEGRAM_MESSAGE_ID: ${{ steps.payload.outputs.message_id }}
-
           YOUTUBE_VISIBILITY: public
         run: |
-          python scripts/parse_and_upload.py
+          python scripts/parse_and_upload.py prepare
 
-      - name: Run Command Handler
-        if: steps.payload.outputs.mode == 'command'
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ steps.payload.outputs.chat_id }}
-          COMMAND: ${{ steps.payload.outputs.command }}
+      - name: Commit Saved Video and Queue
         run: |
-          if [ -f scripts/command_handler.py ]; then
-            python scripts/command_handler.py
-          else
-            echo "Command handler not found."
-            echo "Please add scripts/command_handler.py"
-          fi
-
-      - name: Save Updated Queue
-        if: always()
-        run: |
-          if [ ! -f queue.json ]; then
-            echo '{"videos":[],"pending_metadata":[]}' > queue.json
-          fi
-
-          cp queue.json /tmp/queue-updated.json
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          for attempt in $(seq 1 5); do
-            echo "Push attempt $attempt"
+          git add queue.json queue/videos/
 
-            git fetch origin main
-            git checkout -B main origin/main
+          if git diff --cached --quiet; then
+            echo "No new queue or video files to save."
+          else
+            git commit -m "Save Telegram video to queue"
+            git push origin HEAD:main
+          fi
 
-            cp /tmp/queue-updated.json queue.json
+      - name: Process Metadata and Upload
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_VISIBILITY: public
+        run: |
+          python scripts/parse_and_upload.py process
 
-            git add queue.json
+      - name: Commit Updated Upload Status
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-            if git diff --cached --quiet; then
-              echo "No queue changes to commit."
-              exit 0
-            fi
+          git add queue.json queue/videos/
 
-            git commit -m "Update video upload queue"
+          if git diff --cached --quiet; then
+            echo "No final queue changes."
+          else
+            git commit -m "Update YouTube upload status"
+            git push origin HEAD:main
+          fi
 
-            if git push origin HEAD:main; then
-              echo "Queue successfully saved."
-              exit 0
-            fi
-
-            echo "Push failed. Retrying..."
-            sleep 2
-          done
-
-          echo "Queue push failed after retries."
-          exit 1
+      - name: Send Telegram Results
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          if [ -f .autotube_run.json ]; then
+            python scripts/parse_and_upload.py notify
+          else
+            echo "No notification context found."
+          fi
