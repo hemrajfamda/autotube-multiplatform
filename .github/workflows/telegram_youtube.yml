@@ -1,3 +1,4 @@
+
 name: Telegram to YouTube Automation
 
 on:
@@ -6,6 +7,10 @@ on:
       - telegram_video_upload
       - telegram_metadata
       - telegram_command
+      - telegram_check_upload
+
+  schedule:
+    - cron: "30 3,9,12 * * *"
 
   workflow_dispatch:
     inputs:
@@ -83,6 +88,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          mkdir -p queue/videos
           git add queue.json queue/videos/
 
           if git diff --cached --quiet; then
@@ -92,7 +98,7 @@ jobs:
             git push origin HEAD:main
           fi
 
-      - name: Process Metadata and Upload
+      - name: Process Metadata, Commands or Scheduled Upload
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
@@ -110,6 +116,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          mkdir -p queue/videos
           git add queue.json queue/videos/
 
           if git diff --cached --quiet; then
