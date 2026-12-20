@@ -31,6 +31,22 @@
       "error": "<HttpError 403 when requesting None returned \"YouTube Data API v3 has not been used in project 230382767516 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/youtube.googleapis.com/overview?project=230382767516 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\". Details: \"[{'message': 'YouTube Data API v3 has not been used in project 230382767516 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/youtube.googleapis.com/overview?project=230382767516 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.', 'domain': 'usageLimits', 'reason': 'accessNotConfigured', 'extendedHelp': 'https://console.developers.google.com'}]\">",
       "created_at": "2026-12-20 13:52:10",
       "updated_at": "2026-12-20 13:52:15"
+    },
+    {
+      "id": 3,
+      "file_id": "BAACAgUAAyEFAAMBXHsWtwADP2snZJ6IWPO-ASW6mDQ7IswhaviOAAJ6JAACuHEwVTMhAAFQVrp12D0E",
+      "file_unique_id": "",
+      "chat_id": "",
+      "message_id": "",
+      "title": "Untitled Video",
+      "caption": "",
+      "visibility": "public",
+      "status": "uploaded",
+      "file_hash": "1c57fa6c8f8172226a3ef6fcc50fb15d88b1aec7bb42f7274222f4d945dac419",
+      "youtube_url": "https://youtu.be/QrW373tmpoA",
+      "error": "",
+      "created_at": "2026-12-20 15:43:09",
+      "updated_at": "2026-12-20 15:43:13"
     }
   ]
 }
