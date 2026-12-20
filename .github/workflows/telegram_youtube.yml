@@ -1,0 +1,136 @@
+name: Telegram to YouTube Automation
+
+on:
+  repository_dispatch:
+    types: [telegram_video_upload, telegram_command]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Mode (upload or command)'
+        required: true
+        default: 'command'
+      command:
+        description: 'Command (/status, /uploaded, /sheet, /pdf, /image, /retry)'
+        required: false
+        default: '/status'
+      file_id:
+        description: 'Telegram File ID (for upload mode)'
+        required: false
+      caption:
+        description: 'Video Caption (for upload mode)'
+        required: false
+      chat_id:
+        description: 'Telegram Chat ID'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-youtube-pipeline
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Extract Payload
+        id: payload
+        env:
+          EVENT_ACTION: ${{ github.event.action }}
+          INPUT_MODE: ${{ inputs.mode }}
+          TELEGRAM_PAYLOAD: ${{ toJSON(github.event.client_payload.telegram_payload) }}
+          DIRECT_FILE_ID: ${{ github.event.client_payload.file_id || inputs.file_id }}
+          DIRECT_UNIQUE_ID: ${{ github.event.client_payload.file_unique_id }}
+          DIRECT_CAPTION: ${{ github.event.client_payload.caption || inputs.caption }}
+          DIRECT_CHAT_ID: ${{ github.event.client_payload.chat_id || inputs.chat_id }}
+          DIRECT_MSG_ID: ${{ github.event.client_payload.message_id }}
+          DIRECT_CMD: ${{ github.event.client_payload.command || inputs.command }}
+        run: |
+          set -e
+          FILE_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.file_id // .video.file_id // .document.file_id // empty')
+          [ -z "$FILE_ID" ] && FILE_ID="$DIRECT_FILE_ID"
+
+          UNIQUE_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.file_unique_id // .video.file_unique_id // .document.file_unique_id // empty')
+          [ -z "$UNIQUE_ID" ] && UNIQUE_ID="$DIRECT_UNIQUE_ID"
+
+          CAPTION=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.caption // .text // empty')
+          [ -z "$CAPTION" ] && CAPTION="$DIRECT_CAPTION"
+
+          CHAT_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.chat.id // .message.chat.id // empty')
+          [ -z "$CHAT_ID" ] && CHAT_ID="$DIRECT_CHAT_ID"
+
+          MSG_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.message_id // .message.message_id // empty')
+          [ -z "$MSG_ID" ] && MSG_ID="$DIRECT_MSG_ID"
+
+          CMD=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.text // empty')
+          [ -z "$CMD" ] && CMD="$DIRECT_CMD"
+
+          MODE="upload"
+          if [ "$EVENT_ACTION" = "telegram_command" ] || [ "$INPUT_MODE" = "command" ] || [[ "$CMD" == /* ]]; then
+            MODE="command"
+          fi
+
+          {
+            echo "mode=$MODE"
+            echo "file_id=$FILE_ID"
+            echo "file_unique_id=$UNIQUE_ID"
+            echo "chat_id=$CHAT_ID"
+            echo "message_id=$MSG_ID"
+            echo "command=$CMD"
+            echo "caption<<EOF"
+            echo "$CAPTION"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run Video Uploader
+        if: steps.payload.outputs.mode == 'upload'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_FILE_ID: ${{ steps.payload.outputs.file_id }}
+          TELEGRAM_FILE_UNIQUE_ID: ${{ steps.payload.outputs.file_unique_id }}
+          TELEGRAM_CAPTION: ${{ steps.payload.outputs.caption }}
+          TELEGRAM_CHAT_ID: ${{ steps.payload.outputs.chat_id }}
+          TELEGRAM_MESSAGE_ID: ${{ steps.payload.outputs.message_id }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_VISIBILITY: ${{ github.event.client_payload.visibility || 'public' }}
+        run: python scripts/parse_and_upload.py
+
+      - name: Run Telegram Command / Report
+        if: steps.payload.outputs.mode == 'command'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_CHAT_ID: ${{ steps.payload.outputs.chat_id }}
+          TELEGRAM_COMMAND: ${{ steps.payload.outputs.command }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: python scripts/report_and_commands.py
+
+      - name: Save Updated queue.json
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add queue.json
+          git diff --staged --quiet || git commit -m "Update queue.json [skip ci]"
+          git push
