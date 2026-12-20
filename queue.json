@@ -1,3 +1,20 @@
 {
-  "videos": []
+  "videos": [
+    {
+      "id": 1,
+      "file_id": "BAACAgUAAyEFAAMBXHsWtwADP2snZJ6IWPO-ASW6mDQ7IswhaviOAAJ6JAACuHEwVTMhAAFQVrp12D0E",
+      "file_unique_id": "",
+      "chat_id": "",
+      "message_id": "",
+      "title": "Untitled Video",
+      "caption": "",
+      "visibility": "public",
+      "status": "failed",
+      "file_hash": "1c57fa6c8f8172226a3ef6fcc50fb15d88b1aec7bb42f7274222f4d945dac419",
+      "youtube_url": "",
+      "error": "('invalid_request: Missing required parameter: refresh_token', {'error': 'invalid_request', 'error_description': 'Missing required parameter: refresh_token'})",
+      "created_at": "2026-12-20 12:35:09",
+      "updated_at": "2026-12-20 12:35:11"
+    }
+  ]
 }
