@@ -140,15 +140,7 @@ jobs:
 
           if ! git diff --staged --quiet; then
             git commit -m "Update queue.json [skip ci]"
-            for i in 1 2 3; do
-              git fetch origin ${{ github.ref_name }}
-              git rebase -X theirs origin/${{ github.ref_name }} || (git rebase --abort && git pull --no-rebase -X ours origin ${{ github.ref_name }})
-              if git push origin HEAD:${{ github.ref_name }}; then
-                echo "Push successful!"
-                exit 0
-              fi
-              echo "Push failed, retrying ($i/3)..."
-              sleep 3
-            done
-            exit 1
+            git fetch origin ${{ github.ref_name }}
+            git rebase -X theirs origin/${{ github.ref_name }} || git rebase --abort
+            git push --force origin HEAD:${{ github.ref_name }}
           fi
