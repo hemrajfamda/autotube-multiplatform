@@ -1,102 +1,57 @@
 name: Telegram Video Receiver
-
 on:
   repository_dispatch:
     types: [telegram_video_upload]
-
 permissions:
   contents: write
-
 concurrency:
   group: telegram-video-receiver
   cancel-in-progress: false
-
 jobs:
   receive-video:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Validate Telegram Payload
+        id: payload
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           BOT_TOKEN_SECRET: ${{ secrets.TELEGRAM_BOT_TOKEN_SECRET }}
+          TELEGRAM_PAYLOAD: ${{ toJSON(github.event.client_payload.telegram_payload) }}
+          FALLBACK_FILE_ID: ${{ github.event.client_payload.file_id }}
         run: |
           set -e
-          
           if [ -z "$BOT_TOKEN" ]; then
             echo "TELEGRAM_BOT_TOKEN secret is missing"
             exit 1
           fi
-
+          FILE_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.file_id // .video.file_id // .document.file_id // empty')
+          if [ -z "$FILE_ID" ]; then
+            FILE_ID="$FALLBACK_FILE_ID"
+          fi
           if [ -z "$FILE_ID" ]; then
             echo "Telegram file_id is missing"
             exit 1
           fi
+          echo "file_id=$FILE_ID" >> "$GITHUB_OUTPUT"
 
-      - name: Download Telegram Video
-        env:
-          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          FILE_ID: ${{ github.event.client_payload.file_id }}
-          FILE_NAME: ${{ github.event.client_payload.file_name }}
-          MESSAGE_ID: ${{ github.event.client_payload.telegram_message_id }}
+      - name: Fetch Metadata from data.json
+        id: metadata
         run: |
           set -e
-          
-          INFO=$(curl -fsS \
-            "https://api.telegram.org/bot${BOT_TOKEN}/getFile?file_id=${FILE_ID}")
-          
-          FILE_PATH=$(echo "$INFO" | jq -r '.result.file_path // empty')
-          FILE_SIZE=$(echo "$INFO" | jq -r '.result.file_size // 0')
-          
-          if [ -z "$FILE_PATH" ]; then
-            echo "Telegram file path not found"
+          if [ ! -f "data.json" ]; then
+            echo "data.json not found in repository"
             exit 1
           fi
-          
-          if [ "$FILE_SIZE" -gt 20000000 ]; then
-            echo "File exceeds Telegram Bot API download limit"
-            exit 1
-          fi
-          
-          mkdir -p incoming-videos
-          
-          SAFE_NAME=$(basename "${FILE_NAME:-video.mp4}")
-          SAFE_NAME=$(echo "$SAFE_NAME" | tr -cd 'A-Za-z0-9._-')
-          
-          if [ -z "$SAFE_NAME" ]; then
-            SAFE_NAME="video.mp4"
-          fi
-          
-          ID="${MESSAGE_ID:-$(date +%s)}"
-          DEST="incoming-videos/${ID}_${SAFE_NAME}"
-          
-          curl -fL -o "$DEST" "https://api.telegram.org/file/bot${BOT_TOKEN}/${FILE_PATH}"
-          echo "file_path=${DEST}" >> $GITHUB_OUTPUT
-
-      - name: Read metadata from data.json
-        id: read_metadata
-        run: |
-          METADATA=$(cat data/data.json)
-          TITLE=$(echo $METADATA | jq -r '.[0].title')
-          DESC=$(echo $METADATA | jq -r '.[0].description')
-          TAGS=$(echo $METADATA | jq -r '.[0].hashtags')
-          echo "title=${TITLE}" >> $GITHUB_OUTPUT
-          echo "description=${DESC}" >> $GITHUB_OUTPUT
-          echo "hashtags=${TAGS}" >> $GITHUB_OUTPUT
-
-      - name: Upload MP4 to YouTube and Notify Telegram
-        id: upload-youtube
-        env:
-          CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          TITLE: ${{ steps.read_metadata.outputs.title }}
-          DESCRIPTION: ${{ steps.read_metadata.outputs.description }}
-          TAGS: ${{ steps.read_metadata.outputs.hashtags }}
-          VIDEO_PATH: ${{ steps.download.outputs.file_path }}
-        run: |
-          echo "Preparing upload for ${VIDEO_PATH} with title '${TITLE}' and tags '${TAGS}'"
-          # Add actual YouTube CLI or script execution here using the environment variables
+          TITLE=$(jq -r '.title // empty' data.json)
+          DESCRIPTION=$(jq -r '.description // empty' data.json)
+          TAGS=$(jq -r '(.tags // []) | join(",")' data.json)
+          {
+            echo "title=$TITLE"
+            echo "description<<EOF"
+            echo "$DESCRIPTION"
+            echo "EOF"
+            echo "tags=$TAGS"
+          } >> "$GITHUB_OUTPUT"
