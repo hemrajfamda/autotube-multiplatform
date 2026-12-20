@@ -109,20 +109,20 @@
       "file_id": "BQACAgUAAyEFAAMBXHsWtwADfGsoFWLsKB7SgOtMZu0eR1tJh3OxAALqJAACBHFAVaNo0YiUuRh3PQQ",
       "file_unique_id": "AgAD6iQAAgRxQFU",
       "file_name": "Batch01_01_Deep_Ocean_Mission.mp4",
-      "caption": "",
+      "caption": "Title: Deep Ocean Mission: भारत का 6000 मीटर गहरा मिशन! #shorts #india #science\nDescription: हिंद महासागर की उस गहराई में जहां सूरज की रोशनी भी नहीं पहुंचती, भारत अपनी खास पनडुब्बी मत्स्य 6000 के साथ अनजान समुद्री दुनिया और छिपे संसाधनों की खोज करने जा रहा है।\n#shorts #deepoceanmission #matsya6000 #india #science #technology",
       "title": "",
       "description": "",
       "tags": [],
       "visibility": "public",
       "video_path": "queue/videos/AT-9A2E049186BE.mp4",
       "file_hash": "83e74c8e406d7035a0e89dcc88af1a22a0e701a5861bc432b99f7948a989e9bd",
-      "status": "pending_metadata",
-      "metadata_received": false,
+      "status": "ready",
+      "metadata_received": true,
       "youtube_video_id": "",
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-20 23:21:27",
-      "updated_at": "2026-12-20 23:21:32"
+      "updated_at": "2026-12-20 23:22:26"
     },
     {
       "job_id": "AT-5C225FD74704",
@@ -132,20 +132,20 @@
       "file_id": "BQACAgUAAyEFAAMBXHsWtwADhGsoFWLZZ9Xukcf6wjQ2h1UVS5lVAALyJAACBHFAVR1j6pVs9I5oPQQ",
       "file_unique_id": "AgAD8iQAAgRxQFU",
       "file_name": "Batch01_09_India_NavIC_Navigation.mp4",
-      "caption": "",
+      "caption": "Title: Artificial Waterfall: चीन की इमारत से गिरता 108m झरना! #shorts #china #engineering\nDescription: चीन के गुइयांग शहर की Liebian International Building पर बना यह 108 मीटर ऊंचा कृत्रिम झरना आधुनिक इंजीनियरिंग का एक हैरान कर देने वाला नजारा है।\n#shorts #china #waterfall #engineering #architecture #facts",
       "title": "",
       "description": "",
       "tags": [],
       "visibility": "public",
       "video_path": "queue/videos/AT-5C225FD74704.mp4",
       "file_hash": "73a3df8e8e3ff9ddcc2a435a0bc33fbf6475cbe973110cc6dab20a785ecc0f95",
-      "status": "pending_metadata",
-      "metadata_received": false,
+      "status": "ready",
+      "metadata_received": true,
       "youtube_video_id": "",
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-20 23:21:56",
-      "updated_at": "2026-12-20 23:22:00"
+      "updated_at": "2026-12-20 23:22:26"
     }
   ]
 }
