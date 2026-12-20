@@ -1,3 +1,4 @@
+
 import asyncio
 import hashlib
 import json
@@ -16,6 +17,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 QUEUE_FILE = "queue.json"
 VIDEO_DIR = Path("queue/videos")
+TEST_DIR = Path(".test_upload")
 CONTEXT_FILE = ".autotube_run.json"
 
 MAX_VIDEO_BYTES = 95 * 1024 * 1024
@@ -219,7 +221,9 @@ def download_telegram_video(file_id, chat_id, message_id, output_path):
     if not token:
         raise RuntimeError("TELEGRAM_BOT_TOKEN missing")
 
-    # First try Telegram Bot API.
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
     try:
         response = requests.get(
             f"https://api.telegram.org/bot{token}/getFile",
@@ -253,10 +257,9 @@ def download_telegram_video(file_id, chat_id, message_id, output_path):
     except Exception as bot_api_error:
         print("Bot API download failed:", bot_api_error)
 
-        if os.path.exists(output_path):
-            os.remove(output_path)
+        if output_path.exists():
+            output_path.unlink()
 
-        # Fallback for videos above the Bot API download limit.
         if chat_id and message_id:
             return asyncio.run(
                 download_with_telethon(
@@ -362,6 +365,11 @@ def parse_caption(caption, default_visibility=""):
 
 def load_event_payload():
     event = load_event()
+    github_event = clean_str(os.environ.get("GITHUB_EVENT_NAME"))
+
+    # GitHub scheduled workflow
+    if github_event == "schedule":
+        return "schedule", {}
 
     action = clean_str(event.get("action"))
     client_payload = event.get("client_payload") or {}
@@ -380,20 +388,19 @@ def load_event_payload():
         inputs = {}
 
     if action:
-        event_type = action
-        payload = client_payload
+        return action, client_payload
+
+    mode = clean_str(inputs.get("mode")) or "upload"
+
+    if mode == "command":
+        event_type = "telegram_command"
     else:
-        mode = clean_str(inputs.get("mode")) or "upload"
+        event_type = "telegram_video_upload"
 
-        if mode == "command":
-            event_type = "telegram_command"
-        else:
-            event_type = "telegram_video_upload"
+    payload = dict(inputs)
 
-        payload = dict(inputs)
-
-        if mode == "command":
-            payload["command"] = inputs.get("command", "")
+    if mode == "command":
+        payload["command"] = inputs.get("command", "")
 
     return event_type, payload
 
@@ -508,7 +515,6 @@ def prepare_video(payload, queue_data, context):
         if caption:
             record["metadata_received"] = True
             record["status"] = "ready"
-            context.setdefault("ready_job_ids", []).append(job_id)
 
         record["updated_at"] = now_ist()
         save_queue(queue_data)
@@ -522,7 +528,9 @@ def prepare_video(payload, queue_data, context):
             f"File size: {actual_size / (1024 * 1024):.1f} MB\n\n"
             "Ab is original video par Reply karke Title, Description "
             "aur Hashtags bhejo.\n"
-            "Ya multiple videos ke liye VIDEO 1, VIDEO 2 format use karo."
+            "Ya multiple videos ke liye VIDEO 1, VIDEO 2 format use karo.\n\n"
+            "Metadata milne ke baad video agli scheduled upload slot ka "
+            "intezar karegi."
         )
 
     except Exception as error:
@@ -540,12 +548,79 @@ def prepare_video(payload, queue_data, context):
         )
 
 
+def prepare_test_video(payload, context):
+    chat_id = clean_id(payload.get("chat_id"))
+    message_id = clean_id(payload.get("message_id"))
+    file_id = clean_str(payload.get("file_id"))
+    caption = clean_str(payload.get("caption"))
+
+    if not file_id or not chat_id or not message_id:
+        add_notification(
+            context,
+            chat_id,
+            "❌ Test video details missing hain. Dobara /check bhejkar "
+            "video send karo."
+        )
+        return
+
+    job_id = make_job_id(chat_id, message_id)
+    TEST_DIR.mkdir(parents=True, exist_ok=True)
+
+    video_path = TEST_DIR / f"{job_id}.mp4"
+
+    try:
+        download_telegram_video(
+            file_id,
+            chat_id,
+            message_id,
+            str(video_path)
+        )
+
+        actual_size = video_path.stat().st_size
+
+        if actual_size <= 0:
+            raise RuntimeError("Downloaded test video is empty.")
+
+        context["test_upload"] = {
+            "job_id": job_id,
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "caption": caption,
+            "video_path": str(video_path),
+            "status": "downloaded"
+        }
+
+        add_notification(
+            context,
+            chat_id,
+            "🎬 Test video download ho gayi.\n"
+            "Ab YouTube par immediate test upload shuru hoga.\n"
+            "Ye regular queue mein add nahi hogi."
+        )
+
+    except Exception as error:
+        context["test_upload"] = {
+            "job_id": job_id,
+            "chat_id": chat_id,
+            "message_id": message_id,
+            "status": "failed",
+            "error": str(error)
+        }
+
+        add_notification(
+            context,
+            chat_id,
+            "❌ Test video download failed.\n"
+            f"Job ID: {job_id}\n"
+            f"Error: {error}"
+        )
+
+
 def apply_metadata(payload, queue_data, context):
     chat_id = clean_id(payload.get("chat_id"))
     reply_id = clean_id(payload.get("reply_to_message_id"))
     caption = clean_str(payload.get("caption"))
 
-    # Single video reply
     if reply_id:
         video = find_video_by_message(
             queue_data,
@@ -575,10 +650,6 @@ def apply_metadata(payload, queue_data, context):
         video["status"] = "ready"
         video["updated_at"] = now_ist()
 
-        context.setdefault("ready_job_ids", []).append(
-            video["job_id"]
-        )
-
         save_queue(queue_data)
 
         add_notification(
@@ -586,11 +657,10 @@ def apply_metadata(payload, queue_data, context):
             chat_id,
             "✅ Metadata match ho gaya.\n"
             f"Job ID: {video['job_id']}\n"
-            "Ab matching video YouTube upload ke liye process hoga."
+            "Video ab agli scheduled upload slot ka intezar karegi."
         )
         return
 
-    # Bulk metadata: VIDEO 1, VIDEO 2...
     bulk_videos = payload.get("videos") or []
 
     if not bulk_videos:
@@ -633,10 +703,6 @@ def apply_metadata(payload, queue_data, context):
         video["status"] = "ready"
         video["updated_at"] = now_ist()
 
-        context.setdefault("ready_job_ids", []).append(
-            video["job_id"]
-        )
-
         matched.append(video)
 
     save_queue(queue_data)
@@ -652,7 +718,7 @@ def apply_metadata(payload, queue_data, context):
             chat_id,
             f"✅ Bulk metadata match ho gaya: {len(matched)} video(s)\n\n"
             + details +
-            "\n\nAb ye videos upload ke liye process honge."
+            "\n\nYe videos agli scheduled upload slot ka intezar karengi."
         )
 
     if unmatched:
@@ -833,6 +899,81 @@ def upload_ready_videos(queue_data, context, job_ids):
             )
 
 
+def process_test_upload(context):
+    test = context.get("test_upload") or {}
+
+    if not test:
+        return
+
+    chat_id = test.get("chat_id")
+    job_id = test.get("job_id", "TEST")
+    video_path = test.get("video_path", "")
+
+    if test.get("status") == "failed":
+        return
+
+    try:
+        if not video_path or not os.path.exists(video_path):
+            raise RuntimeError("Test video file workspace mein nahi mili.")
+
+        title, description, tags, visibility = parse_caption(
+            test.get("caption", ""),
+            "unlisted"
+        )
+
+        # Test uploads remain unlisted unless caption explicitly says otherwise.
+        if not re.search(
+            r"(?im)^\s*visibility\s*[:\-]",
+            test.get("caption", "")
+        ):
+            visibility = "unlisted"
+
+        result = upload_to_youtube(
+            video_path,
+            title,
+            description,
+            tags,
+            visibility
+        )
+
+        test["status"] = "uploaded"
+        test["youtube_video_id"] = result["id"]
+        test["youtube_url"] = result["url"]
+
+        add_notification(
+            context,
+            chat_id,
+            "✅ TEST UPLOAD SUCCESSFUL!\n\n"
+            f"Job ID: {job_id}\n"
+            f"Title: {title}\n"
+            f"Visibility: {visibility}\n"
+            f"YouTube Video ID: {result['id']}\n"
+            f"Link: {result['url']}\n\n"
+            "Ye test video regular queue mein add nahi hui."
+        )
+
+    except Exception as error:
+        test["status"] = "failed"
+        test["error"] = str(error)
+
+        add_notification(
+            context,
+            chat_id,
+            "❌ TEST UPLOAD FAILED!\n\n"
+            f"Job ID: {job_id}\n"
+            f"Error: {error}"
+        )
+
+    finally:
+        if video_path and os.path.exists(video_path):
+            try:
+                os.remove(video_path)
+            except Exception:
+                pass
+
+        context["test_upload"] = test
+
+
 def queue_counts(queue_data):
     videos = queue_data["videos"]
 
@@ -875,9 +1016,7 @@ def handle_command(command, chat_id, queue_data, context):
     ]
 
     if name == "/status":
-        counts = queue_counts({
-            "videos": videos
-        })
+        counts = queue_counts({"videos": videos})
 
         message = (
             "📊 AutoTube Queue Status\n\n"
@@ -1012,15 +1151,12 @@ def handle_command(command, chat_id, queue_data, context):
 
         save_queue(queue_data)
 
-        context.setdefault("ready_job_ids", []).append(
-            video["job_id"]
-        )
-
         add_notification(
             context,
             chat_id,
-            "🔄 Retry start ho raha hai.\nJob ID: " +
-            video["job_id"]
+            "🔄 Video dobara Ready ho gayi.\n"
+            f"Job ID: {video['job_id']}\n"
+            "Ye agli scheduled upload slot par upload hogi."
         )
         return
 
@@ -1033,9 +1169,11 @@ def handle_command(command, chat_id, queue_data, context):
             "/pending — Pending videos\n"
             "/uploaded — Uploaded videos\n"
             "/failed — Failed videos\n"
-            "/retry JOB_ID — Retry upload\n\n"
+            "/retry JOB_ID — Next scheduled slot par retry\n"
+            "/check — Immediate test upload mode\n\n"
             "Single metadata: Original video par Reply karo.\n"
-            "Bulk metadata: VIDEO 1, VIDEO 2 format use karo."
+            "Bulk metadata: VIDEO 1, VIDEO 2 format use karo.\n\n"
+            "Regular uploads: 09:00, 15:00, 18:00 IST."
         )
         return
 
@@ -1072,8 +1210,11 @@ def prepare():
         elif event_type == "telegram_command":
             context["command"] = clean_str(payload.get("command"))
 
-        elif event_type == "telegram_video_upload":
-            prepare_video(payload, queue_data, context)
+        elif event_type == "telegram_check_upload":
+            prepare_test_video(payload, context)
+
+        elif event_type == "schedule":
+            print("Scheduled upload run prepared.")
 
         else:
             add_notification(
@@ -1094,7 +1235,6 @@ def prepare():
 
     print("Prepare complete.")
     print("Event:", event_type)
-    print("Ready jobs:", context["ready_job_ids"])
 
 
 def process():
@@ -1111,19 +1251,37 @@ def process():
             context
         )
 
-    ready_ids = context.get("ready_job_ids", [])
+    elif event_type == "telegram_check_upload":
+        process_test_upload(context)
 
-    if ready_ids:
-        upload_ready_videos(
-            queue_data,
-            context,
-            ready_ids
-        )
+    elif event_type == "schedule":
+        # Scheduled runs upload every eligible Ready video.
+        ready_ids = [
+            video.get("job_id")
+            for video in queue_data["videos"]
+            if (
+                video.get("status") == "ready"
+                and video.get("metadata_received")
+            )
+        ]
 
+        print("Scheduled ready videos:", len(ready_ids))
+
+        if ready_ids:
+            upload_ready_videos(
+                queue_data,
+                context,
+                ready_ids
+            )
+        else:
+            print("No Ready videos. Scheduled slot skipped.")
+
+    # Normal video and metadata events never upload queue videos here.
     save_queue(queue_data)
     save_context(context)
 
     print("Process complete.")
+    print("Event:", event_type)
 
 
 def notify():
@@ -1147,6 +1305,7 @@ def main():
         phase = os.sys.argv[1].strip().lower()
 
     VIDEO_DIR.mkdir(parents=True, exist_ok=True)
+    TEST_DIR.mkdir(parents=True, exist_ok=True)
 
     if phase == "prepare":
         prepare()
