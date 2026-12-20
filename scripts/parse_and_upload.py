@@ -43,26 +43,65 @@ def send_telegram_message(chat_id: str, text: str):
 
 
 def parse_caption(caption: str):
-    caption = (caption or "").strip()
-    hashtags = re.findall(r"#(\w+)", caption)
+    caption = (caption or "").replace("\r\n", "\n").strip()
+    hashtags = list(dict.fromkeys(re.findall(r"#(\w+)", caption)))
 
-    vis_match = re.search(r"(?im)^visibility\s*:\s*(public|unlisted|private)\b", caption)
-    visibility = vis_match.group(1).lower() if vis_match else os.environ.get("YOUTUBE_VISIBILITY", "public")
-    clean_caption = re.sub(r"(?im)^visibility\s*:\s*(public|unlisted|private)\s*$", "", caption).strip()
+    vis_match = re.search(
+        r"(?im)^[^\w\n]*visibility\s*[:\-]\s*(public|unlisted|private)\b", caption
+    )
+    visibility = (
+        vis_match.group(1).lower()
+        if vis_match
+        else os.environ.get("YOUTUBE_VISIBILITY", "public")
+    )
+    clean_caption = re.sub(
+        r"(?im)^[^\w\n]*visibility\s*[:\-]\s*(public|unlisted|private)\s*$", "", caption
+    ).strip()
 
-    if re.search(r"(?im)^title\s*:", clean_caption):
-        t = re.search(r"(?im)^title\s*:\s*(.+)$", clean_caption)
-        d = re.search(r"(?ims)^description\s*:\s*(.+)$", clean_caption)
-        title = t.group(1).strip() if t else "Untitled Video"
-        desc = d.group(1).strip() if d else clean_caption
+    title = ""
+    desc = ""
+
+    # Case 1: Caption me "Title:" ya "Description:" likha ho (single ya multi-line)
+    title_header = re.search(r"(?im)^[^\w\n]*title\s*[:\-]\s*(.*)$", clean_caption)
+    desc_header = re.search(r"(?im)^[^\w\n]*description\s*[:\-]\s*(.*)$", clean_caption)
+
+    if title_header:
+        # Title: ke baad same line ya agli line se title uthao
+        title_inline = title_header.group(1).strip()
+        after_title = clean_caption[title_header.end():]
+        if desc_header and desc_header.start() > title_header.start():
+            between = clean_caption[title_header.end():desc_header.start()].strip()
+            title = title_inline if title_inline else (between.splitlines()[0].strip() if between else "")
+            desc_inline = desc_header.group(1).strip()
+            after_desc = clean_caption[desc_header.end():].strip()
+            desc = "\n".join(p for p in [desc_inline, after_desc] if p).strip()
+        else:
+            remaining_lines = [l.strip() for l in after_title.splitlines() if l.strip()]
+            if title_inline:
+                title = title_inline
+                desc = "\n".join(remaining_lines)
+            elif remaining_lines:
+                title = remaining_lines[0]
+                desc = "\n".join(remaining_lines[1:])
     else:
+        # Case 2: Bina label ke seedha caption (1st line = Title, baaki = Description)
         lines = [line.strip() for line in clean_caption.splitlines() if line.strip()]
-        title = lines[0][:100] if lines else "Untitled Video"
-        desc = "\n".join(lines[1:]) if len(lines) > 1 else clean_caption
+        if lines:
+            title = lines[0]
+            desc = "\n".join(lines[1:]) if len(lines) > 1 else lines[0]
 
-    tags_str = " ".join(f"#{h}" for h in hashtags)
-    if tags_str and tags_str not in desc:
-        desc = f"{desc}\n\n{tags_str}".strip()
+    # Cleanup markdown stars/extra spaces from title
+    title = re.sub(r"^\*+|\*+$", "", title).strip()
+    if not title:
+        title = "Untitled Video"
+
+    if not desc:
+        desc = title
+
+    # Missing hashtags ko description ke end me add karo (bina duplicate kiye)
+    missing_tags = [f"#{h}" for h in hashtags if f"#{h}".lower() not in desc.lower()]
+    if missing_tags:
+        desc = f"{desc}\n\n{' '.join(missing_tags)}".strip()
 
     return title[:100], desc[:5000], hashtags[:15], visibility
 
@@ -90,6 +129,22 @@ def compute_sha256(path: str):
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+async def fetch_caption_with_telethon(chat_id: str, message_id: str):
+    api_id = int(os.environ["TELEGRAM_API_ID"])
+    api_hash = os.environ["TELEGRAM_API_HASH"]
+    bot_token = os.environ["TELEGRAM_BOT_TOKEN"]
+
+    client = TelegramClient("bot_session_caption", api_id, api_hash)
+    await client.start(bot_token=bot_token)
+    try:
+        msg = await client.get_messages(int(chat_id), ids=int(message_id))
+        if msg and getattr(msg, "message", None):
+            return msg.message.strip()
+        return ""
+    finally:
+        await client.disconnect()
 
 
 async def download_with_telethon(chat_id: str, message_id: str, out_path: str):
@@ -174,6 +229,16 @@ def main():
     if not file_id:
         raise RuntimeError("TELEGRAM_FILE_ID is missing")
 
+    # Agar env me caption khali aaya ho, to Telegram message se direct caption nikal lo
+    if not caption and os.environ.get("TELEGRAM_API_ID") and os.environ.get("TELEGRAM_API_HASH") and chat_id and message_id:
+        try:
+            print("TELEGRAM_CAPTION is empty. Fetching caption directly from Telegram message...")
+            caption = asyncio.run(fetch_caption_with_telethon(chat_id, message_id))
+        except Exception as cap_err:
+            print(f"Could not fetch caption via Telethon: {cap_err}")
+
+    print(f"Received Caption: {repr(caption)}")
+
     queue_data = load_queue()
 
     dup = is_duplicate_by_id(queue_data, file_unique_id, file_id)
@@ -188,6 +253,8 @@ def main():
         return
 
     title, desc, tags, visibility = parse_caption(caption)
+    print(f"Parsed Title: {title}")
+    print(f"Parsed Visibility: {visibility} | Tags: {tags}")
 
     record = {
         "id": len(queue_data["videos"]) + 1,
