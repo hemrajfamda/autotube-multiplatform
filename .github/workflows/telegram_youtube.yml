@@ -63,22 +63,22 @@ jobs:
           DIRECT_CMD: ${{ github.event.client_payload.command || inputs.command }}
         run: |
           set -e
-          FILE_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.file_id // .video.file_id // .document.file_id // empty')
+          FILE_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.file_id // .video.file_id // .document.file_id // .message.video.file_id // .message.document.file_id // empty')
           [ -z "$FILE_ID" ] && FILE_ID="$DIRECT_FILE_ID"
 
-          UNIQUE_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.file_unique_id // .video.file_unique_id // .document.file_unique_id // empty')
+          UNIQUE_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.file_unique_id // .video.file_unique_id // .document.file_unique_id // .message.video.file_unique_id // .message.document.file_unique_id // empty')
           [ -z "$UNIQUE_ID" ] && UNIQUE_ID="$DIRECT_UNIQUE_ID"
 
-          CAPTION=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.caption // .text // empty')
+          CAPTION=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.caption // .message.caption // .channel_post.caption // .text // .message.text // empty')
           [ -z "$CAPTION" ] && CAPTION="$DIRECT_CAPTION"
 
-          CHAT_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.chat.id // .message.chat.id // empty')
+          CHAT_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.chat.id // .message.chat.id // .channel_post.chat.id // empty')
           [ -z "$CHAT_ID" ] && CHAT_ID="$DIRECT_CHAT_ID"
 
-          MSG_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.message_id // .message.message_id // empty')
+          MSG_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.message_id // .message.message_id // .channel_post.message_id // empty')
           [ -z "$MSG_ID" ] && MSG_ID="$DIRECT_MSG_ID"
 
-          CMD=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.text // empty')
+          CMD=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.text // .message.text // empty')
           [ -z "$CMD" ] && CMD="$DIRECT_CMD"
 
           MODE="upload"
