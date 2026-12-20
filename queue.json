@@ -15,6 +15,22 @@
       "error": "('invalid_request: Missing required parameter: refresh_token', {'error': 'invalid_request', 'error_description': 'Missing required parameter: refresh_token'})",
       "created_at": "2026-12-20 12:35:09",
       "updated_at": "2026-12-20 12:35:11"
+    },
+    {
+      "id": 2,
+      "file_id": "BAACAgUAAyEFAAMBXHsWtwADSGsnj_4f9g9QJ8l12ijRNEAUTOdhAAIeKgACuHE4VddlSaMnXwstPQQ",
+      "file_unique_id": "",
+      "chat_id": "",
+      "message_id": "",
+      "title": "Untitled Video",
+      "caption": "",
+      "visibility": "public",
+      "status": "failed",
+      "file_hash": "1ca782f47c4d7b84f942b8d7acdc4502a7ea29068fc38877e55ee6169bc89cf6",
+      "youtube_url": "",
+      "error": "<HttpError 403 when requesting None returned \"YouTube Data API v3 has not been used in project 230382767516 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/youtube.googleapis.com/overview?project=230382767516 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.\". Details: \"[{'message': 'YouTube Data API v3 has not been used in project 230382767516 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/youtube.googleapis.com/overview?project=230382767516 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.', 'domain': 'usageLimits', 'reason': 'accessNotConfigured', 'extendedHelp': 'https://console.developers.google.com'}]\">",
+      "created_at": "2026-12-20 13:52:10",
+      "updated_at": "2026-12-20 13:52:15"
     }
   ]
 }
