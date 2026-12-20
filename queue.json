@@ -86,20 +86,20 @@
       "file_id": "BQACAgUAAyEFAAMBXHsWtwADcGsoEKxUfB1R73tdNOt2WpPlm1AYAALoJAACBHFAVbMff0LqNLK8PQQ",
       "file_unique_id": "AgAD6CQAAgRxQFU",
       "file_name": "Batch01_10_Antonov_An225_Mriya.mp4",
-      "caption": "",
+      "caption": "Title: Antonov An-225 Mriya: दुनिया का सबसे बड़ा कार्गो विमान! #shorts #aviation #history\nDescription: छह विशाल इंजनों वाला Antonov An-225 Mriya दुनिया का सबसे भारी और सबसे बड़ा कार्गो विमान था, जो फरवरी 2022 में नष्ट हो गया लेकिन आज भी विमानन इतिहास की महान उपलब्धि माना जाता है।\n#shorts #antonov225 #mriya #aviation #engineering #history",
       "title": "",
       "description": "",
       "tags": [],
       "visibility": "public",
       "video_path": "queue/videos/AT-B33B90F97331.mp4",
       "file_hash": "a36a622e6e57c1eceb19a3bd58cb11aacadb9e4194d1b3140bab3e3afa61523b",
-      "status": "pending_metadata",
-      "metadata_received": false,
+      "status": "ready",
+      "metadata_received": true,
       "youtube_video_id": "",
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-20 23:01:45",
-      "updated_at": "2026-12-20 23:01:49"
+      "updated_at": "2026-12-20 23:17:23"
     }
   ]
 }
