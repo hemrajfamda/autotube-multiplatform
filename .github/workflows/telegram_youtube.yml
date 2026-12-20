@@ -1,24 +1,30 @@
+
 name: Telegram to YouTube Automation
 
 on:
   repository_dispatch:
     types: [telegram_video_upload, telegram_command]
+
   workflow_dispatch:
     inputs:
       mode:
         description: 'Mode (upload or command)'
         required: true
         default: 'command'
+
       command:
         description: 'Command (/status, /uploaded, /sheet, /pdf, /image, /retry)'
         required: false
         default: '/status'
+
       file_id:
         description: 'Telegram File ID (for upload mode)'
         required: false
+
       caption:
         description: 'Video Caption (for upload mode)'
         required: false
+
       chat_id:
         description: 'Telegram Chat ID'
         required: false
@@ -33,6 +39,7 @@ concurrency:
 jobs:
   process:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -61,8 +68,10 @@ jobs:
           DIRECT_CHAT_ID: ${{ github.event.client_payload.chat_id || inputs.chat_id }}
           DIRECT_MSG_ID: ${{ github.event.client_payload.message_id }}
           DIRECT_CMD: ${{ github.event.client_payload.command || inputs.command }}
+
         run: |
           set -e
+
           FILE_ID=$(echo "$TELEGRAM_PAYLOAD" | jq -r '.file_id // .video.file_id // .document.file_id // .message.video.file_id // .message.document.file_id // empty')
           [ -z "$FILE_ID" ] && FILE_ID="$DIRECT_FILE_ID"
 
@@ -82,6 +91,7 @@ jobs:
           [ -z "$CMD" ] && CMD="$DIRECT_CMD"
 
           MODE="upload"
+
           if [ "$EVENT_ACTION" = "telegram_command" ] || [ "$INPUT_MODE" = "command" ] || [[ "$CMD" == /* ]]; then
             MODE="command"
           fi
@@ -113,6 +123,7 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_VISIBILITY: ${{ github.event.client_payload.visibility || 'public' }}
+
         run: python scripts/parse_and_upload.py
 
       - name: Run Telegram Command / Report
@@ -126,11 +137,14 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+
         run: python scripts/report_and_commands.py
 
       - name: Save Updated queue.json
         if: always()
         run: |
+          set -e
+
           if [ ! -f queue.json ]; then
             echo "No queue.json found, skipping push."
             exit 0
@@ -139,27 +153,36 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          BRANCH="${GITHUB_REF_NAME:-main}"
+          BRANCH="main"
+
           cp queue.json /tmp/queue_latest.json
 
-          for i in 1 2 3 4 5; do
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            echo "Push attempt $i/10"
+
             git fetch origin "$BRANCH"
+
             git checkout -B "$BRANCH" "origin/$BRANCH"
+
             cp /tmp/queue_latest.json queue.json
+
             git add queue.json
 
             if git diff --staged --quiet; then
-              echo "No changes in queue.json."
+              echo "Queue unchanged. Nothing to push."
               exit 0
             fi
 
             git commit -m "Update queue.json [skip ci]"
-            if git push origin "$BRANCH"; then
-              echo "Push successful!"
+
+            if git push origin "HEAD:$BRANCH"; then
+              echo "Queue push successful!"
               exit 0
             fi
 
-            echo "Push failed, retrying ($i/5)..."
-            sleep 3
+            echo "Remote changed. Fetching latest and retrying..."
+            sleep 5
           done
+
+          echo "ERROR: Could not push queue.json after 10 attempts."
           exit 1
