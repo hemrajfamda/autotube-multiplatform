@@ -36,6 +36,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -131,11 +133,22 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+
           if [ -f queue.json ]; then
             git add queue.json
           fi
+
           if ! git diff --staged --quiet; then
             git commit -m "Update queue.json [skip ci]"
-            git pull --rebase --autostash -X theirs origin ${{ github.ref_name }}
-            git push origin HEAD:${{ github.ref_name }}
+            for i in 1 2 3; do
+              git fetch origin ${{ github.ref_name }}
+              git rebase -X theirs origin/${{ github.ref_name }} || (git rebase --abort && git pull --no-rebase -X ours origin ${{ github.ref_name }})
+              if git push origin HEAD:${{ github.ref_name }}; then
+                echo "Push successful!"
+                exit 0
+              fi
+              echo "Push failed, retrying ($i/3)..."
+              sleep 3
+            done
+            exit 1
           fi
