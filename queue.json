@@ -56,20 +56,20 @@
       "file_id": "BAACAgUAAyEFAAMBXHsWtwADW2soBPmZwwORDL22zlRezqGRgbVLAALWJAACBHFAVYNb66FVJ5TaPQQ",
       "file_unique_id": "AgAD1iQAAgRxQFU",
       "file_name": "telegram-91.mp4",
-      "caption": "",
+      "caption": "VIDEO 1\nTitle: Deep Ocean Mission: भारत का 6000 मीटर गहरा मिशन! #shorts #india #science\nDescription: हिंद महासागर की उस गहराई में जहां सूरज की रोशनी भी नहीं पहुंचती, भारत अपनी खास पनडुब्बी मत्स्य 6000 के साथ अनजान समुद्री दुनिया और छिपे संसाधनों की खोज करने जा रहा है।\n#shorts #deepoceanmission #matsya6000 #india #science #technology",
       "title": "",
       "description": "",
       "tags": [],
       "visibility": "public",
       "video_path": "queue/videos/AT-55B1F88B0233.mp4",
       "file_hash": "c2766c148a0de12099e44e92123b75f1cc0719b927fa48ff53202e0babf5fbc1",
-      "status": "pending_metadata",
-      "metadata_received": false,
+      "status": "ready",
+      "metadata_received": true,
       "youtube_video_id": "",
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-20 22:11:08",
-      "updated_at": "2026-12-20 22:11:12"
+      "updated_at": "2026-12-20 22:11:34"
     }
   ]
 }
