@@ -123,6 +123,29 @@
       "error": "",
       "created_at": "2026-12-20 23:21:27",
       "updated_at": "2026-12-20 23:21:32"
+    },
+    {
+      "job_id": "AT-5C225FD74704",
+      "id": "AT-5C225FD74704",
+      "chat_id": "-1005846537911",
+      "message_id": "132",
+      "file_id": "BQACAgUAAyEFAAMBXHsWtwADhGsoFWLZZ9Xukcf6wjQ2h1UVS5lVAALyJAACBHFAVR1j6pVs9I5oPQQ",
+      "file_unique_id": "AgAD8iQAAgRxQFU",
+      "file_name": "Batch01_09_India_NavIC_Navigation.mp4",
+      "caption": "",
+      "title": "",
+      "description": "",
+      "tags": [],
+      "visibility": "public",
+      "video_path": "queue/videos/AT-5C225FD74704.mp4",
+      "file_hash": "73a3df8e8e3ff9ddcc2a435a0bc33fbf6475cbe973110cc6dab20a785ecc0f95",
+      "status": "pending_metadata",
+      "metadata_received": false,
+      "youtube_video_id": "",
+      "youtube_url": "",
+      "error": "",
+      "created_at": "2026-12-20 23:21:56",
+      "updated_at": "2026-12-20 23:22:00"
     }
   ]
 }
