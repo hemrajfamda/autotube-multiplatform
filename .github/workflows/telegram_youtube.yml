@@ -24,6 +24,15 @@ on:
           - upload
           - command
 
+      channel_id:
+        description: "YouTube channel"
+        required: true
+        default: "channel1"
+        type: choice
+        options:
+          - channel1
+          - channel2
+
       command:
         description: "Command, for example /status"
         required: false
@@ -62,20 +71,12 @@ jobs:
     timeout-minutes: 360
 
     steps:
-      # ---------------------------------
-      # CHECKOUT
-      # ---------------------------------
-
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
           persist-credentials: true
-
-      # ---------------------------------
-      # PYTHON
-      # ---------------------------------
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -87,25 +88,23 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests google-api-python-client google-auth telethon
 
-      # ---------------------------------
-      # PREPARE
-      # ---------------------------------
-
       - name: Prepare Video or Metadata
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+
+          YOUTUBE_REFRESH_TOKEN_2: ${{ secrets.YOUTUBE_REFRESH_TOKEN_2 }}
+          YOUTUBE_CLIENT_ID_2: ${{ secrets.YOUTUBE_CLIENT_ID_2 }}
+          YOUTUBE_CLIENT_SECRET_2: ${{ secrets.YOUTUBE_CLIENT_SECRET_2 }}
+
           YOUTUBE_VISIBILITY: public
         run: |
           python scripts/parse_and_upload.py prepare
-
-      # ---------------------------------
-      # SAVE QUEUE / VIDEO
-      # ---------------------------------
 
       - name: Commit Saved Video and Queue
         if: success()
@@ -131,26 +130,24 @@ jobs:
             git push origin HEAD:main
           fi
 
-      # ---------------------------------
-      # PROCESS
-      # ---------------------------------
-
       - name: Process Metadata, Commands or Scheduled Upload
         if: success()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+
+          YOUTUBE_REFRESH_TOKEN_2: ${{ secrets.YOUTUBE_REFRESH_TOKEN_2 }}
+          YOUTUBE_CLIENT_ID_2: ${{ secrets.YOUTUBE_CLIENT_ID_2 }}
+          YOUTUBE_CLIENT_SECRET_2: ${{ secrets.YOUTUBE_CLIENT_SECRET_2 }}
+
           YOUTUBE_VISIBILITY: public
         run: |
           python scripts/parse_and_upload.py process
-
-      # ---------------------------------
-      # COMMIT FINAL STATUS
-      # ---------------------------------
 
       - name: Commit Updated Upload Status
         if: success()
@@ -175,10 +172,6 @@ jobs:
 
             git push origin HEAD:main
           fi
-
-      # ---------------------------------
-      # TELEGRAM NOTIFICATION
-      # ---------------------------------
 
       - name: Send Telegram Results
         if: success()
