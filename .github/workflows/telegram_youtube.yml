@@ -10,6 +10,7 @@ on:
       - telegram_check_upload
 
   schedule:
+    # 09:00, 15:00 and 18:00 IST
     - cron: "30 3,9,12 * * *"
 
   workflow_dispatch:
@@ -22,22 +23,27 @@ on:
         options:
           - upload
           - command
+
       command:
         description: "Command, for example /status"
         required: false
         default: ""
+
       file_id:
         description: "Telegram video file_id"
         required: false
         default: ""
+
       caption:
         description: "Video metadata"
         required: false
         default: ""
+
       chat_id:
         description: "Telegram chat ID"
         required: false
         default: ""
+
       message_id:
         description: "Telegram message ID"
         required: false
@@ -56,22 +62,34 @@ jobs:
     timeout-minutes: 360
 
     steps:
+      # ---------------------------------
+      # CHECKOUT
+      # ---------------------------------
+
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: true
+
+      # ---------------------------------
+      # PYTHON
+      # ---------------------------------
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
 
       - name: Install Requirements
         run: |
           python -m pip install --upgrade pip
           pip install requests google-api-python-client google-auth telethon
+
+      # ---------------------------------
+      # PREPARE
+      # ---------------------------------
 
       - name: Prepare Video or Metadata
         env:
@@ -85,9 +103,17 @@ jobs:
         run: |
           python scripts/parse_and_upload.py prepare
 
+      # ---------------------------------
+      # SAVE QUEUE / VIDEO
+      # ---------------------------------
+
       - name: Commit Saved Video and Queue
         if: success()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set -e
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -98,8 +124,16 @@ jobs:
             echo "No new queue or video files to save."
           else
             git commit -m "Save Telegram video to queue"
+
+            git fetch origin main
+            git rebase origin/main
+
             git push origin HEAD:main
           fi
+
+      # ---------------------------------
+      # PROCESS
+      # ---------------------------------
 
       - name: Process Metadata, Commands or Scheduled Upload
         if: success()
@@ -114,9 +148,17 @@ jobs:
         run: |
           python scripts/parse_and_upload.py process
 
+      # ---------------------------------
+      # COMMIT FINAL STATUS
+      # ---------------------------------
+
       - name: Commit Updated Upload Status
         if: success()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set -e
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -127,8 +169,16 @@ jobs:
             echo "No final queue changes."
           else
             git commit -m "Update YouTube upload status"
+
+            git fetch origin main
+            git rebase origin/main
+
             git push origin HEAD:main
           fi
+
+      # ---------------------------------
+      # TELEGRAM NOTIFICATION
+      # ---------------------------------
 
       - name: Send Telegram Results
         if: success()
