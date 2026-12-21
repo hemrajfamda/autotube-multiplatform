@@ -225,20 +225,20 @@
       "file_id": "BAACAgUAAyEFAAMBXHsWtwADlGspGLqb-7x22M75Ulod3uroxOC7AALkKAACBHFIVY2-_T95qeDvPQQ",
       "file_unique_id": "",
       "file_name": "video.mp4",
-      "caption": "",
+      "caption": "Title: A Sea of Solar Panels in the Rajasthan Desert! ☀️⚡ Bhadla Solar Park, India\n​Description: Stretching far across the sun-drenched sands of Rajasthan, hundreds of thousands of shimmering solar panels are turning intense desert sunlight into clean electricity. Welcome to Bhadla Solar Park—one of India's largest solar parks. With vast open land and abundant sunshine, this mega project plays a major role in reducing coal dependency and accelerating renewable energy. Where once there was only sand and hot desert winds, sunlight is now powering the energy of the future! 🇮🇳✨\n​If you enjoyed this video, don't forget to like, share, and subscribe for more inspiring stories.\n​Hashtags: #BhadlaSolarPark #Rajasthan #SolarEnergy #CleanEnergy #RenewableEnergy #GreenIndia #TharDesert #SolarPower #SustainableFuture #Shorts #YouTubeShorts #IndiaInfrastructure #FutureEnergy",
       "title": "",
       "description": "",
       "tags": [],
       "visibility": "public",
       "video_path": "queue/videos/AT-4D2749E4956C.mp4",
       "file_hash": "1505351234d54fedde0a0cb278eadd351ac31212134ad28a1c756d28c8a5d4ce",
-      "status": "pending_metadata",
-      "metadata_received": false,
+      "status": "ready",
+      "metadata_received": true,
       "youtube_video_id": "",
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-21 23:11:25",
-      "updated_at": "2026-12-21 23:11:31"
+      "updated_at": "2026-12-21 23:12:01"
     }
   ]
 }
