@@ -167,6 +167,30 @@
       "error": "",
       "created_at": "2026-12-20 23:21:56",
       "updated_at": "2026-12-21 16:32:16"
+    },
+    {
+      "job_id": "AT-4B8CC076BFFF",
+      "id": "AT-4B8CC076BFFF",
+      "channel_id": "channel2",
+      "chat_id": "-1006098400497",
+      "message_id": "28",
+      "file_id": "BAACAgUAAyEFAAMBa3408QADHGspWePFRP_depC2Fx6Ow4lEMx8YAAIQKAAColxRVf-6XoVYKM9dPQQ",
+      "file_unique_id": "",
+      "file_name": "video.mp4",
+      "caption": "",
+      "title": "",
+      "description": "",
+      "tags": [],
+      "visibility": "public",
+      "video_path": "queue/videos/AT-4B8CC076BFFF.mp4",
+      "file_hash": "18bb80a340a88459966383e261e68b79c7b4357881d281309d83397dd89497b2",
+      "status": "pending_metadata",
+      "metadata_received": false,
+      "youtube_video_id": "",
+      "youtube_url": "",
+      "error": "",
+      "created_at": "2026-12-21 22:25:26",
+      "updated_at": "2026-12-21 22:25:31"
     }
   ]
 }
