@@ -53,6 +53,7 @@ concurrency:
 jobs:
   pipeline:
     runs-on: ubuntu-24.04
+    timeout-minutes: 360
 
     steps:
       - name: Checkout Repository
@@ -65,6 +66,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
 
       - name: Install Requirements
         run: |
@@ -84,6 +86,7 @@ jobs:
           python scripts/parse_and_upload.py prepare
 
       - name: Commit Saved Video and Queue
+        if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -99,6 +102,7 @@ jobs:
           fi
 
       - name: Process Metadata, Commands or Scheduled Upload
+        if: success()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
