@@ -10,6 +10,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 from google.oauth2.credentials import Credentials
+from google.oauth2 import service_account
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
@@ -22,6 +23,24 @@ QUEUE_FILE = "queue.json"
 TEMP_DIR = Path(".tmp_upload")
 TEST_DIR = Path(".test_upload")
 CONTEXT_FILE = ".autotube_run.json"
+
+SHEET_SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
+SHEET_HEADERS = [
+    "Job ID",
+    "Channel",
+    "Status",
+    "Title",
+    "YouTube URL",
+    "YouTube Video ID",
+    "Visibility",
+    "Chat ID",
+    "Message ID",
+    "File Name",
+    "Created At (IST)",
+    "Updated At (IST)",
+    "Uploaded At (IST)",
+    "Error"
+]
 
 
 # =========================================================
@@ -176,6 +195,115 @@ def find_video_by_job_or_message(queue_data, chat_id, target, channel_id=None):
         ):
             return item
     return None
+
+
+# =========================================================
+# GOOGLE SHEETS SYNC (NON-BLOCKING)
+# =========================================================
+
+def get_sheets_service():
+    # Option 1: Service Account JSON (Recommended for GitHub Actions)
+    sa_json = clean_str(os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON"))
+    if sa_json:
+        info = json.loads(sa_json)
+        creds = service_account.Credentials.from_service_account_info(
+            info,
+            scopes=SHEET_SCOPES
+        )
+        return build("sheets", "v4", credentials=creds, cache_discovery=False)
+
+    # Option 2: Fallback to existing OAuth Refresh Token (requires spreadsheets scope)
+    refresh_token = clean_str(os.environ.get("YOUTUBE_REFRESH_TOKEN"))
+    client_id = clean_str(os.environ.get("YOUTUBE_CLIENT_ID"))
+    client_secret = clean_str(os.environ.get("YOUTUBE_CLIENT_SECRET"))
+
+    if refresh_token and client_id and client_secret:
+        creds = Credentials(
+            None,
+            refresh_token=refresh_token,
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=client_id,
+            client_secret=client_secret
+        )
+        creds.refresh(Request())
+        return build("sheets", "v4", credentials=creds, cache_discovery=False)
+
+    raise RuntimeError(
+        "Google Sheets auth missing: GOOGLE_SERVICE_ACCOUNT_JSON ya spreadsheets scope wala OAuth token set karein."
+    )
+
+
+def ensure_sheet_tab_exists(service, spreadsheet_id, tab_name):
+    meta = service.spreadsheets().get(spreadsheetId=spreadsheet_id).execute()
+    existing_tabs = [
+        sheet.get("properties", {}).get("title", "")
+        for sheet in meta.get("sheets", [])
+    ]
+    if tab_name not in existing_tabs:
+        service.spreadsheets().batchUpdate(
+            spreadsheetId=spreadsheet_id,
+            body={
+                "requests": [
+                    {"addSheet": {"properties": {"title": tab_name}}}
+                ]
+            }
+        ).execute()
+        print(f"Created new Google Sheet tab: {tab_name}")
+
+
+def sync_queue_to_sheet(queue_data):
+    spreadsheet_id = clean_str(os.environ.get("GOOGLE_SHEETS_ID"))
+    if not spreadsheet_id:
+        print("Google Sheets sync skipped: GOOGLE_SHEETS_ID secret is empty.")
+        return False
+
+    tab_name = clean_str(os.environ.get("GOOGLE_SHEETS_TAB")) or "VideoQueue"
+
+    try:
+        service = get_sheets_service()
+        ensure_sheet_tab_exists(service, spreadsheet_id, tab_name)
+
+        rows = [SHEET_HEADERS]
+        for v in queue_data.get("videos", []):
+            rows.append([
+                clean_str(v.get("job_id")),
+                get_channel_id(v),
+                clean_str(v.get("status")),
+                clean_str(v.get("title")),
+                clean_str(v.get("youtube_url")),
+                clean_str(v.get("youtube_video_id")),
+                clean_str(v.get("visibility")),
+                clean_id(v.get("chat_id")),
+                clean_id(v.get("message_id")),
+                clean_str(v.get("file_name")),
+                clean_str(v.get("created_at")),
+                clean_str(v.get("updated_at")),
+                clean_str(v.get("uploaded_at")),
+                clean_str(v.get("error"))[:500]
+            ])
+
+        range_clear = f"'{tab_name}'!A:N"
+        range_write = f"'{tab_name}'!A1"
+
+        service.spreadsheets().values().clear(
+            spreadsheetId=spreadsheet_id,
+            range=range_clear,
+            body={}
+        ).execute()
+
+        service.spreadsheets().values().update(
+            spreadsheetId=spreadsheet_id,
+            range=range_write,
+            valueInputOption="RAW",
+            body={"values": rows}
+        ).execute()
+
+        print(f"✅ Google Sheets synced successfully! Tab: {tab_name} | Total videos: {len(rows) - 1}")
+        return True
+
+    except Exception as error:
+        print(f"⚠️ Google Sheets sync failed (YouTube pipeline unaffected): {error}")
+        return False
 
 
 # =========================================================
@@ -1114,6 +1242,7 @@ def prepare():
         add_notification(context, context["chat_id"], "⚠️ Unsupported GitHub event: " + event_type)
 
     save_queue(queue_data)
+    sync_queue_to_sheet(queue_data)
     save_context(context)
     print("Prepare complete:", event_type)
 
@@ -1159,6 +1288,7 @@ def process():
             print("No Ready videos. Scheduled slot skipped.")
 
     save_queue(queue_data)
+    sync_queue_to_sheet(queue_data)
     save_context(context)
     print("Process complete:", event_type)
 
