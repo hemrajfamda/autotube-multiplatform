@@ -14,7 +14,7 @@ on:
     # 03:00 PM IST = 09:30 UTC
     - cron: "30 9 * * *"
     # 06:00 PM IST = 12:30 UTC
-    - cron: "30 12 * * *"
+    - cron: "30 16 * * *"
 
   workflow_dispatch:
     inputs:
