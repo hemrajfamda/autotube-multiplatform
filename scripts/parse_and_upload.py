@@ -1651,25 +1651,47 @@ def process():
         process_test_upload(context)
 
     elif event_type == "schedule":
-        ready_ids = [
-            v.get("job_id")
-            for v in queue_data["videos"]
+
+        # Only videos that are ready, have metadata,
+        # and do not already have a YouTube video ID.
+        ready_videos = [
+            v for v in queue_data["videos"]
             if (
                 v.get("status") == "ready"
                 and v.get("metadata_received")
+                and not clean_str(v.get("youtube_video_id"))
             )
         ]
 
-        print(
-            "Scheduled ready videos:",
-            len(ready_ids)
+        # Oldest queued video goes first.
+        ready_videos.sort(
+            key=lambda item: item.get("created_at", "")
         )
 
-        if ready_ids:
+        print(
+            "Scheduled ready videos:",
+            len(ready_videos)
+        )
+
+        # Upload ONLY ONE video in this scheduled run.
+        if ready_videos:
+            next_video = ready_videos[0]
+
+            next_job_id = clean_str(
+                next_video.get("job_id")
+            )
+
+            print(
+                "Scheduled upload selected:",
+                next_job_id,
+                "Channel:",
+                get_channel_id(next_video)
+            )
+
             upload_ready_videos(
                 queue_data,
                 context,
-                ready_ids
+                [next_job_id]
             )
 
         else:
