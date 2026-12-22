@@ -311,6 +311,30 @@
       "error": "",
       "created_at": "2026-12-22 14:17:28",
       "updated_at": "2026-12-22 14:17:32"
+    },
+    {
+      "job_id": "AT-30351CB1117E",
+      "id": "AT-30351CB1117E",
+      "channel_id": "channel1",
+      "chat_id": "-1005846537911",
+      "message_id": "166",
+      "file_id": "BAACAgUAAyEFAAMBXHsWtwADpmsqOPw07EQgHoKVr92Vr1WNx2jdAAKwLgACnVlRVSt8sxjdx4klPQQ",
+      "file_unique_id": "",
+      "file_name": "video.mp4",
+      "caption": "",
+      "title": "",
+      "description": "",
+      "tags": [],
+      "visibility": "public",
+      "video_path": "queue/videos/AT-30351CB1117E.mp4",
+      "file_hash": "e7de841284737b7203e3198470ef9bd2d0de630f495b7f47b9744dbd9959d2f0",
+      "status": "pending_metadata",
+      "metadata_received": false,
+      "youtube_video_id": "",
+      "youtube_url": "",
+      "error": "",
+      "created_at": "2026-12-22 14:17:57",
+      "updated_at": "2026-12-22 14:18:00"
     }
   ]
 }
