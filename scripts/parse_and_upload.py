@@ -55,6 +55,18 @@ def get_channel_id(payload):
     return channel_id
 
 
+def safe_delete_file(file_path):
+    if not file_path:
+        return
+    try:
+        path = Path(file_path)
+        if path.exists() and path.is_file():
+            path.unlink()
+            print(f"Deleted temporary file: {path}")
+    except Exception as error:
+        print(f"Could not delete file {file_path}: {error}")
+
+
 def load_queue():
     if not os.path.exists(QUEUE_FILE):
         return {"videos": []}
@@ -253,8 +265,7 @@ def download_telegram_video(file_id, chat_id, message_id, output_path):
 
     except Exception as bot_api_error:
         print("Bot API download failed, trying Telethon:", bot_api_error)
-        if output_path.exists():
-            output_path.unlink()
+        safe_delete_file(output_path)
         if chat_id and message_id:
             return asyncio.run(download_with_telethon(chat_id, message_id, output_path))
         raise RuntimeError("Telegram download failed: " + str(bot_api_error))
@@ -552,10 +563,11 @@ def prepare_test_video(payload, context):
         add_notification(
             context,
             chat_id,
-            "🎬 Test video download ho gayi. Ab immediate YouTube test upload shuru hoga. "
+            "🎬 Test video download ho gayi. Ab immediate YouTube test upload shuru hoga.\n"
             f"Channel: {channel_id}\nYe normal Queue mein nahi jayegi."
         )
     except Exception as error:
+        safe_delete_file(video_path)
         context["test_upload"] = {
             "job_id": job_id,
             "channel_id": channel_id,
@@ -754,7 +766,7 @@ def upload_to_youtube(video_path, title, description, tags, visibility, channel_
 
 
 # =========================================================
-# UPLOAD READY VIDEOS (DOWNLOAD JUST-IN-TIME & DELETE)
+# UPLOAD READY VIDEOS (DOWNLOAD JUST-IN-TIME & ALWAYS DELETE)
 # =========================================================
 
 def upload_ready_videos(queue_data, context, job_ids):
@@ -778,34 +790,25 @@ def upload_ready_videos(queue_data, context, job_ids):
         file_id = video.get("file_id")
         channel_id = get_channel_id(video)
 
-        # Purani saved file ho to use karo, warna Telegram se just-in-time temp download karo
-        existing_local = clean_str(video.get("video_path"))
-        downloaded_temp = False
+        upload_path = TEMP_DIR / f"{job_id}.mp4"
 
-        if existing_local and os.path.exists(existing_local):
-            upload_path = Path(existing_local)
-            print(f"Using existing local file for {job_id}: {upload_path}")
-        else:
-            upload_path = TEMP_DIR / f"{job_id}.mp4"
-            try:
-                print(f"Downloading {job_id} from Telegram just-in-time...")
-                download_telegram_video(file_id, chat_id, message_id, str(upload_path))
-                downloaded_temp = True
-            except Exception as dl_error:
-                video["status"] = "failed"
-                video["error"] = f"Telegram download error: {dl_error}"
-                video["updated_at"] = now_ist()
-                save_queue(queue_data)
-                add_notification(
-                    context,
-                    chat_id,
-                    f"❌ Upload से पहले Telegram से वीडियो डाउनलोड नहीं हो पाई।\nJob ID: {job_id}\nError: {dl_error}"
-                )
-                if upload_path.exists():
-                    upload_path.unlink(missing_ok=True)
-                continue
+        try:
+            print(f"Downloading {job_id} from Telegram just-in-time...")
+            download_telegram_video(file_id, chat_id, message_id, str(upload_path))
+        except Exception as dl_error:
+            video["status"] = "failed"
+            video["error"] = f"Telegram download error: {dl_error}"
+            video["updated_at"] = now_ist()
+            save_queue(queue_data)
+            add_notification(
+                context,
+                chat_id,
+                f"❌ Upload से पहले Telegram से वीडियो डाउनलोड नहीं हो पाई।\nJob ID: {job_id}\nError: {dl_error}"
+            )
+            safe_delete_file(upload_path)
+            continue
 
-        # YouTube par upload karo aur temp file delete kar do
+        # YouTube par upload karo aur baad mein temp file hamesha delete kar do
         try:
             title, description, tags, visibility = parse_caption(
                 video.get("caption", ""),
@@ -867,12 +870,7 @@ def upload_ready_videos(queue_data, context, job_ids):
             )
 
         finally:
-            if downloaded_temp and upload_path.exists():
-                try:
-                    upload_path.unlink()
-                    print(f"Deleted temporary file: {upload_path}")
-                except Exception:
-                    pass
+            safe_delete_file(upload_path)
 
 
 # =========================================================
@@ -926,11 +924,7 @@ def process_test_upload(context):
             "YouTube Studio में जाँच करें।"
         )
     finally:
-        if video_path and os.path.exists(video_path):
-            try:
-                os.remove(video_path)
-            except Exception:
-                pass
+        safe_delete_file(video_path)
         context["test_upload"] = test
 
 
