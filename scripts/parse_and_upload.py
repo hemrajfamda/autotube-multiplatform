@@ -434,6 +434,11 @@ def load_event_payload():
         payload["command"] = inputs.get("command", "")
         return "telegram_command", payload
 
+    # Apps Script / manual workflow_dispatch with mode="upload" and no file_id
+    # => Scheduled queue upload for the specified channel
+    if mode == "upload" and not clean_str(inputs.get("file_id")):
+        return "schedule", dict(inputs)
+
     return "telegram_video_upload", dict(inputs)
 
 
@@ -1220,13 +1225,15 @@ def prepare():
         "event_type": "",
         "command": "",
         "chat_id": "",
-        "channel_id": "channel1"
+        "channel_id": "channel1",
+        "target_channel_id": ""
     }
 
     event_type, payload = load_event_payload()
     context["event_type"] = event_type
     context["chat_id"] = clean_id(payload.get("chat_id"))
     context["channel_id"] = get_channel_id(payload)
+    context["target_channel_id"] = clean_str(payload.get("channel_id"))
 
     if event_type == "telegram_video_upload":
         prepare_video(payload, queue_data, context)
@@ -1237,7 +1244,7 @@ def prepare():
     elif event_type == "telegram_check_upload":
         prepare_test_video(payload, context)
     elif event_type == "schedule":
-        print("Scheduled upload run prepared.")
+        print("Scheduled upload run prepared for:", context["target_channel_id"] or "all channels")
     else:
         add_notification(context, context["chat_id"], "⚠️ Unsupported GitHub event: " + event_type)
 
@@ -1263,16 +1270,18 @@ def process():
     elif event_type == "telegram_check_upload":
         process_test_upload(context)
     elif event_type == "schedule":
+        target_channel = clean_str(context.get("target_channel_id"))
         ready_videos = [
             v for v in queue_data["videos"]
             if (
                 v.get("status") == "ready"
                 and v.get("metadata_received")
                 and not clean_str(v.get("youtube_video_id"))
+                and (not target_channel or get_channel_id(v) == target_channel)
             )
         ]
         ready_videos.sort(key=lambda item: item.get("created_at", ""))
-        print("Scheduled ready videos:", len(ready_videos))
+        print("Scheduled ready videos:", len(ready_videos), "| Target channel:", target_channel or "all")
 
         if ready_videos:
             next_video = ready_videos[0]
@@ -1285,7 +1294,7 @@ def process():
             )
             upload_ready_videos(queue_data, context, [next_job_id])
         else:
-            print("No Ready videos. Scheduled slot skipped.")
+            print("No Ready videos for", target_channel or "all", "- Scheduled slot skipped.")
 
     save_queue(queue_data)
     sync_queue_to_sheet(queue_data)
