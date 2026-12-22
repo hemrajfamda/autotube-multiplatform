@@ -1,4 +1,3 @@
-
 name: Telegram to YouTube Automation
 
 on:
@@ -10,9 +9,12 @@ on:
       - telegram_check_upload
 
   schedule:
-    # 09:00, 15:00 and 18:00 IST
-    - cron: "0 9,15,18 * * *"
-      timezone: "Asia/Kolkata"
+    # 09:00 AM IST = 03:30 UTC
+    - cron: "30 3 * * *"
+    # 03:00 PM IST = 09:30 UTC
+    - cron: "30 9 * * *"
+    # 06:00 PM IST = 12:30 UTC
+    - cron: "30 12 * * *"
 
   workflow_dispatch:
     inputs:
@@ -69,7 +71,7 @@ concurrency:
 jobs:
   pipeline:
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 60
 
     steps:
       - name: Checkout Repository
@@ -107,7 +109,7 @@ jobs:
         run: |
           python scripts/parse_and_upload.py prepare
 
-      - name: Commit Saved Video and Queue
+      - name: Commit Updated Queue
         if: success()
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -117,13 +119,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          mkdir -p queue/videos
-          git add queue.json queue/videos/
+          if [ -f queue.json ]; then
+            git add queue.json
+          fi
 
           if git diff --cached --quiet; then
-            echo "No new queue or video files to save."
+            echo "No new queue changes to save."
           else
-            git commit -m "Save Telegram video to queue"
+            git commit -m "Update queue.json"
 
             git fetch origin main
             git rebase origin/main
@@ -160,8 +163,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          mkdir -p queue/videos
-          git add queue.json queue/videos/
+          if [ -f queue.json ]; then
+            git add queue.json
+          fi
 
           if git diff --cached --quiet; then
             echo "No final queue changes."
@@ -175,7 +179,7 @@ jobs:
           fi
 
       - name: Send Telegram Results
-        if: success()
+        if: always()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
