@@ -11,7 +11,8 @@ on:
 
   schedule:
     # 09:00, 15:00 and 18:00 IST
-    - cron: "30 3,9,12 * * *"
+    - cron: "0 9,15,18 * * *"
+      timezone: "Asia/Kolkata"
 
   workflow_dispatch:
     inputs:
