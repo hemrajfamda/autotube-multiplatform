@@ -9,12 +9,12 @@ on:
       - telegram_check_upload
 
   schedule:
-    # 09:00 AM IST = 03:30 UTC
-    - cron: "30 3 * * *"
-    # 03:00 PM IST = 09:30 UTC
-    - cron: "30 9 * * *"
-    # 06:00 PM IST = 12:30 UTC
-    - cron: "30 16 * * *"
+    # 08:58 AM IST = 03:28 UTC (uploads around 09:00 AM IST)
+    - cron: "28 3 * * *"
+    # 02:58 PM IST = 09:28 UTC (uploads around 03:00 PM IST)
+    - cron: "28 9 * * *"
+    # 05:58 PM IST = 12:28 UTC (uploads around 06:00 PM IST)
+    - cron: "28 12 * * *"
 
   workflow_dispatch:
     inputs:
