@@ -69,7 +69,7 @@ def clean_id(value):
 
 def get_channel_id(payload):
     channel_id = clean_str(payload.get("channel_id"))
-    if channel_id not in ("channel1", "channel2"):
+    if channel_id not in ("channel1", "channel2", "channel3"):
         channel_id = "channel1"
     return channel_id
 
@@ -844,7 +844,12 @@ def apply_metadata(payload, queue_data, context):
 
 def get_youtube_service(channel_id="channel1"):
     channel_id = clean_str(channel_id)
-    suffix = "_2" if channel_id == "channel2" else ""
+    if channel_id == "channel2":
+        suffix = "_2"
+    elif channel_id == "channel3":
+        suffix = "_3"
+    else:
+        suffix = ""
 
     refresh_token = clean_str(os.environ.get("YOUTUBE_REFRESH_TOKEN" + suffix))
     client_id = clean_str(os.environ.get("YOUTUBE_CLIENT_ID" + suffix))
