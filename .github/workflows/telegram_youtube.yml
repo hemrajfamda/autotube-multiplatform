@@ -4,6 +4,7 @@ on:
   repository_dispatch:
     types:
       - telegram_video_upload
+      - telegram_zip_upload
       - telegram_metadata
       - telegram_command
       - telegram_check_upload
@@ -17,6 +18,7 @@ on:
         type: choice
         options:
           - upload
+          - zip
           - command
 
       channel_id:
@@ -30,12 +32,22 @@ on:
           - channel3
 
       command:
-        description: "Command, for example /status"
+        description: "Command, for example /status or /schedule"
         required: false
         default: ""
 
       file_id:
-        description: "Telegram video file_id"
+        description: "Telegram video or zip file_id"
+        required: false
+        default: ""
+
+      file_name:
+        description: "Original file name (e.g. batch.zip)"
+        required: false
+        default: ""
+
+      mime_type:
+        description: "Telegram MIME type (e.g. application/zip)"
         required: false
         default: ""
 
@@ -84,6 +96,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests google-api-python-client google-auth telethon
 
+      - name: Install ffmpeg (for ZIP MP4 preview conversion)
+        if: >-
+          github.event.action == 'telegram_zip_upload' ||
+          github.event.inputs.mode == 'zip' ||
+          endsWith(github.event.client_payload.file_name, '.zip') ||
+          endsWith(github.event.inputs.file_name, '.zip') ||
+          contains(github.event.client_payload.mime_type, 'zip') ||
+          contains(github.event.inputs.mime_type, 'zip')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
       - name: Prepare Video or Metadata
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -103,6 +127,7 @@ jobs:
           YOUTUBE_CLIENT_SECRET_3: ${{ secrets.YOUTUBE_CLIENT_SECRET_3 }}
 
           YOUTUBE_VISIBILITY: public
+          SCHEDULE_SLOTS_IST: ${{ vars.SCHEDULE_SLOTS_IST || '09:00,15:00,18:00' }}
         run: |
           python scripts/parse_and_upload.py prepare
 
@@ -151,6 +176,7 @@ jobs:
           YOUTUBE_CLIENT_SECRET_3: ${{ secrets.YOUTUBE_CLIENT_SECRET_3 }}
 
           YOUTUBE_VISIBILITY: public
+          SCHEDULE_SLOTS_IST: ${{ vars.SCHEDULE_SLOTS_IST || '09:00,15:00,18:00' }}
         run: |
           python scripts/parse_and_upload.py process
 

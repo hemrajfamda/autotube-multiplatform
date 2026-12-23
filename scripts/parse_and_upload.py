@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 import requests
 
@@ -17,10 +18,16 @@ from googleapiclient.http import MediaFileUpload
 from googleapiclient.errors import HttpError
 from telethon import TelegramClient
 
+try:
+    import zip_processor
+except ImportError:
+    from scripts import zip_processor
+
 IST = timezone(timedelta(hours=5, minutes=30))
 
 QUEUE_FILE = "queue.json"
 TEMP_DIR = Path(".tmp_upload")
+TEMP_ZIP_DIR = Path(".tmp_zip")
 TEST_DIR = Path(".test_upload")
 CONTEXT_FILE = ".autotube_run.json"
 
@@ -39,7 +46,8 @@ SHEET_HEADERS = [
     "Created At (IST)",
     "Updated At (IST)",
     "Uploaded At (IST)",
-    "Error"
+    "Error",
+    "Scheduled At (IST)"
 ]
 
 
@@ -181,6 +189,23 @@ def find_video_by_unique_id(queue_data, file_unique_id, channel_id=None):
     return None
 
 
+def find_video_by_hash(queue_data, file_hash, channel_id=None):
+    file_hash = clean_str(file_hash)
+    if not file_hash:
+        return None
+    for item in queue_data["videos"]:
+        if item.get("status") == "failed":
+            continue
+        if channel_id and get_channel_id(item) != channel_id:
+            continue
+        if (
+            clean_str(item.get("file_hash")) == file_hash
+            or clean_str(item.get("raw_file_hash")) == file_hash
+        ):
+            return item
+    return None
+
+
 def find_video_by_job_or_message(queue_data, chat_id, target, channel_id=None):
     target = clean_id(target)
     chat_id = clean_id(chat_id)
@@ -279,10 +304,11 @@ def sync_queue_to_sheet(queue_data):
                 clean_str(v.get("created_at")),
                 clean_str(v.get("updated_at")),
                 clean_str(v.get("uploaded_at")),
-                clean_str(v.get("error"))[:500]
+                clean_str(v.get("error"))[:500],
+                clean_str(v.get("scheduled_at"))
             ])
 
-        range_clear = f"'{tab_name}'!A:N"
+        range_clear = f"'{tab_name}'!A:O"
         range_write = f"'{tab_name}'!A1"
 
         service.spreadsheets().values().clear(
@@ -316,21 +342,28 @@ def send_telegram_message(chat_id, message):
     if not token or not chat_id:
         print("Telegram notification skipped: missing token/chat ID")
         return False
-    try:
-        response = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            data={
-                "chat_id": chat_id,
-                "text": str(message),
-                "disable_web_page_preview": False
-            },
-            timeout=30
-        )
-        print("Telegram notification:", response.status_code, response.text[:300])
-        return response.ok
-    except Exception as error:
-        print("Telegram notification error:", error)
+    chunks = zip_processor.split_telegram_message(message, max_len=3900)
+    if not chunks:
         return False
+    all_ok = True
+    for chunk in chunks:
+        try:
+            response = requests.post(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                data={
+                    "chat_id": chat_id,
+                    "text": chunk,
+                    "disable_web_page_preview": False
+                },
+                timeout=30
+            )
+            print("Telegram notification:", response.status_code, response.text[:300])
+            if not response.ok:
+                all_ok = False
+        except Exception as error:
+            print("Telegram notification error:", error)
+            all_ok = False
+    return all_ok
 
 
 async def download_with_telethon(chat_id, message_id, output_path):
@@ -434,12 +467,19 @@ def load_event_payload():
         payload["command"] = inputs.get("command", "")
         return "telegram_command", payload
 
+    if mode == "zip":
+        return "telegram_zip_upload", dict(inputs)
+
     # Apps Script / manual workflow_dispatch with mode="upload" and no file_id
     # => Scheduled queue upload for the specified channel
     if mode == "upload" and not clean_str(inputs.get("file_id")):
         return "schedule", dict(inputs)
 
-    return "telegram_video_upload", dict(inputs)
+    payload_inputs = dict(inputs)
+    if zip_processor.is_zip_payload(payload_inputs):
+        return "telegram_zip_upload", payload_inputs
+
+    return "telegram_video_upload", payload_inputs
 
 
 # =========================================================
@@ -447,65 +487,7 @@ def load_event_payload():
 # =========================================================
 
 def parse_caption(caption, default_visibility=""):
-    caption = (caption or "").replace("\r\n", "\n").strip()
-    hashtags = list(dict.fromkeys(re.findall(r"#([^\s#]+)", caption)))
-
-    visibility_match = re.search(
-        r"(?im)^\s*visibility\s*[:\-]\s*(public|unlisted|private)\b",
-        caption
-    )
-    visibility = (
-        visibility_match.group(1).lower()
-        if visibility_match
-        else (default_visibility or os.environ.get("YOUTUBE_VISIBILITY", "public")).lower()
-    )
-    if visibility not in ("public", "unlisted", "private"):
-        visibility = "public"
-
-    caption = re.sub(
-        r"(?im)^\s*visibility\s*[:\-]\s*(public|unlisted|private)\s*$",
-        "",
-        caption
-    ).strip()
-
-    title_match = re.search(r"(?im)^\s*title\s*[:\-]\s*(.*)$", caption)
-    desc_match = re.search(r"(?im)^\s*description\s*[:\-]\s*(.*)$", caption)
-
-    if title_match:
-        title = title_match.group(1).strip()
-        if desc_match:
-            desc = desc_match.group(1).strip()
-            remaining = caption[desc_match.end():].strip()
-            if remaining:
-                desc += "\n" + remaining
-        else:
-            desc = caption[title_match.end():].strip()
-    else:
-        lines = [line.strip() for line in caption.splitlines() if line.strip()]
-        title = lines[0] if lines else ""
-        desc = "\n".join(lines[1:]) if len(lines) > 1 else ""
-
-    title = title.replace("<", "").replace(">", "").strip()
-    if not title:
-        title = "Untitled Video"
-    if not desc:
-        desc = title
-
-    missing_tags = [
-        "#" + tag for tag in hashtags
-        if ("#" + tag).lower() not in desc.lower()
-    ]
-    if missing_tags:
-        desc += "\n\n" + " ".join(missing_tags)
-
-    tags = []
-    total_length = 0
-    for tag in hashtags[:15]:
-        if total_length + len(tag) + 1 <= 450:
-            tags.append(tag)
-            total_length += len(tag) + 1
-
-    return title[:100], desc[:5000], tags, visibility
+    return zip_processor.parse_caption_text(caption, default_visibility)
 
 
 # =========================================================
@@ -588,7 +570,12 @@ def prepare_video(payload, queue_data, context):
         add_notification(context, parent_chat_id, msg)
         return
 
-    # Single video mode
+    # Single video mode (auto-route .zip documents to the ZIP pipeline)
+    if zip_processor.is_zip_payload(payload):
+        context["event_type"] = "telegram_zip_upload"
+        prepare_zip_upload(payload, context)
+        return
+
     chat_id = clean_id(payload.get("chat_id"))
     message_id = clean_id(payload.get("message_id"))
     file_id = clean_str(payload.get("file_id"))
@@ -657,6 +644,301 @@ def prepare_video(payload, queue_data, context):
         "Ya Bulk ke liye VIDEO 1, VIDEO 2 format use karo.\n"
         "Baari aane par ye seedha Telegram se lekar YouTube par upload ho jayegi."
     )
+
+
+# =========================================================
+# ZIP ARCHIVE PIPELINE (UNZIP + MATCH + MP4 PREVIEW + SCHEDULE)
+# =========================================================
+
+def prepare_zip_upload(payload, context):
+    chat_id = clean_id(payload.get("chat_id"))
+    message_id = clean_id(payload.get("message_id"))
+    file_id = clean_str(payload.get("file_id"))
+    file_unique_id = clean_str(payload.get("file_unique_id"))
+    file_name = clean_str(payload.get("file_name")) or "batch.zip"
+    caption = clean_str(payload.get("caption"))
+    channel_id = get_channel_id(payload)
+
+    if not file_id or not chat_id or not message_id:
+        add_notification(
+            context,
+            chat_id,
+            "⚠️ ZIP file details missing hain. Telegram file_id/chat_id/message_id nahi mila."
+        )
+        context["zip_job"] = {}
+        return
+
+    zip_job_id = make_job_id(chat_id, f"zip:{message_id}")
+    context["zip_job"] = {
+        "zip_job_id": zip_job_id,
+        "channel_id": channel_id,
+        "chat_id": chat_id,
+        "message_id": message_id,
+        "file_id": file_id,
+        "file_unique_id": file_unique_id,
+        "file_name": file_name,
+        "caption": caption,
+        "visibility": clean_str(payload.get("visibility")),
+    }
+    print(f"Prepared ZIP job {zip_job_id} ({file_name}) for {channel_id} chat {chat_id}")
+
+
+def process_zip_upload(queue_data, context):
+    zip_job = context.get("zip_job") or {}
+    if not zip_job:
+        return
+
+    zip_job_id = clean_str(zip_job.get("zip_job_id")) or "ZIP-JOB"
+    chat_id = clean_id(zip_job.get("chat_id"))
+    message_id = clean_id(zip_job.get("message_id"))
+    file_id = clean_str(zip_job.get("file_id"))
+    file_name = clean_str(zip_job.get("file_name")) or "batch.zip"
+    channel_id = get_channel_id(zip_job)
+    default_visibility = clean_str(zip_job.get("visibility"))
+
+    work_dir = TEMP_ZIP_DIR / zip_job_id
+    zip_path = work_dir / "input.zip"
+    extract_dir = work_dir / "extracted"
+    mp4_dir = work_dir / "mp4"
+
+    send_telegram_message(
+        chat_id,
+        f"📦 ZIP file receive hui: {file_name}\n"
+        f"Channel: {channel_id}\n"
+        f"Batch ID: {zip_job_id}\n\n"
+        "⏳ Unzip, metadata matching, MP4 preview conversion aur auto-schedule banaya ja raha hai..."
+    )
+
+    try:
+        work_dir.mkdir(parents=True, exist_ok=True)
+        download_telegram_video(file_id, chat_id, message_id, str(zip_path))
+
+        extracted_files = zip_processor.safe_extract_zip(zip_path, extract_dir)
+        videos, metadata_files, _others = zip_processor.discover_zip_contents(extracted_files)
+
+        if not videos:
+            add_notification(
+                context,
+                chat_id,
+                f"⚠️ ZIP file mein koi supported video nahi mili.\n"
+                f"Batch ID: {zip_job_id}\n"
+                f"File: {file_name}"
+            )
+            return
+
+        matched_pairs = zip_processor.match_videos_with_metadata(
+            videos, metadata_files, default_visibility=default_visibility
+        )
+
+        # Reserve upcoming IST schedule slots for videos that already have metadata
+        # (count only those needing auto-slots)
+        entries_needing_slot = 0
+        for pair in matched_pairs:
+            meta = pair.get("metadata")
+            if meta is None:
+                continue
+            pref_dt = zip_processor.parse_ist_datetime(meta.get("preferred_scheduled_at", ""))
+            if not pref_dt or pref_dt < datetime.now(IST):
+                entries_needing_slot += 1
+
+        auto_slots = zip_processor.compute_next_schedule_slots(
+            queue_data, channel_id, entries_needing_slot
+        )
+        slot_cursor = 0
+
+        added_ready = []
+        added_pending = []
+        duplicates = []
+        failed_items = []
+
+        for idx, pair in enumerate(matched_pairs, 1):
+            v_info = pair["video"]
+            meta = pair["metadata"]
+            match_method = pair["match_method"]
+
+            src_path = v_info["path"]
+            rel_path = v_info["rel_path"]
+            orig_name = v_info["name"]
+
+            try:
+                raw_hash = zip_processor.sha256_file(src_path)
+                job_id = make_job_id(chat_id, f"zip:{message_id}:{idx}:{raw_hash[:12]}")
+
+                # Idempotency / duplicate checks
+                existing = next(
+                    (item for item in queue_data["videos"] if item.get("job_id") == job_id),
+                    None
+                )
+                if not existing:
+                    existing = find_video_by_hash(queue_data, raw_hash, channel_id)
+                if existing:
+                    duplicates.append((orig_name, existing.get("job_id"), existing.get("status")))
+                    continue
+
+                # Convert / remux to web-friendly MP4 for Telegram preview + YouTube
+                mp4_path = mp4_dir / f"{job_id}.mp4"
+                final_mp4, probe_info, convert_mode = zip_processor.ensure_mp4_for_preview(
+                    src_path, mp4_path
+                )
+                mp4_hash = zip_processor.sha256_file(final_mp4)
+
+                existing_mp4 = find_video_by_hash(queue_data, mp4_hash, channel_id)
+                if existing_mp4:
+                    duplicates.append((orig_name, existing_mp4.get("job_id"), existing_mp4.get("status")))
+                    safe_delete_file(final_mp4)
+                    continue
+
+                # Determine schedule time
+                scheduled_at = ""
+                if meta is not None:
+                    pref_dt = zip_processor.parse_ist_datetime(meta.get("preferred_scheduled_at", ""))
+                    if pref_dt and pref_dt >= datetime.now(IST):
+                        scheduled_at = pref_dt.strftime("%Y-%m-%d %H:%M:%S")
+                    elif slot_cursor < len(auto_slots):
+                        scheduled_at = auto_slots[slot_cursor]
+                        slot_cursor += 1
+
+                title = meta["title"] if meta else ""
+                description = meta["description"] if meta else ""
+                tags = meta["tags"] if meta else []
+                visibility = meta["visibility"] if meta else (default_visibility or os.environ.get("YOUTUBE_VISIBILITY", "public")).lower()
+                caption_text = meta["caption"] if meta else ""
+                yt_queries = meta["youtube_queries"] if meta else []
+
+                if visibility not in ("public", "unlisted", "private"):
+                    visibility = "public"
+
+                record = {
+                    "job_id": job_id,
+                    "id": job_id,
+                    "channel_id": channel_id,
+                    "chat_id": chat_id,
+                    "message_id": "",
+                    "file_id": "",
+                    "file_unique_id": "",
+                    "file_name": Path(orig_name).stem + ".mp4",
+                    "original_file_name": orig_name,
+                    "source_type": "zip",
+                    "zip_job_id": zip_job_id,
+                    "zip_file_name": file_name,
+                    "zip_message_id": message_id,
+                    "zip_entry_path": rel_path,
+                    "match_method": match_method,
+                    "convert_mode": convert_mode,
+                    "caption": caption_text,
+                    "title": title,
+                    "description": description,
+                    "tags": tags,
+                    "youtube_queries": yt_queries,
+                    "visibility": visibility,
+                    "duration": probe_info.get("duration", 0),
+                    "width": probe_info.get("width", 0),
+                    "height": probe_info.get("height", 0),
+                    "file_hash": mp4_hash,
+                    "raw_file_hash": raw_hash,
+                    "status": "ready" if meta else "pending_metadata",
+                    "metadata_received": bool(meta),
+                    "scheduled_at": scheduled_at,
+                    "scheduled_timezone": "IST" if scheduled_at else "",
+                    "preview_sent": False,
+                    "preview_message_id": "",
+                    "youtube_video_id": "",
+                    "youtube_url": "",
+                    "error": "",
+                    "created_at": now_ist(),
+                    "updated_at": now_ist(),
+                }
+
+                # Send MP4 preview back to Telegram group — Telegram stores the safe MP4 & returns file_id
+                preview_caption = zip_processor.format_preview_caption(record)
+                sent_info = zip_processor.send_telegram_video_preview(
+                    chat_id, final_mp4, preview_caption, probe_info=probe_info
+                )
+
+                record["message_id"] = clean_id(sent_info.get("message_id"))
+                record["preview_message_id"] = record["message_id"]
+                record["file_id"] = clean_str(sent_info.get("file_id"))
+                record["file_unique_id"] = clean_str(sent_info.get("file_unique_id"))
+                record["preview_sent"] = True
+                record["preview_method"] = sent_info.get("method", "bot_api")
+                record["updated_at"] = now_ist()
+
+                queue_data["videos"].append(record)
+                save_queue(queue_data)
+
+                if record["status"] == "ready":
+                    added_ready.append(record)
+                else:
+                    added_pending.append(record)
+
+                safe_delete_file(final_mp4)
+
+            except Exception as item_err:
+                print(f"ZIP item failed ({orig_name}): {item_err}")
+                failed_items.append((orig_name, str(item_err)[:200]))
+
+        # Build detailed completion + schedule summary for Telegram
+        summary_lines = [
+            "📦 ZIP Processing Complete!",
+            "",
+            f"Batch ID: {zip_job_id}",
+            f"File: {file_name}",
+            f"Channel: {channel_id}",
+            f"Videos Found: {len(videos)} | Metadata Files: {len(metadata_files)}",
+            f"Scheduled (Ready): {len(added_ready)}",
+            f"Pending Metadata: {len(added_pending)}",
+            f"Duplicates Skipped: {len(duplicates)}",
+            f"Failed: {len(failed_items)}",
+        ]
+
+        if added_ready:
+            summary_lines.append("")
+            summary_lines.append("📅 Upload Schedule (IST):")
+            for i, rec in enumerate(added_ready, 1):
+                sched_disp = clean_str(rec.get("scheduled_at"))[:16] or "Next Slot"
+                t_disp = clean_str(rec.get("title"))[:55]
+                summary_lines.append(f"{i}. [{sched_disp} IST] {rec['job_id']} | {t_disp}")
+                if rec.get("youtube_queries"):
+                    summary_lines.append(f"   🔎 Queries: {', '.join(rec['youtube_queries'][:3])}")
+
+        if added_pending:
+            summary_lines.append("")
+            summary_lines.append("⏳ Metadata Missing (preview video par Reply karke bhejo):")
+            for rec in added_pending:
+                summary_lines.append(
+                    f"• {rec['job_id']} | Msg {rec.get('message_id')} | {rec.get('original_file_name')}"
+                )
+
+        if duplicates:
+            summary_lines.append("")
+            summary_lines.append("♻️ Duplicates Skipped:")
+            for name, ex_id, ex_status in duplicates[:15]:
+                summary_lines.append(f"• {name} (already {ex_id}, status: {ex_status})")
+
+        if failed_items:
+            summary_lines.append("")
+            summary_lines.append("❌ Failed Items:")
+            for name, err_txt in failed_items[:10]:
+                summary_lines.append(f"• {name}: {err_txt}")
+
+        summary_lines.append("")
+        summary_lines.append("ℹ️ Poora schedule dekhne ke liye /schedule bhejo.")
+        add_notification(context, chat_id, "\n".join(summary_lines))
+
+    except Exception as error:
+        print(f"ZIP processing failed ({zip_job_id}): {error}")
+        add_notification(
+            context,
+            chat_id,
+            f"❌ ZIP processing fail ho gayi.\n"
+            f"Batch ID: {zip_job_id}\n"
+            f"File: {file_name}\n"
+            f"Error: {str(error)[:600]}"
+        )
+    finally:
+        if work_dir.exists():
+            shutil.rmtree(work_dir, ignore_errors=True)
+            print(f"Cleaned temporary ZIP directory: {work_dir}")
 
 
 # =========================================================
@@ -760,11 +1042,26 @@ def apply_metadata(payload, queue_data, context):
             add_notification(context, chat_id, "⚠️ Metadata खाली है। Title और Description भेजो।")
             return
 
+        title, description, tags, visibility = parse_caption(caption, video.get("visibility", ""))
+        sched_note = "वीडियो अगली scheduled slot पर upload होगी।"
+        if video.get("source_type") == "zip" and not clean_str(video.get("scheduled_at")):
+            slots = zip_processor.compute_next_schedule_slots(queue_data, channel_id, 1)
+            if slots:
+                video["scheduled_at"] = slots[0]
+                video["scheduled_timezone"] = "IST"
+                sched_note = f"Scheduled Time: {slots[0][:16]} IST"
+
         video["caption"] = caption
+        video["title"] = title
+        video["description"] = description
+        video["tags"] = tags
+        video["visibility"] = visibility
+        video["youtube_queries"] = zip_processor.build_youtube_queries(title, description, tags)
         video["metadata_received"] = True
         video["status"] = "ready"
         video["error"] = ""
         video["updated_at"] = now_ist()
+
         save_queue(queue_data)
 
         add_notification(
@@ -773,7 +1070,7 @@ def apply_metadata(payload, queue_data, context):
             "✅ Single Video Metadata match हो गया.\n"
             f"Job ID: {video['job_id']}\n"
             f"Channel: {channel_id}\n"
-            "वीडियो अगली scheduled slot पर upload होगी।"
+            f"{sched_note}"
         )
         return
 
@@ -809,7 +1106,18 @@ def apply_metadata(payload, queue_data, context):
 
         used_numbers.add(number)
         video = pending[number - 1]
+        title, description, tags, visibility = parse_caption(caption_text, video.get("visibility", ""))
+        if video.get("source_type") == "zip" and not clean_str(video.get("scheduled_at")):
+            slots = zip_processor.compute_next_schedule_slots(queue_data, channel_id, 1)
+            if slots:
+                video["scheduled_at"] = slots[0]
+                video["scheduled_timezone"] = "IST"
         video["caption"] = caption_text
+        video["title"] = title
+        video["description"] = description
+        video["tags"] = tags
+        video["visibility"] = visibility
+        video["youtube_queries"] = zip_processor.build_youtube_queries(title, description, tags)
         video["metadata_received"] = True
         video["status"] = "ready"
         video["error"] = ""
@@ -819,7 +1127,11 @@ def apply_metadata(payload, queue_data, context):
     save_queue(queue_data)
 
     if matched:
-        details = "\n".join(f"{v['job_id']} — Message ID {v['message_id']}" for v in matched)
+        details = "\n".join(
+            f"{v['job_id']} — Message ID {v['message_id']}"
+            + (f" | {clean_str(v.get('scheduled_at'))[:16]} IST" if clean_str(v.get("scheduled_at")) else "")
+            for v in matched
+        )
         add_notification(
             context,
             chat_id,
@@ -1097,6 +1409,10 @@ def handle_command(command, chat_id, queue_data, context, channel_id="channel1")
 
     if name == "/status":
         c = queue_counts(videos)
+        scheduled_cnt = sum(
+            1 for v in videos
+            if v.get("status") == "ready" and clean_str(v.get("scheduled_at"))
+        )
         add_notification(
             context,
             chat_id,
@@ -1104,11 +1420,19 @@ def handle_command(command, chat_id, queue_data, context, channel_id="channel1")
             f"Channel: {channel_id}\n"
             f"Total: {c['total']}\n"
             f"Pending Metadata: {c['pending_metadata']}\n"
-            f"Ready: {c['ready']}\n"
+            f"Ready: {c['ready']} (Scheduled: {scheduled_cnt})\n"
             f"Uploading: {c['uploading']}\n"
             f"Upload Uncertain: {c['upload_uncertain']}\n"
             f"Uploaded: {c['uploaded']}\n"
             f"Failed: {c['failed']}"
+        )
+        return
+
+    if name == "/schedule":
+        add_notification(
+            context,
+            chat_id,
+            zip_processor.format_schedule_report(queue_data, chat_id, channel_id)
         )
         return
 
@@ -1122,6 +1446,7 @@ def handle_command(command, chat_id, queue_data, context, channel_id="channel1")
         else:
             message = "📥 Pending Videos\n\n" + "\n".join(
                 f"{v.get('job_id')} | Message ID: {v.get('message_id')} | {v.get('status')}"
+                + (f" | {clean_str(v.get('scheduled_at'))[:16]} IST" if clean_str(v.get("scheduled_at")) else "")
                 for v in pending[:20]
             )
         add_notification(context, chat_id, message)
@@ -1204,13 +1529,16 @@ def handle_command(command, chat_id, queue_data, context, channel_id="channel1")
             chat_id,
             "AutoTube Commands\n\n"
             "/status — Queue report\n"
+            "/schedule — Upcoming upload schedule (IST)\n"
             "/pending — Pending videos\n"
             "/uploaded — Uploaded videos\n"
             "/failed — Failed / uncertain videos\n"
             "/retry JOB_ID — Retry safe failed video\n"
             "/check — Immediate test upload\n\n"
-            "Single Metadata: Original video पर Reply करो।\n"
-            "Bulk Metadata: VIDEO 1, VIDEO 2 format use करो।\n\n"
+            "Single Metadata: Original video par Reply karo.\n"
+            "Bulk Metadata: VIDEO 1, VIDEO 2 format use karo.\n"
+            "ZIP Upload: Videos + Metadata (.txt/.md/.json/.csv) ko .zip mein bhejo.\n"
+            "Bot unzip, match, MP4 preview + ID + auto-schedule bhej dega.\n\n"
             "Regular uploads: 09:00, 15:00, 18:00 IST."
         )
         return
@@ -1242,6 +1570,8 @@ def prepare():
 
     if event_type == "telegram_video_upload":
         prepare_video(payload, queue_data, context)
+    elif event_type == "telegram_zip_upload":
+        prepare_zip_upload(payload, context)
     elif event_type == "telegram_metadata":
         apply_metadata(payload, queue_data, context)
     elif event_type == "telegram_command":
@@ -1256,7 +1586,7 @@ def prepare():
     save_queue(queue_data)
     sync_queue_to_sheet(queue_data)
     save_context(context)
-    print("Prepare complete:", event_type)
+    print("Prepare complete:", context.get("event_type", event_type))
 
 
 def process():
@@ -1272,32 +1602,33 @@ def process():
             context,
             context.get("channel_id", "channel1")
         )
+    elif event_type == "telegram_zip_upload":
+        process_zip_upload(queue_data, context)
     elif event_type == "telegram_check_upload":
         process_test_upload(context)
     elif event_type == "schedule":
         target_channel = clean_str(context.get("target_channel_id"))
-        ready_videos = [
-            v for v in queue_data["videos"]
-            if (
-                v.get("status") == "ready"
-                and v.get("metadata_received")
-                and not clean_str(v.get("youtube_video_id"))
-                and (not target_channel or get_channel_id(v) == target_channel)
-            )
-        ]
-        ready_videos.sort(key=lambda item: item.get("created_at", ""))
-        print("Scheduled ready videos:", len(ready_videos), "| Target channel:", target_channel or "all")
+        next_video, next_future_at = zip_processor.select_next_scheduled_video(
+            queue_data, target_channel=target_channel
+        )
+        print("Target channel:", target_channel or "all")
 
-        if ready_videos:
-            next_video = ready_videos[0]
+        if next_video:
             next_job_id = clean_str(next_video.get("job_id"))
             print(
                 "Scheduled upload selected:",
                 next_job_id,
                 "Channel:",
-                get_channel_id(next_video)
+                get_channel_id(next_video),
+                "Scheduled At:",
+                clean_str(next_video.get("scheduled_at")) or "FIFO"
             )
             upload_ready_videos(queue_data, context, [next_job_id])
+        elif next_future_at:
+            print(
+                f"No due videos for {target_channel or 'all'}. "
+                f"Next scheduled video is at {next_future_at} IST."
+            )
         else:
             print("No Ready videos for", target_channel or "all", "- Scheduled slot skipped.")
 
