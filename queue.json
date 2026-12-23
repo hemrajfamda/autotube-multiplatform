@@ -514,18 +514,18 @@
       "file_id": "BAACAgUAAyEFAAMBa3408QADM2srQAPUEWBOkR6HDwhT5mENGRb_AAJVKQACC49YVR0Q-KPsPgFyPQQ",
       "file_unique_id": "AgADVSkAAguPWFU",
       "file_name": "video.mp4",
-      "caption": "",
+      "caption": "Video 1: Brahmaputra Underwater Tunnel\n​Title:\nIndia's First Underwater Tunnel | ब्रह्मपुत्र नदी के नीचे दौड़ेगी ट्रेन! #shorts #india #engineering\n​Description:\nक्या आपने कभी सोचा है कि आपके ठीक ऊपर नदी बह रही हो और नीचे ट्रेन या कार दौड़ रही हो? जून 2026 में भारत की पहली अंडरवॉटर ट्विन-ट्यूब रोड-कम-रेल टनल को मंज़ूरी मिल चुकी है। असम में बनने वाली यह करीब 15.79 किलोमीटर लंबी सुरंग ब्रह्मपुत्र नदी के नीचे से गुज़रेगी और गोहपुर को नुमालीगढ़ से जोड़ेगी। करीब $1.96 बिलियन के इस मेगा प्रोजेक्ट से नॉर्थ-ईस्ट की कनेक्टिविटी पूरी तरह बदल जाएगी।\n​आपको नदी के नीचे सफ़र करना रोमांचक लगेगा या थोड़ा डर? कमेंट में ज़रूर बताइए!\n​Hashtags:\n#IndiaMegaProjects #BrahmaputraTunnel #UnderwaterTunnel #IndianRailways #EngineeringMarvel #Assam #Infrastructure #Shorts #YouTubeShorts #FactsInHindi",
       "title": "",
       "description": "",
       "tags": [],
       "visibility": "public",
-      "status": "pending_metadata",
-      "metadata_received": false,
+      "status": "ready",
+      "metadata_received": true,
       "youtube_video_id": "",
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-23 09:01:03",
-      "updated_at": "2026-12-23 09:01:03"
+      "updated_at": "2026-12-23 09:02:32"
     }
   ]
 }
