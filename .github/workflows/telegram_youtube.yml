@@ -70,7 +70,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: telegram-youtube-pipeline
+  group: telegram-youtube-pipeline-${{ github.event.inputs.channel_id || github.event.client_payload.channel_id || 'default' }}
   cancel-in-progress: false
 
 jobs:
@@ -150,10 +150,18 @@ jobs:
           else
             git commit -m "Update queue.json"
 
-            git fetch origin main
-            git rebase origin/main
-
-            git push origin HEAD:main
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Failed to push queue.json after 5 attempts"
+                exit 1
+              fi
+              sleep $((attempt * 3))
+            done
           fi
 
       - name: Process Metadata, Commands or Scheduled Upload
@@ -199,10 +207,18 @@ jobs:
           else
             git commit -m "Update YouTube upload status"
 
-            git fetch origin main
-            git rebase origin/main
-
-            git push origin HEAD:main
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Failed to push queue.json after 5 attempts"
+                exit 1
+              fi
+              sleep $((attempt * 3))
+            done
           fi
 
       - name: Send Telegram Results
