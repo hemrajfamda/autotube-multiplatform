@@ -20,8 +20,10 @@ from telethon import TelegramClient
 
 try:
     import zip_processor
+    import meta_publisher
 except ImportError:
     from scripts import zip_processor
+    from scripts import meta_publisher
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -47,7 +49,11 @@ SHEET_HEADERS = [
     "Updated At (IST)",
     "Uploaded At (IST)",
     "Error",
-    "Scheduled At (IST)"
+    "Scheduled At (IST)",
+    "FB Status",
+    "FB URL",
+    "IG Status",
+    "IG URL"
 ]
 
 
@@ -305,10 +311,14 @@ def sync_queue_to_sheet(queue_data):
                 clean_str(v.get("updated_at")),
                 clean_str(v.get("uploaded_at")),
                 clean_str(v.get("error"))[:500],
-                clean_str(v.get("scheduled_at"))
+                clean_str(v.get("scheduled_at")),
+                clean_str(v.get("facebook_status")),
+                clean_str(v.get("facebook_url")),
+                clean_str(v.get("instagram_status")),
+                clean_str(v.get("instagram_url"))
             ])
 
-        range_clear = f"'{tab_name}'!A:O"
+        range_clear = f"'{tab_name}'!A:S"
         range_write = f"'{tab_name}'!A1"
 
         service.spreadsheets().values().clear(
@@ -1290,17 +1300,57 @@ def upload_ready_videos(queue_data, context, job_ids):
             video["updated_at"] = now_ist()
             save_queue(queue_data)
 
-            add_notification(
-                context,
-                chat_id,
-                "✅ YouTube Upload Complete!\n\n"
+            # Multi-platform publishing: Facebook Page & Instagram Reels (non-blocking)
+            meta_results = meta_publisher.publish_to_meta_platforms(
+                str(upload_path),
+                title,
+                description,
+                tags,
+                channel_id
+            )
+            fb_res = meta_results["facebook"]
+            ig_res = meta_results["instagram"]
+
+            video["facebook_status"] = fb_res["status"]
+            video["facebook_video_id"] = fb_res.get("video_id", "")
+            video["facebook_post_id"] = fb_res.get("post_id", "")
+            video["facebook_url"] = fb_res.get("url", "")
+            video["facebook_error"] = fb_res.get("error", "")
+
+            video["instagram_status"] = ig_res["status"]
+            video["instagram_media_id"] = ig_res.get("media_id", "")
+            video["instagram_url"] = ig_res.get("url", "")
+            video["instagram_error"] = ig_res.get("error", "")
+            video["updated_at"] = now_ist()
+            save_queue(queue_data)
+
+            extra_lines = []
+            if fb_res["status"] == "uploaded":
+                extra_lines.append(f"📘 Facebook: {fb_res['url'] or fb_res['video_id']}")
+            elif fb_res["status"] == "failed":
+                extra_lines.append(f"⚠️ Facebook Failed: {fb_res['error'][:180]}")
+            elif fb_res.get("error"):
+                extra_lines.append(f"ℹ️ Facebook: {fb_res['error'][:180]}")
+
+            if ig_res["status"] == "uploaded":
+                extra_lines.append(f"📸 Instagram: {ig_res['url'] or ig_res['media_id']}")
+            elif ig_res["status"] == "failed":
+                extra_lines.append(f"⚠️ Instagram Failed: {ig_res['error'][:180]}")
+            elif ig_res.get("error"):
+                extra_lines.append(f"ℹ️ Instagram: {ig_res['error'][:180]}")
+
+            notify_text = (
+                "✅ Upload Complete!\n\n"
                 f"Channel: {channel_id}\n"
                 f"Job ID: {job_id}\n"
                 f"Telegram Message ID: {video.get('message_id')}\n"
                 f"Title: {title}\n"
-                f"YouTube Video ID: {result['id']}\n"
-                f"Link: {result['url']}"
+                f"▶️ YouTube: {result['url']}"
             )
+            if extra_lines:
+                notify_text += "\n" + "\n".join(extra_lines)
+
+            add_notification(context, chat_id, notify_text)
 
         except (HttpError, Exception) as error:
             video["status"] = "upload_uncertain"
@@ -1413,6 +1463,11 @@ def handle_command(command, chat_id, queue_data, context, channel_id="channel1")
             1 for v in videos
             if v.get("status") == "ready" and clean_str(v.get("scheduled_at"))
         )
+        fb_uploaded = sum(1 for v in videos if v.get("facebook_status") == "uploaded")
+        ig_uploaded = sum(1 for v in videos if v.get("instagram_status") == "uploaded")
+        meta_cfg = meta_publisher.get_meta_config(channel_id)
+        fb_state = "Connected ✅" if meta_cfg["fb_configured"] else "Not Connected ⚪"
+        ig_state = "Connected ✅" if meta_cfg["ig_configured"] else "Not Connected ⚪"
         add_notification(
             context,
             chat_id,
@@ -1423,7 +1478,9 @@ def handle_command(command, chat_id, queue_data, context, channel_id="channel1")
             f"Ready: {c['ready']} (Scheduled: {scheduled_cnt})\n"
             f"Uploading: {c['uploading']}\n"
             f"Upload Uncertain: {c['upload_uncertain']}\n"
-            f"Uploaded: {c['uploaded']}\n"
+            f"Uploaded (YT): {c['uploaded']}\n"
+            f"Uploaded (FB): {fb_uploaded} | {fb_state}\n"
+            f"Uploaded (IG): {ig_uploaded} | {ig_state}\n"
             f"Failed: {c['failed']}"
         )
         return

@@ -70,7 +70,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: telegram-youtube-pipeline
+  group: telegram-youtube-pipeline-${{ github.event.inputs.channel_id || github.event.client_payload.channel_id || 'default' }}
   cancel-in-progress: false
 
 jobs:
@@ -150,10 +150,18 @@ jobs:
           else
             git commit -m "Update queue.json"
 
-            git fetch origin main
-            git rebase origin/main
-
-            git push origin HEAD:main
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Failed to push queue.json after 5 attempts"
+                exit 1
+              fi
+              sleep $((attempt * 3))
+            done
           fi
 
       - name: Process Metadata, Commands or Scheduled Upload
@@ -174,6 +182,27 @@ jobs:
           YOUTUBE_REFRESH_TOKEN_3: ${{ secrets.YOUTUBE_REFRESH_TOKEN_3 }}
           YOUTUBE_CLIENT_ID_3: ${{ secrets.YOUTUBE_CLIENT_ID_3 }}
           YOUTUBE_CLIENT_SECRET_3: ${{ secrets.YOUTUBE_CLIENT_SECRET_3 }}
+
+          META_APP_ID: ${{ secrets.META_APP_ID }}
+          META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+
+          META_APP_ID_2: ${{ secrets.META_APP_ID_2 }}
+          META_APP_SECRET_2: ${{ secrets.META_APP_SECRET_2 }}
+          FB_PAGE_ID_2: ${{ secrets.FB_PAGE_ID_2 }}
+          FB_PAGE_ACCESS_TOKEN_2: ${{ secrets.FB_PAGE_ACCESS_TOKEN_2 }}
+          IG_USER_ID_2: ${{ secrets.IG_USER_ID_2 }}
+          IG_ACCESS_TOKEN_2: ${{ secrets.IG_ACCESS_TOKEN_2 }}
+
+          META_APP_ID_3: ${{ secrets.META_APP_ID_3 }}
+          META_APP_SECRET_3: ${{ secrets.META_APP_SECRET_3 }}
+          FB_PAGE_ID_3: ${{ secrets.FB_PAGE_ID_3 }}
+          FB_PAGE_ACCESS_TOKEN_3: ${{ secrets.FB_PAGE_ACCESS_TOKEN_3 }}
+          IG_USER_ID_3: ${{ secrets.IG_USER_ID_3 }}
+          IG_ACCESS_TOKEN_3: ${{ secrets.IG_ACCESS_TOKEN_3 }}
 
           YOUTUBE_VISIBILITY: public
           SCHEDULE_SLOTS_IST: ${{ vars.SCHEDULE_SLOTS_IST || '09:00,15:00,18:00' }}
@@ -199,10 +228,18 @@ jobs:
           else
             git commit -m "Update YouTube upload status"
 
-            git fetch origin main
-            git rebase origin/main
-
-            git push origin HEAD:main
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Failed to push queue.json after 5 attempts"
+                exit 1
+              fi
+              sleep $((attempt * 3))
+            done
           fi
 
       - name: Send Telegram Results

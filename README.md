@@ -53,3 +53,20 @@ Send `repository_dispatch` with `event_type: "telegram_zip_upload"` (or even `te
 }
 ```
 
+## Multi-Platform Publishing: Facebook Page & Instagram Reels
+Each channel (`channel1`, `channel2`, `channel3`) can optionally connect to its own Facebook Page and linked Instagram Business/Creator account. Publishing is non-blocking — YouTube uploads succeed even if Facebook or Instagram is not configured or fails.
+
+Add these under **Settings → Secrets and variables → Actions** (no suffix for `channel1`, `_2` for `channel2`, `_3` for `channel3`):
+- `META_APP_ID` / `META_APP_ID_2` / `META_APP_ID_3`
+- `META_APP_SECRET` / `META_APP_SECRET_2` / `META_APP_SECRET_3`
+- `FB_PAGE_ID` / `FB_PAGE_ID_2` / `FB_PAGE_ID_3`
+- `FB_PAGE_ACCESS_TOKEN` / `FB_PAGE_ACCESS_TOKEN_2` / `FB_PAGE_ACCESS_TOKEN_3`
+- `IG_USER_ID` / `IG_USER_ID_2` / `IG_USER_ID_3`
+- `IG_ACCESS_TOKEN` / `IG_ACCESS_TOKEN_2` / `IG_ACCESS_TOKEN_3` *(optional; defaults to `FB_PAGE_ACCESS_TOKEN*`)*
+
+To convert `META_APP_ID`, `META_APP_SECRET`, and a short-lived User Token (from Meta Graph API Explorer with `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`) into a permanent Page Access Token + auto-detected `FB_PAGE_ID` and `IG_USER_ID`, run:
+```bash
+python scripts/meta_setup.py --channel channel3
+```
+
+
