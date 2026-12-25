@@ -249,6 +249,103 @@ def load_all_video_ids() -> list[str]:
     return list(dict.fromkeys(vids))
 
 
+def _parse_compact_count(raw: str) -> int:
+    s = (raw or "").strip().upper().replace(",", "")
+    m = re.match(r"([0-9]+(?:\.[0-9]+)?)\s*([KMB]?)", s)
+    if not m:
+        return 0
+    num = float(m.group(1))
+    mult = {"": 1, "K": 1_000, "M": 1_000_000, "B": 1_000_000_000}.get(m.group(2), 1)
+    return int(round(num * mult))
+
+
+def fetch_public_channel_fallback(cfg: dict[str, str]) -> dict[str, Any]:
+    """Fetch public subscriber count, video count, title, and avatar via YouTube HTML."""
+    url = f"https://www.youtube.com/channel/{cfg['channel_id']}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
+    )
+    html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
+    # Match combined accessibility/metadata like "36 subscribers, 50 videos" or separate phrases
+    sub_count = 0
+    sub_text = ""
+    vid_count = 0
+    m_combo = re.search(r'"([0-9.,KMBkmb]+)\s+subscribers?(?:,\s*([0-9.,KMBkmb]+)\s+videos?)?"', html)
+    if m_combo:
+        sub_text = m_combo.group(1)
+        sub_count = _parse_compact_count(sub_text)
+        if m_combo.group(2):
+            vid_count = _parse_compact_count(m_combo.group(2))
+    if not sub_count:
+        m_sub = re.search(r'([0-9.,KMBkmb]+)\s+subscribers?', html)
+        if m_sub:
+            sub_text = m_sub.group(1)
+            sub_count = _parse_compact_count(sub_text)
+    if not vid_count:
+        m_vid = re.search(r'"([0-9.,KMBkmb]+)\s+videos?"', html)
+        if m_vid:
+            vid_count = _parse_compact_count(m_vid.group(1))
+    m_av = re.search(r'<meta property="og:image" content="([^"]+)"', html)
+    m_title = re.search(r'<meta property="og:title" content="([^"]+)"', html)
+    return {
+        "key": cfg["key"],
+        "channel_id": cfg["channel_id"],
+        "title": m_title.group(1) if m_title else cfg["label"],
+        "handle": cfg["handle"],
+        "url": f"https://www.youtube.com/{cfg['handle']}",
+        "avatar": m_av.group(1) if m_av else "",
+        "repo": cfg["repo"],
+        "subscriber_count": sub_count,
+        "subscriber_text": sub_text or str(sub_count),
+        "hidden_subscribers": False,
+        "view_count": 0,
+        "video_count": vid_count,
+        "analytics_28d": None,
+        "analytics_7d": None,
+        "status": "public_live",
+        "error": "",
+    }
+
+
+def fetch_public_video_views(vid: str) -> dict[str, Any] | None:
+    """Fetch public view count and publish date for a single YouTube video."""
+    try:
+        url = f"https://www.youtube.com/watch?v={vid}"
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+                "Accept-Language": "en-US,en;q=0.9",
+            },
+        )
+        html = urllib.request.urlopen(req, timeout=12).read().decode("utf-8", errors="ignore")
+        m_vc = re.search(r'"viewCount":"(\d+)"', html)
+        m_lc = re.search(r'"likeCount":"(\d+)"', html)
+        if not m_lc:
+            m_lc = re.search(r'"label":"like this video along with ([0-9,]+) other', html)
+        m_title = re.search(r'<meta name="title" content="([^"]*)"', html)
+        m_cid = re.search(r'"channelId":"(UC[A-Za-z0-9_-]{22})"', html)
+        m_pub = re.search(r'"publishDate":"([^"]+)"', html)
+        views = safe_int(m_vc.group(1)) if m_vc else 0
+        likes = safe_int(m_lc.group(1).replace(",", "")) if m_lc else 0
+        return {
+            "video_id": vid,
+            "channel_id": m_cid.group(1) if m_cid else "",
+            "title": m_title.group(1) if m_title else "",
+            "published_at": str(m_pub.group(1) if m_pub else "")[:19],
+            "thumbnail": f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg",
+            "views": views,
+            "likes": likes,
+            "comments": 0,
+        }
+    except Exception:
+        return None
+
+
 def main() -> None:
     api_key = os.environ.get("YOUTUBE_API_KEY", "").strip()
     channels_out: dict[str, dict[str, Any]] = {}
@@ -325,6 +422,14 @@ def main() -> None:
             entry["error"] = str(exc)[:140]
             errors.append(f"{cfg['key']}: {str(exc)[:120]}")
 
+        if entry["status"] != "live":
+            try:
+                pub_entry = fetch_public_channel_fallback(cfg)
+                pub_entry["api_note"] = entry.get("error", "")
+                entry = pub_entry
+            except Exception as pexc:
+                errors.append(f"{cfg['key']}_public: {str(pexc)[:100]}")
+
         channels_out[cfg["key"]] = entry
         print(
             f"[{cfg['key']}] {entry['title']} | status={entry['status']} | "
@@ -332,7 +437,7 @@ def main() -> None:
             f"videos={entry['video_count']} | err={entry['error']}"
         )
 
-    # Fetch Motion With Vision (autotube-flow) public channel stats using API key or any valid OAuth token
+    # Fetch Motion With Vision (autotube-flow) channel stats (API first, then public fallback)
     flow_entry: dict[str, Any] = {
         "key": FLOW_CONFIG["key"],
         "channel_id": FLOW_CONFIG["channel_id"],
@@ -368,6 +473,15 @@ def main() -> None:
         flow_entry["status"] = "error"
         flow_entry["error"] = str(exc)[:140]
         errors.append(f"autotube-flow: {str(exc)[:120]}")
+
+    if flow_entry["status"] != "live":
+        try:
+            pub_flow = fetch_public_channel_fallback(FLOW_CONFIG)
+            pub_flow["api_note"] = flow_entry.get("error", "")
+            flow_entry = pub_flow
+        except Exception as pexc:
+            errors.append(f"autotube-flow_public: {str(pexc)[:100]}")
+
     channels_out["autotube-flow"] = flow_entry
     print(
         f"[autotube-flow] {flow_entry['title']} | status={flow_entry['status']} | "
@@ -384,9 +498,35 @@ def main() -> None:
             video_stats = fetch_videos_stats(all_vids, token=any_token, api_key=api_key)
         except Exception as exc:
             errors.append(f"videos_stats: {str(exc)[:120]}")
-            print(f"Video stats fetch warning: {exc}")
+            print(f"Video stats API fetch warning: {exc}")
+
+    # Public fallback for any missing video view counts (parallelized for speed)
+    missing_vids = [vid for vid in all_vids if vid not in video_stats]
+    if missing_vids:
+        from concurrent.futures import ThreadPoolExecutor
+
+        print(f"Fetching public view counts for {len(missing_vids)} videos...")
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            for res in pool.map(fetch_public_video_views, missing_vids):
+                if res and res.get("video_id"):
+                    video_stats[res["video_id"]] = res
 
     print(f"Collected live stats for {len(video_stats)} videos!")
+
+    # Compute tracked views per channel whenever channel-level view_count wasn't provided by API
+    by_cid_views: dict[str, int] = {}
+    by_cid_likes: dict[str, int] = {}
+    for v in video_stats.values():
+        vcid = v.get("channel_id") or ""
+        if vcid:
+            by_cid_views[vcid] = by_cid_views.get(vcid, 0) + safe_int(v.get("views"))
+            by_cid_likes[vcid] = by_cid_likes.get(vcid, 0) + safe_int(v.get("likes"))
+    for ch in channels_out.values():
+        cid_val = ch.get("channel_id") or ""
+        ch["tracked_views"] = by_cid_views.get(cid_val, 0)
+        ch["tracked_likes"] = by_cid_likes.get(cid_val, 0)
+        if not ch.get("view_count") and ch["tracked_views"] > 0:
+            ch["view_count"] = ch["tracked_views"]
 
     # Totals summary
     total_subs = sum(c.get("subscriber_count", 0) for c in channels_out.values())
@@ -398,9 +538,10 @@ def main() -> None:
     # Top 12 videos globally
     top_videos = sorted(video_stats.values(), key=lambda x: x.get("views", 0), reverse=True)[:12]
 
+    source_mode = "youtube_data_api_v3" if any(c.get("status") == "live" for c in channels_out.values()) else "youtube_public_live"
     out = {
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "source": "youtube_data_api_v3",
+        "source": source_mode,
         "totals": {
             "subscribers": total_subs,
             "channel_views": total_views,
