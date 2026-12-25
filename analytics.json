@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-25T14:51:19Z",
-  "source": "youtube_data_api_v3",
+  "updated_at": "2026-12-25T14:53:16Z",
+  "source": "youtube_public_live",
   "totals": {
-    "subscribers": 0,
-    "channel_views": 0,
-    "youtube_videos": 0,
-    "tracked_videos": 0,
-    "total_likes": 0,
+    "subscribers": 400,
+    "channel_views": 12041,
+    "youtube_videos": 166,
+    "tracked_videos": 73,
+    "total_likes": 22,
     "total_comments": 0
   },
   "channels": {
@@ -16,15 +16,20 @@
       "title": "MOON MAN",
       "handle": "@MoonmanIndia",
       "url": "https://www.youtube.com/@MoonmanIndia",
-      "avatar": "",
+      "avatar": "https://yt3.googleusercontent.com/IO3RVzfXKOZmjVUzbsnX_eZXC7mGqwrak_dTl23G_nKxE1DK3Fup5kiR8y5MChbxRajnSKA6fEI=s900-c-k-c0x00ffffff-no-rj",
       "repo": "hemrajfamda/autotube-multiplatform",
-      "subscriber_count": 0,
-      "view_count": 0,
-      "video_count": 0,
+      "subscriber_count": 106,
+      "subscriber_text": "106",
+      "hidden_subscribers": false,
+      "view_count": 3621,
+      "video_count": 15,
       "analytics_28d": null,
       "analytics_7d": null,
-      "status": "error",
-      "error": "HTTP 403: Request had insufficient authentication scopes."
+      "status": "public_live",
+      "error": "",
+      "api_note": "No OAuth credentials or YOUTUBE_API_KEY available",
+      "tracked_views": 3621,
+      "tracked_likes": 16
     },
     "channel2": {
       "key": "channel2",
@@ -32,15 +37,20 @@
       "title": "YQORIN",
       "handle": "@YQORIN",
       "url": "https://www.youtube.com/@YQORIN",
-      "avatar": "",
+      "avatar": "https://yt3.googleusercontent.com/fEprRbYwb7VPA-T_SUCjzW4qMsxjkt2Z8HtKFKUfPUmPdZ14vxYj52lw-tfpwkd3b0LULn5Y=s900-c-k-c0x00ffffff-no-rj",
       "repo": "hemrajfamda/autotube-multiplatform",
       "subscriber_count": 0,
-      "view_count": 0,
-      "video_count": 0,
+      "subscriber_text": "0",
+      "hidden_subscribers": false,
+      "view_count": 1194,
+      "video_count": 1,
       "analytics_28d": null,
       "analytics_7d": null,
-      "status": "error",
-      "error": "HTTP 403: Request had insufficient authentication scopes."
+      "status": "public_live",
+      "error": "",
+      "api_note": "No OAuth credentials or YOUTUBE_API_KEY available",
+      "tracked_views": 1194,
+      "tracked_likes": 5
     },
     "channel3": {
       "key": "channel3",
@@ -48,15 +58,20 @@
       "title": "Grow With Book",
       "handle": "@Growwithbook",
       "url": "https://www.youtube.com/@Growwithbook",
-      "avatar": "",
+      "avatar": "https://yt3.googleusercontent.com/RyVo0SfldJRNXIumKdGYrRxxaQH6tS_165fhGV1ypsBOZdvT41llOtBhbZDVkHK6L9fLfyxnbl0=s900-c-k-c0x00ffffff-no-rj",
       "repo": "hemrajfamda/autotube-multiplatform",
-      "subscriber_count": 0,
-      "view_count": 0,
-      "video_count": 0,
+      "subscriber_count": 258,
+      "subscriber_text": "258",
+      "hidden_subscribers": false,
+      "view_count": 52,
+      "video_count": 100,
       "analytics_28d": null,
       "analytics_7d": null,
-      "status": "error",
-      "error": "HTTP 403: Request had insufficient authentication scopes."
+      "status": "public_live",
+      "error": "",
+      "api_note": "No OAuth credentials or YOUTUBE_API_KEY available",
+      "tracked_views": 52,
+      "tracked_likes": 1
     },
     "autotube-flow": {
       "key": "autotube-flow",
@@ -64,24 +79,880 @@
       "title": "Motion With Vision",
       "handle": "@motionwithvision",
       "url": "https://www.youtube.com/@motionwithvision",
-      "avatar": "",
+      "avatar": "https://yt3.googleusercontent.com/yjVYzZ7FiwpFaqt4Hspb2q-4VU5YlMzlM6Ks9qm1EcF-yU3xh7ny9177lX160frvLGYHQB7t-A=s900-c-k-c0x00ffffff-no-rj",
       "repo": "hemrajfamda/autotube-flow",
-      "subscriber_count": 0,
-      "view_count": 0,
-      "video_count": 0,
+      "subscriber_count": 36,
+      "subscriber_text": "36",
+      "hidden_subscribers": false,
+      "view_count": 7174,
+      "video_count": 50,
       "analytics_28d": null,
       "analytics_7d": null,
-      "status": "error",
-      "error": "HTTP Error 403: Forbidden"
+      "status": "public_live",
+      "error": "",
+      "api_note": "No active token/key to fetch Motion With Vision channel stats",
+      "tracked_views": 7174,
+      "tracked_likes": 0
     }
   },
-  "videos": {},
-  "top_videos": [],
+  "videos": {
+    "QrW373tmpoA": {
+      "video_id": "QrW373tmpoA",
+      "channel_id": "",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/QrW373tmpoA/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "s6LqBeuvxMg": {
+      "video_id": "s6LqBeuvxMg",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/s6LqBeuvxMg/mqdefault.jpg",
+      "views": 3,
+      "likes": 0,
+      "comments": 0
+    },
+    "EbXp68Pj6vY": {
+      "video_id": "EbXp68Pj6vY",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/EbXp68Pj6vY/mqdefault.jpg",
+      "views": 603,
+      "likes": 0,
+      "comments": 0
+    },
+    "jdrKQhlM4Zc": {
+      "video_id": "jdrKQhlM4Zc",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/jdrKQhlM4Zc/mqdefault.jpg",
+      "views": 183,
+      "likes": 0,
+      "comments": 0
+    },
+    "RDfCkC9AmjI": {
+      "video_id": "RDfCkC9AmjI",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/RDfCkC9AmjI/mqdefault.jpg",
+      "views": 201,
+      "likes": 0,
+      "comments": 0
+    },
+    "p9uDy0fwORk": {
+      "video_id": "p9uDy0fwORk",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/p9uDy0fwORk/mqdefault.jpg",
+      "views": 9,
+      "likes": 0,
+      "comments": 0
+    },
+    "yzsIdmy-oyU": {
+      "video_id": "yzsIdmy-oyU",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/yzsIdmy-oyU/mqdefault.jpg",
+      "views": 866,
+      "likes": 0,
+      "comments": 0
+    },
+    "uw8FWEGrx_0": {
+      "video_id": "uw8FWEGrx_0",
+      "channel_id": "",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/uw8FWEGrx_0/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "Z-rncXlhoBY": {
+      "video_id": "Z-rncXlhoBY",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
+      "published_at": "2026-12-22T10:16:38",
+      "thumbnail": "https://i.ytimg.com/vi/Z-rncXlhoBY/mqdefault.jpg",
+      "views": 1071,
+      "likes": 8,
+      "comments": 0
+    },
+    "G1cb_Xgxgu4": {
+      "video_id": "G1cb_Xgxgu4",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/G1cb_Xgxgu4/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "HudFanZqGdo": {
+      "video_id": "HudFanZqGdo",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/HudFanZqGdo/mqdefault.jpg",
+      "views": 6,
+      "likes": 0,
+      "comments": 0
+    },
+    "YyNydZDo9Fg": {
+      "video_id": "YyNydZDo9Fg",
+      "channel_id": "",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/YyNydZDo9Fg/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "nSHOR0yl3n4": {
+      "video_id": "nSHOR0yl3n4",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/nSHOR0yl3n4/mqdefault.jpg",
+      "views": 192,
+      "likes": 0,
+      "comments": 0
+    },
+    "pahMBIryEE8": {
+      "video_id": "pahMBIryEE8",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ? #shorts #facts #science",
+      "published_at": "2026-12-23T19:31:43",
+      "thumbnail": "https://i.ytimg.com/vi/pahMBIryEE8/mqdefault.jpg",
+      "views": 1173,
+      "likes": 8,
+      "comments": 0
+    },
+    "UZV0vrQgVmI": {
+      "video_id": "UZV0vrQgVmI",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/UZV0vrQgVmI/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "pis_swbo8uo": {
+      "video_id": "pis_swbo8uo",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/pis_swbo8uo/mqdefault.jpg",
+      "views": 3,
+      "likes": 0,
+      "comments": 0
+    },
+    "8IMPu58S3kg": {
+      "video_id": "8IMPu58S3kg",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/8IMPu58S3kg/mqdefault.jpg",
+      "views": 6,
+      "likes": 0,
+      "comments": 0
+    },
+    "oC4PqRQu-XU": {
+      "video_id": "oC4PqRQu-XU",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/oC4PqRQu-XU/mqdefault.jpg",
+      "views": 150,
+      "likes": 0,
+      "comments": 0
+    },
+    "LZ8YhahmNxU": {
+      "video_id": "LZ8YhahmNxU",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/LZ8YhahmNxU/mqdefault.jpg",
+      "views": 38,
+      "likes": 0,
+      "comments": 0
+    },
+    "7Vdz8eG44DI": {
+      "video_id": "7Vdz8eG44DI",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/7Vdz8eG44DI/mqdefault.jpg",
+      "views": 4,
+      "likes": 0,
+      "comments": 0
+    },
+    "9OKsuQa7Czk": {
+      "video_id": "9OKsuQa7Czk",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "World&#39;s Longest Immersed Tunnel | समुद्र के नीचे रखी जा रही 18 km सुरंग! #shorts #engineering #tunne",
+      "published_at": "2026-12-23T20:50:58",
+      "thumbnail": "https://i.ytimg.com/vi/9OKsuQa7Czk/mqdefault.jpg",
+      "views": 144,
+      "likes": 5,
+      "comments": 0
+    },
+    "2wI2oPjB-yM": {
+      "video_id": "2wI2oPjB-yM",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "World&#39;s Fastest 400 km/h Train | 453 km/h की रफ़्तार वाली नई बुलेट ट्रेन! #shorts #train #bullettrai",
+      "published_at": "2026-12-24T01:31:46",
+      "thumbnail": "https://i.ytimg.com/vi/2wI2oPjB-yM/mqdefault.jpg",
+      "views": 1,
+      "likes": 0,
+      "comments": 0
+    },
+    "rtS2TiSY_PM": {
+      "video_id": "rtS2TiSY_PM",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/rtS2TiSY_PM/mqdefault.jpg",
+      "views": 146,
+      "likes": 0,
+      "comments": 0
+    },
+    "DiY6rzOy_K4": {
+      "video_id": "DiY6rzOy_K4",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/DiY6rzOy_K4/mqdefault.jpg",
+      "views": 6,
+      "likes": 0,
+      "comments": 0
+    },
+    "CJAfRnBw1Yg": {
+      "video_id": "CJAfRnBw1Yg",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/CJAfRnBw1Yg/mqdefault.jpg",
+      "views": 10,
+      "likes": 0,
+      "comments": 0
+    },
+    "QcOUFC4nN8w": {
+      "video_id": "QcOUFC4nN8w",
+      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
+      "title": "India&#39;s Craziest Train Heist | चलती ट्रेन की छत काटकर RBI के ₹5.78 करोड़ चोरी! #shorts #history",
+      "published_at": "2026-12-23T04:32:38",
+      "thumbnail": "https://i.ytimg.com/vi/QcOUFC4nN8w/mqdefault.jpg",
+      "views": 15,
+      "likes": 1,
+      "comments": 0
+    },
+    "27yX7cJf-JI": {
+      "video_id": "27yX7cJf-JI",
+      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/27yX7cJf-JI/mqdefault.jpg",
+      "views": 1,
+      "likes": 0,
+      "comments": 0
+    },
+    "YjBK63u8JRw": {
+      "video_id": "YjBK63u8JRw",
+      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/YjBK63u8JRw/mqdefault.jpg",
+      "views": 22,
+      "likes": 0,
+      "comments": 0
+    },
+    "MrhvCEXhU-M": {
+      "video_id": "MrhvCEXhU-M",
+      "channel_id": "",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/MrhvCEXhU-M/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "P7yh2jGHq20": {
+      "video_id": "P7yh2jGHq20",
+      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/P7yh2jGHq20/mqdefault.jpg",
+      "views": 3,
+      "likes": 0,
+      "comments": 0
+    },
+    "UdUmWRRNPSA": {
+      "video_id": "UdUmWRRNPSA",
+      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/UdUmWRRNPSA/mqdefault.jpg",
+      "views": 10,
+      "likes": 0,
+      "comments": 0
+    },
+    "UFzAfT5pHSU": {
+      "video_id": "UFzAfT5pHSU",
+      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/UFzAfT5pHSU/mqdefault.jpg",
+      "views": 1,
+      "likes": 0,
+      "comments": 0
+    },
+    "AejNx-7rSEA": {
+      "video_id": "AejNx-7rSEA",
+      "channel_id": "",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/AejNx-7rSEA/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "n2DFcRbZqrE": {
+      "video_id": "n2DFcRbZqrE",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/n2DFcRbZqrE/mqdefault.jpg",
+      "views": 42,
+      "likes": 0,
+      "comments": 0
+    },
+    "eFzU7bjI7SQ": {
+      "video_id": "eFzU7bjI7SQ",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/eFzU7bjI7SQ/mqdefault.jpg",
+      "views": 121,
+      "likes": 0,
+      "comments": 0
+    },
+    "Qj5OVARwL_U": {
+      "video_id": "Qj5OVARwL_U",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/Qj5OVARwL_U/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "f312-FmkzT0": {
+      "video_id": "f312-FmkzT0",
+      "channel_id": "",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/f312-FmkzT0/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "VkoV48MZdCA": {
+      "video_id": "VkoV48MZdCA",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/VkoV48MZdCA/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "LATHbBj0cDE": {
+      "video_id": "LATHbBj0cDE",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/LATHbBj0cDE/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "f7fjaDmUlQ8": {
+      "video_id": "f7fjaDmUlQ8",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/f7fjaDmUlQ8/mqdefault.jpg",
+      "views": 144,
+      "likes": 0,
+      "comments": 0
+    },
+    "COhGKnBnZbM": {
+      "video_id": "COhGKnBnZbM",
+      "channel_id": "",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/COhGKnBnZbM/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "gAMPjl0rokk": {
+      "video_id": "gAMPjl0rokk",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/gAMPjl0rokk/mqdefault.jpg",
+      "views": 404,
+      "likes": 0,
+      "comments": 0
+    },
+    "a3vZQK12Sb4": {
+      "video_id": "a3vZQK12Sb4",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/a3vZQK12Sb4/mqdefault.jpg",
+      "views": 178,
+      "likes": 0,
+      "comments": 0
+    },
+    "e8wwDV4BodI": {
+      "video_id": "e8wwDV4BodI",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/e8wwDV4BodI/mqdefault.jpg",
+      "views": 224,
+      "likes": 0,
+      "comments": 0
+    },
+    "CzwRW7HKtpQ": {
+      "video_id": "CzwRW7HKtpQ",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/CzwRW7HKtpQ/mqdefault.jpg",
+      "views": 203,
+      "likes": 0,
+      "comments": 0
+    },
+    "03a3fjQWMEs": {
+      "video_id": "03a3fjQWMEs",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/03a3fjQWMEs/mqdefault.jpg",
+      "views": 717,
+      "likes": 0,
+      "comments": 0
+    },
+    "RFhwS0xfq0M": {
+      "video_id": "RFhwS0xfq0M",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/RFhwS0xfq0M/mqdefault.jpg",
+      "views": 477,
+      "likes": 0,
+      "comments": 0
+    },
+    "gQY6vGNujmo": {
+      "video_id": "gQY6vGNujmo",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/gQY6vGNujmo/mqdefault.jpg",
+      "views": 758,
+      "likes": 0,
+      "comments": 0
+    },
+    "W15Mi5dD5y4": {
+      "video_id": "W15Mi5dD5y4",
+      "channel_id": "",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/W15Mi5dD5y4/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "T1fQDeJhgX8": {
+      "video_id": "T1fQDeJhgX8",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/T1fQDeJhgX8/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "bwIsJr_22JE": {
+      "video_id": "bwIsJr_22JE",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/bwIsJr_22JE/mqdefault.jpg",
+      "views": 106,
+      "likes": 0,
+      "comments": 0
+    },
+    "68OZ1beinjo": {
+      "video_id": "68OZ1beinjo",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/68OZ1beinjo/mqdefault.jpg",
+      "views": 68,
+      "likes": 0,
+      "comments": 0
+    },
+    "hB11r0Pwo00": {
+      "video_id": "hB11r0Pwo00",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/hB11r0Pwo00/mqdefault.jpg",
+      "views": 424,
+      "likes": 0,
+      "comments": 0
+    },
+    "-6QAaBBExJ0": {
+      "video_id": "-6QAaBBExJ0",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/-6QAaBBExJ0/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "7XBRP0bITkc": {
+      "video_id": "7XBRP0bITkc",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/7XBRP0bITkc/mqdefault.jpg",
+      "views": 555,
+      "likes": 0,
+      "comments": 0
+    },
+    "aEHLGNRQh3k": {
+      "video_id": "aEHLGNRQh3k",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/aEHLGNRQh3k/mqdefault.jpg",
+      "views": 173,
+      "likes": 0,
+      "comments": 0
+    },
+    "PzMmx3qonRo": {
+      "video_id": "PzMmx3qonRo",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/PzMmx3qonRo/mqdefault.jpg",
+      "views": 121,
+      "likes": 0,
+      "comments": 0
+    },
+    "AzPzWpm82NQ": {
+      "video_id": "AzPzWpm82NQ",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/AzPzWpm82NQ/mqdefault.jpg",
+      "views": 207,
+      "likes": 0,
+      "comments": 0
+    },
+    "WKsoHwAnxno": {
+      "video_id": "WKsoHwAnxno",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/WKsoHwAnxno/mqdefault.jpg",
+      "views": 100,
+      "likes": 0,
+      "comments": 0
+    },
+    "igkQSzlXZsQ": {
+      "video_id": "igkQSzlXZsQ",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/igkQSzlXZsQ/mqdefault.jpg",
+      "views": 496,
+      "likes": 0,
+      "comments": 0
+    },
+    "p3ZUvKSS114": {
+      "video_id": "p3ZUvKSS114",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/p3ZUvKSS114/mqdefault.jpg",
+      "views": 181,
+      "likes": 0,
+      "comments": 0
+    },
+    "8dLYlK0s2rg": {
+      "video_id": "8dLYlK0s2rg",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/8dLYlK0s2rg/mqdefault.jpg",
+      "views": 202,
+      "likes": 0,
+      "comments": 0
+    },
+    "FU6CGA4Ub4k": {
+      "video_id": "FU6CGA4Ub4k",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/FU6CGA4Ub4k/mqdefault.jpg",
+      "views": 56,
+      "likes": 0,
+      "comments": 0
+    },
+    "XISno4ffhHk": {
+      "video_id": "XISno4ffhHk",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/XISno4ffhHk/mqdefault.jpg",
+      "views": 47,
+      "likes": 0,
+      "comments": 0
+    },
+    "X-XUPGW4VHU": {
+      "video_id": "X-XUPGW4VHU",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/X-XUPGW4VHU/mqdefault.jpg",
+      "views": 127,
+      "likes": 0,
+      "comments": 0
+    },
+    "7yVpMPtyvsk": {
+      "video_id": "7yVpMPtyvsk",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/7yVpMPtyvsk/mqdefault.jpg",
+      "views": 64,
+      "likes": 0,
+      "comments": 0
+    },
+    "oaZbteyDNRc": {
+      "video_id": "oaZbteyDNRc",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/oaZbteyDNRc/mqdefault.jpg",
+      "views": 176,
+      "likes": 0,
+      "comments": 0
+    },
+    "YoRDagM_m6Y": {
+      "video_id": "YoRDagM_m6Y",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/YoRDagM_m6Y/mqdefault.jpg",
+      "views": 70,
+      "likes": 0,
+      "comments": 0
+    },
+    "7v4FKCJgHtM": {
+      "video_id": "7v4FKCJgHtM",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/7v4FKCJgHtM/mqdefault.jpg",
+      "views": 80,
+      "likes": 0,
+      "comments": 0
+    },
+    "P3BkdaA6DRE": {
+      "video_id": "P3BkdaA6DRE",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/P3BkdaA6DRE/mqdefault.jpg",
+      "views": 53,
+      "likes": 0,
+      "comments": 0
+    },
+    "DHfypSjhcEQ": {
+      "video_id": "DHfypSjhcEQ",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/DHfypSjhcEQ/mqdefault.jpg",
+      "views": 60,
+      "likes": 0,
+      "comments": 0
+    },
+    "bYjqtYETrjE": {
+      "video_id": "bYjqtYETrjE",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
+      "views": 433,
+      "likes": 0,
+      "comments": 0
+    },
+    "lcJVRL2y6vw": {
+      "video_id": "lcJVRL2y6vw",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/lcJVRL2y6vw/mqdefault.jpg",
+      "views": 107,
+      "likes": 0,
+      "comments": 0
+    }
+  },
+  "top_videos": [
+    {
+      "video_id": "pahMBIryEE8",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ? #shorts #facts #science",
+      "published_at": "2026-12-23T19:31:43",
+      "thumbnail": "https://i.ytimg.com/vi/pahMBIryEE8/mqdefault.jpg",
+      "views": 1173,
+      "likes": 8,
+      "comments": 0
+    },
+    {
+      "video_id": "Z-rncXlhoBY",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
+      "published_at": "2026-12-22T10:16:38",
+      "thumbnail": "https://i.ytimg.com/vi/Z-rncXlhoBY/mqdefault.jpg",
+      "views": 1071,
+      "likes": 8,
+      "comments": 0
+    },
+    {
+      "video_id": "yzsIdmy-oyU",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/yzsIdmy-oyU/mqdefault.jpg",
+      "views": 866,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "gQY6vGNujmo",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/gQY6vGNujmo/mqdefault.jpg",
+      "views": 758,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "03a3fjQWMEs",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/03a3fjQWMEs/mqdefault.jpg",
+      "views": 717,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "EbXp68Pj6vY",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/EbXp68Pj6vY/mqdefault.jpg",
+      "views": 603,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "7XBRP0bITkc",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/7XBRP0bITkc/mqdefault.jpg",
+      "views": 555,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "igkQSzlXZsQ",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/igkQSzlXZsQ/mqdefault.jpg",
+      "views": 496,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "RFhwS0xfq0M",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/RFhwS0xfq0M/mqdefault.jpg",
+      "views": 477,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "bYjqtYETrjE",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
+      "views": 433,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "hB11r0Pwo00",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/hB11r0Pwo00/mqdefault.jpg",
+      "views": 424,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "gAMPjl0rokk",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/gAMPjl0rokk/mqdefault.jpg",
+      "views": 404,
+      "likes": 0,
+      "comments": 0
+    }
+  ],
   "errors": [
-    "channel1: HTTP 403: Request had insufficient authentication scopes.",
-    "channel2: HTTP 403: Request had insufficient authentication scopes.",
-    "channel3: HTTP 403: Request had insufficient authentication scopes.",
-    "autotube-flow: HTTP Error 403: Forbidden",
-    "videos_stats: HTTP Error 403: Forbidden"
+    "channel1: No OAuth credentials or YOUTUBE_API_KEY available",
+    "channel2: No OAuth credentials or YOUTUBE_API_KEY available",
+    "channel3: No OAuth credentials or YOUTUBE_API_KEY available",
+    "autotube-flow: No active token/key to fetch Motion With Vision channel stats"
   ]
 }
