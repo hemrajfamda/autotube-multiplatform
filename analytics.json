@@ -1,0 +1,87 @@
+{
+  "updated_at": "2026-12-25T14:51:19Z",
+  "source": "youtube_data_api_v3",
+  "totals": {
+    "subscribers": 0,
+    "channel_views": 0,
+    "youtube_videos": 0,
+    "tracked_videos": 0,
+    "total_likes": 0,
+    "total_comments": 0
+  },
+  "channels": {
+    "channel1": {
+      "key": "channel1",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "MOON MAN",
+      "handle": "@MoonmanIndia",
+      "url": "https://www.youtube.com/@MoonmanIndia",
+      "avatar": "",
+      "repo": "hemrajfamda/autotube-multiplatform",
+      "subscriber_count": 0,
+      "view_count": 0,
+      "video_count": 0,
+      "analytics_28d": null,
+      "analytics_7d": null,
+      "status": "error",
+      "error": "HTTP 403: Request had insufficient authentication scopes."
+    },
+    "channel2": {
+      "key": "channel2",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "YQORIN",
+      "handle": "@YQORIN",
+      "url": "https://www.youtube.com/@YQORIN",
+      "avatar": "",
+      "repo": "hemrajfamda/autotube-multiplatform",
+      "subscriber_count": 0,
+      "view_count": 0,
+      "video_count": 0,
+      "analytics_28d": null,
+      "analytics_7d": null,
+      "status": "error",
+      "error": "HTTP 403: Request had insufficient authentication scopes."
+    },
+    "channel3": {
+      "key": "channel3",
+      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
+      "title": "Grow With Book",
+      "handle": "@Growwithbook",
+      "url": "https://www.youtube.com/@Growwithbook",
+      "avatar": "",
+      "repo": "hemrajfamda/autotube-multiplatform",
+      "subscriber_count": 0,
+      "view_count": 0,
+      "video_count": 0,
+      "analytics_28d": null,
+      "analytics_7d": null,
+      "status": "error",
+      "error": "HTTP 403: Request had insufficient authentication scopes."
+    },
+    "autotube-flow": {
+      "key": "autotube-flow",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "Motion With Vision",
+      "handle": "@motionwithvision",
+      "url": "https://www.youtube.com/@motionwithvision",
+      "avatar": "",
+      "repo": "hemrajfamda/autotube-flow",
+      "subscriber_count": 0,
+      "view_count": 0,
+      "video_count": 0,
+      "analytics_28d": null,
+      "analytics_7d": null,
+      "status": "error",
+      "error": "HTTP Error 403: Forbidden"
+    }
+  },
+  "videos": {},
+  "top_videos": [],
+  "errors": [
+    "channel1: HTTP 403: Request had insufficient authentication scopes.",
+    "channel2: HTTP 403: Request had insufficient authentication scopes.",
+    "channel3: HTTP 403: Request had insufficient authentication scopes.",
+    "autotube-flow: HTTP Error 403: Forbidden",
+    "videos_stats: HTTP Error 403: Forbidden"
+  ]
+}
