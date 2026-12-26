@@ -24,6 +24,11 @@ on:
         required: false
         type: boolean
         default: false
+      probe_only:
+        description: "Probe 7 alternative zero-API-key video providers"
+        required: false
+        type: boolean
+        default: false
 
   # Uncomment the schedule below AFTER adding CLIPPER_TELEGRAM_CHAT_ID in GitHub Secrets:
   # schedule:
@@ -77,10 +82,15 @@ jobs:
           USE_OLLAMA: "false"
           CLEANUP_AFTER_SEND: "true"
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+          INPUT_PROBE_ONLY: ${{ github.event.inputs.probe_only }}
           INPUT_VIDEO_URL: ${{ github.event.inputs.video_url }}
           INPUT_VIDEOS: ${{ github.event.inputs.videos || '1' }}
           INPUT_CLIPS: ${{ github.event.inputs.clips || '3' }}
         run: |
+          if [ "$INPUT_PROBE_ONLY" = "true" ]; then
+            python probe_providers.py
+            exit 0
+          fi
           ARGS=()
           if [ "$INPUT_DRY_RUN" = "true" ]; then
             ARGS+=("--dry-run")
