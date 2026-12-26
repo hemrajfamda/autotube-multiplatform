@@ -1403,10 +1403,11 @@ def upload_ready_videos(queue_data, context, job_ids):
         channel_id = get_channel_id(video)
 
         upload_path = TEMP_DIR / f"{job_id}.mp4"
+        download_chat_id = clean_id(video.get("source_chat_id")) or chat_id
 
         try:
             print(f"Downloading {job_id} from Telegram just-in-time...")
-            download_telegram_video(file_id, chat_id, message_id, str(upload_path))
+            download_telegram_video(file_id, download_chat_id, message_id, str(upload_path))
         except Exception as dl_error:
             video["status"] = "failed"
             video["error"] = f"Telegram download error: {dl_error}"

@@ -2265,8 +2265,8 @@
     {
       "job_id": "AT-259DDBFCB35B",
       "id": "AT-259DDBFCB35B",
-      "channel_id": "channel1",
-      "chat_id": "-1005846537911",
+      "channel_id": "channel3",
+      "chat_id": "-1005904198710",
       "message_id": "234",
       "file_id": "BAACAgUAAyEGAAMBXHsWtwAD6mswGNmXJ_A7IB8HPwh7stjlyqecAAJrJwACUfeBVfZ8KvovEMPIPQQ",
       "file_unique_id": "AgADaycAAlH3gVU",
@@ -2316,14 +2316,16 @@
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-27 01:13:17",
-      "updated_at": "2026-12-27 01:13:21",
-      "preview_method": "bot_api"
+      "updated_at": "2026-12-27 01:44:49",
+      "preview_method": "bot_api",
+      "source_chat_id": "-1005846537911",
+      "moved_from_channel": "channel1"
     },
     {
       "job_id": "AT-7F009289C57A",
       "id": "AT-7F009289C57A",
-      "channel_id": "channel1",
-      "chat_id": "-1005846537911",
+      "channel_id": "channel3",
+      "chat_id": "-1005904198710",
       "message_id": "235",
       "file_id": "BAACAgUAAyEGAAMBXHsWtwAD62swGNzKtvmJxC52RiNtRUFDPpmpAAJsJwACUfeBVcUkU7uKF4p8PQQ",
       "file_unique_id": "AgADbCcAAlH3gVU",
@@ -2373,14 +2375,16 @@
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-27 01:13:22",
-      "updated_at": "2026-12-27 01:13:24",
-      "preview_method": "bot_api"
+      "updated_at": "2026-12-27 01:44:49",
+      "preview_method": "bot_api",
+      "source_chat_id": "-1005846537911",
+      "moved_from_channel": "channel1"
     },
     {
       "job_id": "AT-3F59D907E301",
       "id": "AT-3F59D907E301",
-      "channel_id": "channel1",
-      "chat_id": "-1005846537911",
+      "channel_id": "channel3",
+      "chat_id": "-1005904198710",
       "message_id": "236",
       "file_id": "BAACAgUAAyEGAAMBXHsWtwAD7GswGN-F3GDxFurbOuVSRRNTHQkLAAJtJwACUfeBVfBK5w7z4JdIPQQ",
       "file_unique_id": "AgADbScAAlH3gVU",
@@ -2429,14 +2433,16 @@
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-27 01:13:25",
-      "updated_at": "2026-12-27 01:13:28",
-      "preview_method": "bot_api"
+      "updated_at": "2026-12-27 01:44:49",
+      "preview_method": "bot_api",
+      "source_chat_id": "-1005846537911",
+      "moved_from_channel": "channel1"
     },
     {
       "job_id": "AT-206775AFA2FE",
       "id": "AT-206775AFA2FE",
-      "channel_id": "channel1",
-      "chat_id": "-1005846537911",
+      "channel_id": "channel3",
+      "chat_id": "-1005904198710",
       "message_id": "237",
       "file_id": "BAACAgUAAyEGAAMBXHsWtwAD7WswGOJzn0hfqqeAhespZGvHq5MCAAJuJwACUfeBVe14ASkoZfzbPQQ",
       "file_unique_id": "AgADbicAAlH3gVU",
@@ -2486,14 +2492,16 @@
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-27 01:13:28",
-      "updated_at": "2026-12-27 01:13:30",
-      "preview_method": "bot_api"
+      "updated_at": "2026-12-27 01:44:49",
+      "preview_method": "bot_api",
+      "source_chat_id": "-1005846537911",
+      "moved_from_channel": "channel1"
     },
     {
       "job_id": "AT-E9C544FA3D88",
       "id": "AT-E9C544FA3D88",
-      "channel_id": "channel1",
-      "chat_id": "-1005846537911",
+      "channel_id": "channel3",
+      "chat_id": "-1005904198710",
       "message_id": "238",
       "file_id": "BAACAgUAAyEGAAMBXHsWtwAD7mswGOWbd25xTKy6qAR2I3bo9nL0AAJvJwACUfeBVdRfYnBBcqkuPQQ",
       "file_unique_id": "AgADbycAAlH3gVU",
@@ -2543,14 +2551,16 @@
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-27 01:13:31",
-      "updated_at": "2026-12-27 01:13:33",
-      "preview_method": "bot_api"
+      "updated_at": "2026-12-27 01:44:49",
+      "preview_method": "bot_api",
+      "source_chat_id": "-1005846537911",
+      "moved_from_channel": "channel1"
     },
     {
       "job_id": "AT-B0D86530A45F",
       "id": "AT-B0D86530A45F",
-      "channel_id": "channel1",
-      "chat_id": "-1005846537911",
+      "channel_id": "channel3",
+      "chat_id": "-1005904198710",
       "message_id": "239",
       "file_id": "BAACAgUAAyEGAAMBXHsWtwAD72swGOg1LuSszjRox0pAEEUxrtBbAAJwJwACUfeBVdSXOzjL1y86PQQ",
       "file_unique_id": "AgADcCcAAlH3gVU",
@@ -2600,14 +2610,16 @@
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-27 01:13:34",
-      "updated_at": "2026-12-27 01:13:37",
-      "preview_method": "bot_api"
+      "updated_at": "2026-12-27 01:44:49",
+      "preview_method": "bot_api",
+      "source_chat_id": "-1005846537911",
+      "moved_from_channel": "channel1"
     },
     {
       "job_id": "AT-C8A6BD27B4DB",
       "id": "AT-C8A6BD27B4DB",
-      "channel_id": "channel1",
-      "chat_id": "-1005846537911",
+      "channel_id": "channel3",
+      "chat_id": "-1005904198710",
       "message_id": "240",
       "file_id": "BAACAgUAAyEGAAMBXHsWtwAD8GswGOxdTW8Pjz3wegrroIIM1wNuAAJxJwACUfeBVYh_Q4jYtfDjPQQ",
       "file_unique_id": "AgADcScAAlH3gVU",
@@ -2656,14 +2668,16 @@
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-27 01:13:37",
-      "updated_at": "2026-12-27 01:13:40",
-      "preview_method": "bot_api"
+      "updated_at": "2026-12-27 01:44:49",
+      "preview_method": "bot_api",
+      "source_chat_id": "-1005846537911",
+      "moved_from_channel": "channel1"
     },
     {
       "job_id": "AT-67FA1296A4FF",
       "id": "AT-67FA1296A4FF",
-      "channel_id": "channel1",
-      "chat_id": "-1005846537911",
+      "channel_id": "channel3",
+      "chat_id": "-1005904198710",
       "message_id": "241",
       "file_id": "BAACAgUAAyEGAAMBXHsWtwAD8WswGO96ItDHQBp9uyUMzSSnsB2QAAJyJwACUfeBVRcCM32xOHxEPQQ",
       "file_unique_id": "AgADcicAAlH3gVU",
@@ -2713,14 +2727,16 @@
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-27 01:13:40",
-      "updated_at": "2026-12-27 01:13:43",
-      "preview_method": "bot_api"
+      "updated_at": "2026-12-27 01:44:49",
+      "preview_method": "bot_api",
+      "source_chat_id": "-1005846537911",
+      "moved_from_channel": "channel1"
     },
     {
       "job_id": "AT-F545B326FE59",
       "id": "AT-F545B326FE59",
-      "channel_id": "channel1",
-      "chat_id": "-1005846537911",
+      "channel_id": "channel3",
+      "chat_id": "-1005904198710",
       "message_id": "242",
       "file_id": "BAACAgUAAyEGAAMBXHsWtwAD8mswGPP8kkjWM93B6ocaEZEmTJ9BAAJzJwACUfeBVZbGKFNvsZXKPQQ",
       "file_unique_id": "AgADcycAAlH3gVU",
@@ -2770,14 +2786,16 @@
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-27 01:13:44",
-      "updated_at": "2026-12-27 01:13:47",
-      "preview_method": "bot_api"
+      "updated_at": "2026-12-27 01:44:49",
+      "preview_method": "bot_api",
+      "source_chat_id": "-1005846537911",
+      "moved_from_channel": "channel1"
     },
     {
       "job_id": "AT-6A7AFAC1554F",
       "id": "AT-6A7AFAC1554F",
-      "channel_id": "channel1",
-      "chat_id": "-1005846537911",
+      "channel_id": "channel3",
+      "chat_id": "-1005904198710",
       "message_id": "243",
       "file_id": "BAACAgUAAyEGAAMBXHsWtwAD82swGPYEvyrQfvPUunuoCXmtmzdtAAJ0JwACUfeBVV_sXfcfgoYJPQQ",
       "file_unique_id": "AgADdCcAAlH3gVU",
@@ -2827,8 +2845,10 @@
       "youtube_url": "",
       "error": "",
       "created_at": "2026-12-27 01:13:47",
-      "updated_at": "2026-12-27 01:13:50",
-      "preview_method": "bot_api"
+      "updated_at": "2026-12-27 01:44:49",
+      "preview_method": "bot_api",
+      "source_chat_id": "-1005846537911",
+      "moved_from_channel": "channel1"
     }
   ]
 }
