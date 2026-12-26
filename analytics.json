@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-26T09:48:23Z",
+  "updated_at": "2026-12-26T17:38:43Z",
   "source": "youtube_public_live",
   "totals": {
-    "subscribers": 400,
-    "channel_views": 10742,
-    "youtube_videos": 171,
-    "tracked_videos": 80,
-    "total_likes": 19,
+    "subscribers": 403,
+    "channel_views": 15011,
+    "youtube_videos": 174,
+    "tracked_videos": 84,
+    "total_likes": 55,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 1578,
+      "view_count": 2986,
       "video_count": 17,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 1578,
-      "tracked_likes": 3
+      "tracked_views": 2986,
+      "tracked_likes": 8
     },
     "channel2": {
       "key": "channel2",
@@ -42,15 +42,15 @@
       "subscriber_count": 0,
       "subscriber_text": "0",
       "hidden_subscribers": false,
-      "view_count": 1309,
+      "view_count": 3267,
       "video_count": 1,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 1309,
-      "tracked_likes": 5
+      "tracked_views": 3267,
+      "tracked_likes": 38
     },
     "channel3": {
       "key": "channel3",
@@ -60,18 +60,18 @@
       "url": "https://www.youtube.com/@Growwithbook",
       "avatar": "https://yt3.googleusercontent.com/RyVo0SfldJRNXIumKdGYrRxxaQH6tS_165fhGV1ypsBOZdvT41llOtBhbZDVkHK6L9fLfyxnbl0=s900-c-k-c0x00ffffff-no-rj",
       "repo": "hemrajfamda/autotube-multiplatform",
-      "subscriber_count": 258,
-      "subscriber_text": "258",
+      "subscriber_count": 260,
+      "subscriber_text": "260",
       "hidden_subscribers": false,
-      "view_count": 120,
-      "video_count": 102,
+      "view_count": 239,
+      "video_count": 103,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 120,
-      "tracked_likes": 1
+      "tracked_views": 239,
+      "tracked_likes": 2
     },
     "autotube-flow": {
       "key": "autotube-flow",
@@ -81,18 +81,18 @@
       "url": "https://www.youtube.com/@motionwithvision",
       "avatar": "https://yt3.googleusercontent.com/yjVYzZ7FiwpFaqt4Hspb2q-4VU5YlMzlM6Ks9qm1EcF-yU3xh7ny9177lX160frvLGYHQB7t-A=s900-c-k-c0x00ffffff-no-rj",
       "repo": "hemrajfamda/autotube-flow",
-      "subscriber_count": 36,
-      "subscriber_text": "36",
+      "subscriber_count": 37,
+      "subscriber_text": "37",
       "hidden_subscribers": false,
-      "view_count": 7735,
-      "video_count": 51,
+      "view_count": 8519,
+      "video_count": 53,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP Error 403: Forbidden",
-      "tracked_views": 7735,
-      "tracked_likes": 10
+      "tracked_views": 8519,
+      "tracked_likes": 7
     }
   },
   "videos": {
@@ -139,11 +139,11 @@
     "RDfCkC9AmjI": {
       "video_id": "RDfCkC9AmjI",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Artificial Waterfall: चीन की इमारत से गिरता 108m झरना! #shorts #china #engineering",
-      "published_at": "2026-12-21T03:02:33",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/RDfCkC9AmjI/mqdefault.jpg",
       "views": 201,
-      "likes": 3,
+      "likes": 0,
       "comments": 0
     },
     "p9uDy0fwORk": {
@@ -159,11 +159,11 @@
     "yzsIdmy-oyU": {
       "video_id": "yzsIdmy-oyU",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "First Train To Sikkim | हिमालय को चीरकर पहुँचेगी पहली ट्रेन! #shorts #indianrailways #sikkim",
+      "published_at": "2026-12-21T13:15:33",
       "thumbnail": "https://i.ytimg.com/vi/yzsIdmy-oyU/mqdefault.jpg",
       "views": 866,
-      "likes": 0,
+      "likes": 28,
       "comments": 0
     },
     "uw8FWEGrx_0": {
@@ -212,7 +212,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/YyNydZDo9Fg/mqdefault.jpg",
-      "views": 5,
+      "views": 7,
       "likes": 0,
       "comments": 0
     },
@@ -229,11 +229,11 @@
     "pahMBIryEE8": {
       "video_id": "pahMBIryEE8",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ? #shorts #facts #science",
+      "published_at": "2026-12-23T19:31:43",
       "thumbnail": "https://i.ytimg.com/vi/pahMBIryEE8/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1180,
+      "likes": 8,
       "comments": 0
     },
     "UZV0vrQgVmI": {
@@ -272,17 +272,17 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/oC4PqRQu-XU/mqdefault.jpg",
-      "views": 224,
+      "views": 241,
       "likes": 0,
       "comments": 0
     },
     "LZ8YhahmNxU": {
       "video_id": "LZ8YhahmNxU",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "5x Bigger Than Paris | रेगिस्तान में दुनिया का बड़ा एनर्जी पार्क — खावड़ा! #shorts #solar #india",
+      "published_at": "2026-12-25T01:31:51",
       "thumbnail": "https://i.ytimg.com/vi/LZ8YhahmNxU/mqdefault.jpg",
-      "views": 45,
+      "views": 52,
       "likes": 0,
       "comments": 0
     },
@@ -292,7 +292,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/7Vdz8eG44DI/mqdefault.jpg",
-      "views": 89,
+      "views": 123,
       "likes": 0,
       "comments": 0
     },
@@ -302,7 +302,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/-PAn4ZR0TwE/mqdefault.jpg",
-      "views": 20,
+      "views": 27,
       "likes": 0,
       "comments": 0
     },
@@ -312,18 +312,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/f6BxBSv4aB4/mqdefault.jpg",
-      "views": 0,
+      "views": 161,
       "likes": 0,
       "comments": 0
     },
     "9OKsuQa7Czk": {
       "video_id": "9OKsuQa7Czk",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "World&#39;s Longest Immersed Tunnel | समुद्र के नीचे रखी जा रही 18 km सुरंग! #shorts #engineering #tunne",
-      "published_at": "2026-12-23T20:50:58",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/9OKsuQa7Czk/mqdefault.jpg",
-      "views": 170,
-      "likes": 5,
+      "views": 171,
+      "likes": 0,
       "comments": 0
     },
     "2wI2oPjB-yM": {
@@ -339,11 +339,11 @@
     "rtS2TiSY_PM": {
       "video_id": "rtS2TiSY_PM",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "India&#39;s First Vertical-Lift Sea Bridge | हवा में उठने वाला रेलवे ब्रिज! #shorts #indianrailways #pam",
+      "published_at": "2026-12-24T04:31:44",
       "thumbnail": "https://i.ytimg.com/vi/rtS2TiSY_PM/mqdefault.jpg",
-      "views": 197,
-      "likes": 0,
+      "views": 212,
+      "likes": 3,
       "comments": 0
     },
     "DiY6rzOy_K4": {
@@ -352,7 +352,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/DiY6rzOy_K4/mqdefault.jpg",
-      "views": 17,
+      "views": 20,
       "likes": 0,
       "comments": 0
     },
@@ -362,7 +362,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/CJAfRnBw1Yg/mqdefault.jpg",
-      "views": 10,
+      "views": 14,
       "likes": 0,
       "comments": 0
     },
@@ -399,11 +399,11 @@
     "MrhvCEXhU-M": {
       "video_id": "MrhvCEXhU-M",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
+      "title": "Energy Drink Effects In 24 Hours | एनर्जी ड्रिंक पीने के 24 घंटे बाद शरीर में क्या होता है? #shorts",
+      "published_at": "2026-12-24T04:31:52",
       "thumbnail": "https://i.ytimg.com/vi/MrhvCEXhU-M/mqdefault.jpg",
-      "views": 15,
-      "likes": 0,
+      "views": 20,
+      "likes": 2,
       "comments": 0
     },
     "P7yh2jGHq20": {
@@ -419,11 +419,11 @@
     "UdUmWRRNPSA": {
       "video_id": "UdUmWRRNPSA",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "Awake Brain Surgery | दिमाग के ऑपरेशन में दर्द क्यों नहीं होता? #shorts #science #medical",
-      "published_at": "2026-12-25T01:31:48",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/UdUmWRRNPSA/mqdefault.jpg",
-      "views": 35,
-      "likes": 1,
+      "views": 139,
+      "likes": 0,
       "comments": 0
     },
     "UFzAfT5pHSU": {
@@ -432,7 +432,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/UFzAfT5pHSU/mqdefault.jpg",
-      "views": 2,
+      "views": 3,
       "likes": 0,
       "comments": 0
     },
@@ -442,7 +442,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/JI4A9irjKEY/mqdefault.jpg",
-      "views": 20,
+      "views": 24,
       "likes": 0,
       "comments": 0
     },
@@ -452,6 +452,16 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/7FrJV5Sf9eo/mqdefault.jpg",
+      "views": 5,
+      "likes": 0,
+      "comments": 0
+    },
+    "bM1tXAY2rRw": {
+      "video_id": "bM1tXAY2rRw",
+      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/bM1tXAY2rRw/mqdefault.jpg",
       "views": 0,
       "likes": 0,
       "comments": 0
@@ -462,17 +472,27 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/UCXZNNye-so/mqdefault.jpg",
-      "views": 12,
+      "views": 49,
       "likes": 0,
       "comments": 0
     },
     "oi_Q7oPHe-g": {
       "video_id": "oi_Q7oPHe-g",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "Why Airplane Windows Have A Tiny Hole! #shorts #aviation #science",
+      "published_at": "2026-12-26T01:31:54",
+      "thumbnail": "https://i.ytimg.com/vi/oi_Q7oPHe-g/mqdefault.jpg",
+      "views": 951,
+      "likes": 7,
+      "comments": 0
+    },
+    "Fgg6gnc5ns8": {
+      "video_id": "Fgg6gnc5ns8",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
       "title": "",
       "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/oi_Q7oPHe-g/mqdefault.jpg",
-      "views": 1,
+      "thumbnail": "https://i.ytimg.com/vi/Fgg6gnc5ns8/mqdefault.jpg",
+      "views": 936,
       "likes": 0,
       "comments": 0
     },
@@ -482,7 +502,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/AejNx-7rSEA/mqdefault.jpg",
-      "views": 13,
+      "views": 25,
       "likes": 0,
       "comments": 0
     },
@@ -492,7 +512,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/n2DFcRbZqrE/mqdefault.jpg",
-      "views": 164,
+      "views": 236,
       "likes": 0,
       "comments": 0
     },
@@ -502,7 +522,27 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/T3XgTY5T0l8/mqdefault.jpg",
-      "views": 220,
+      "views": 297,
+      "likes": 0,
+      "comments": 0
+    },
+    "qNEVgEGqSAo": {
+      "video_id": "qNEVgEGqSAo",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/qNEVgEGqSAo/mqdefault.jpg",
+      "views": 256,
+      "likes": 0,
+      "comments": 0
+    },
+    "0wjYv_1M-Tw": {
+      "video_id": "0wjYv_1M-Tw",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
+      "views": 184,
       "likes": 0,
       "comments": 0
     },
@@ -559,11 +599,11 @@
     "f7fjaDmUlQ8": {
       "video_id": "f7fjaDmUlQ8",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "The 80/20 Rule Explained Visually: Why 20% Of Your Effort Drives 80% Results 🎯⚡ #shorts #productivi",
+      "published_at": "2026-12-13T19:53:41",
       "thumbnail": "https://i.ytimg.com/vi/f7fjaDmUlQ8/mqdefault.jpg",
       "views": 144,
-      "likes": 0,
+      "likes": 7,
       "comments": 0
     },
     "COhGKnBnZbM": {
@@ -589,11 +629,11 @@
     "a3vZQK12Sb4": {
       "video_id": "a3vZQK12Sb4",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Failure Is Raw Data: How Resilient People Turn Setbacks Into Rocket Fuel 🔥🚀 #shorts #mindset",
-      "published_at": "2026-12-14T19:33:15",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/a3vZQK12Sb4/mqdefault.jpg",
       "views": 178,
-      "likes": 7,
+      "likes": 0,
       "comments": 0
     },
     "e8wwDV4BodI": {
@@ -689,11 +729,11 @@
     "hB11r0Pwo00": {
       "video_id": "hB11r0Pwo00",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "the chess grandmaster #shorts #motivation",
-      "published_at": "2026-12-17T19:33:31",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/hB11r0Pwo00/mqdefault.jpg",
       "views": 424,
-      "likes": 2,
+      "likes": 0,
       "comments": 0
     },
     "-6QAaBBExJ0": {
@@ -799,11 +839,11 @@
     "XISno4ffhHk": {
       "video_id": "XISno4ffhHk",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Build In The Quiet | Late Night Creator #Motivation #Shorts #Animation",
-      "published_at": "2026-12-21T19:32:51",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/XISno4ffhHk/mqdefault.jpg",
       "views": 47,
-      "likes": 1,
+      "likes": 0,
       "comments": 0
     },
     "X-XUPGW4VHU": {
@@ -852,7 +892,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/7v4FKCJgHtM/mqdefault.jpg",
-      "views": 84,
+      "views": 83,
       "likes": 0,
       "comments": 0
     },
@@ -872,7 +912,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/DHfypSjhcEQ/mqdefault.jpg",
-      "views": 85,
+      "views": 87,
       "likes": 0,
       "comments": 0
     },
@@ -882,7 +922,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
-      "views": 565,
+      "views": 720,
       "likes": 0,
       "comments": 0
     },
@@ -892,20 +932,50 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/lcJVRL2y6vw/mqdefault.jpg",
-      "views": 150,
+      "views": 189,
       "likes": 0,
       "comments": 0
     }
   },
   "top_videos": [
     {
-      "video_id": "yzsIdmy-oyU",
+      "video_id": "pahMBIryEE8",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ? #shorts #facts #science",
+      "published_at": "2026-12-23T19:31:43",
+      "thumbnail": "https://i.ytimg.com/vi/pahMBIryEE8/mqdefault.jpg",
+      "views": 1180,
+      "likes": 8,
+      "comments": 0
+    },
+    {
+      "video_id": "oi_Q7oPHe-g",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "Why Airplane Windows Have A Tiny Hole! #shorts #aviation #science",
+      "published_at": "2026-12-26T01:31:54",
+      "thumbnail": "https://i.ytimg.com/vi/oi_Q7oPHe-g/mqdefault.jpg",
+      "views": 951,
+      "likes": 7,
+      "comments": 0
+    },
+    {
+      "video_id": "Fgg6gnc5ns8",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
       "title": "",
       "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/Fgg6gnc5ns8/mqdefault.jpg",
+      "views": 936,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "yzsIdmy-oyU",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "First Train To Sikkim | हिमालय को चीरकर पहुँचेगी पहली ट्रेन! #shorts #indianrailways #sikkim",
+      "published_at": "2026-12-21T13:15:33",
       "thumbnail": "https://i.ytimg.com/vi/yzsIdmy-oyU/mqdefault.jpg",
       "views": 866,
-      "likes": 0,
+      "likes": 28,
       "comments": 0
     },
     {
@@ -915,6 +985,16 @@
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/gQY6vGNujmo/mqdefault.jpg",
       "views": 758,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "bYjqtYETrjE",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
+      "views": 720,
       "likes": 0,
       "comments": 0
     },
@@ -935,16 +1015,6 @@
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/EbXp68Pj6vY/mqdefault.jpg",
       "views": 604,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "bYjqtYETrjE",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
-      "views": 565,
       "likes": 0,
       "comments": 0
     },
@@ -981,40 +1051,10 @@
     {
       "video_id": "hB11r0Pwo00",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "the chess grandmaster #shorts #motivation",
-      "published_at": "2026-12-17T19:33:31",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/hB11r0Pwo00/mqdefault.jpg",
       "views": 424,
-      "likes": 2,
-      "comments": 0
-    },
-    {
-      "video_id": "gAMPjl0rokk",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/gAMPjl0rokk/mqdefault.jpg",
-      "views": 404,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "e8wwDV4BodI",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/e8wwDV4BodI/mqdefault.jpg",
-      "views": 225,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "oC4PqRQu-XU",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/oC4PqRQu-XU/mqdefault.jpg",
-      "views": 224,
       "likes": 0,
       "comments": 0
     }
