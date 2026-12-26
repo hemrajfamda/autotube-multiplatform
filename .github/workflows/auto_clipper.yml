@@ -63,7 +63,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install -U yt-dlp
+          pip install -U "yt-dlp[default]" curl-cffi
 
       - name: Run Auto Clipper
         working-directory: auto_clipper
@@ -72,8 +72,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.CLIPPER_TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
           # Add CLIPPER_TELEGRAM_CHAT_ID (recommended, isolated from channel1/2/3) or TELEGRAM_CHAT_ID
           TELEGRAM_CHAT_ID: ${{ secrets.CLIPPER_TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
-          # Verified bot-check-free providers for GitHub Actions (add `youtube` when running locally)
-          VIDEO_PROVIDERS: ${{ vars.CLIPPER_VIDEO_PROVIDERS || 'dailymotion,odysee,peertube,archive_org' }}
+          # Verified clean bot-check-free providers for GitHub Actions (add `youtube` when running locally)
+          VIDEO_PROVIDERS: ${{ vars.CLIPPER_VIDEO_PROVIDERS || 'dailymotion,peertube,archive_org' }}
           NICHE_QUERIES: ${{ vars.CLIPPER_NICHE_QUERIES || 'hindi motivation podcast,motivational speech hindi,self improvement podcast hindi' }}
           WHISPER_MODEL: ${{ vars.CLIPPER_WHISPER_MODEL || 'base' }}
           USE_OLLAMA: "false"

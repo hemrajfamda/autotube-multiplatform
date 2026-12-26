@@ -243,7 +243,12 @@ def _verify_ytdlp_stream(url: str) -> tuple[bool, int]:
         if not info:
             return False, 0
         fmts = info.get("formats") or []
-        has_video = any(f.get("vcodec") not in (None, "none") for f in fmts) or bool(info.get("url"))
+        video_fmts = [f for f in fmts if f.get("vcodec") not in (None, "none")]
+        max_height = max((int(f.get("height") or 0) for f in video_fmts), default=0)
+        has_video = bool(video_fmts) or bool(info.get("url"))
+        if has_video and max_height and max_height < 360:
+            logger.debug("Skipping low-resolution stream (%dp) for %s", max_height, url)
+            return False, 0
         dur = int(info.get("duration") or 0)
         return has_video, dur
     except Exception as exc:

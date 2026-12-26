@@ -160,14 +160,20 @@ def build_ffmpeg_render_command(
     filter_parts.append(f"[0:v]setpts=PTS-STARTPTS,{reframe_plan.crop_filter}[v_cropped]")
     filter_parts.append("[0:a]asetpts=PTS-STARTPTS[a_base]")
 
-    # 2. Trim dead-air pauses if multiple keep_segments exist
+    # 2. Trim dead-air pauses if multiple keep_segments exist (FFmpeg requires split/asplit for reuse)
     if len(keep_segments) > 1:
+        n_segs = len(keep_segments)
+        v_labels = "".join(f"[vs{idx}]" for idx in range(n_segs))
+        a_labels = "".join(f"[as{idx}]" for idx in range(n_segs))
+        filter_parts.append(f"[v_cropped]split={n_segs}{v_labels}")
+        filter_parts.append(f"[a_base]asplit={n_segs}{a_labels}")
+
         concat_inputs: list[str] = []
         for idx, (seg_s, seg_e) in enumerate(keep_segments):
-            filter_parts.append(f"[v_cropped]trim=start={seg_s:.3f}:end={seg_e:.3f},setpts=PTS-STARTPTS[v{idx}]")
-            filter_parts.append(f"[a_base]atrim=start={seg_s:.3f}:end={seg_e:.3f},asetpts=PTS-STARTPTS[a{idx}]")
+            filter_parts.append(f"[vs{idx}]trim=start={seg_s:.3f}:end={seg_e:.3f},setpts=PTS-STARTPTS[v{idx}]")
+            filter_parts.append(f"[as{idx}]atrim=start={seg_s:.3f}:end={seg_e:.3f},asetpts=PTS-STARTPTS[a{idx}]")
             concat_inputs.append(f"[v{idx}][a{idx}]")
-        filter_parts.append(f"{''.join(concat_inputs)}concat=n={len(keep_segments)}:v=1:a=1[v_cat][a_cat]")
+        filter_parts.append(f"{''.join(concat_inputs)}concat=n={n_segs}:v=1:a=1[v_cat][a_cat]")
         v_node = "v_cat"
         a_node = "a_cat"
     else:

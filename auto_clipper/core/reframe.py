@@ -193,10 +193,21 @@ def build_ffmpeg_crop_expression(keyframes: list[tuple[float, int, bool]], defau
     if len(keyframes) == 1:
         return str(keyframes[0][1])
 
-    # Collapse if all x values are nearly identical
+    # Collapse consecutive identical x values to keep FFmpeg filter expressions compact
     xs = [k[1] for k in keyframes]
     if max(xs) - min(xs) <= 12:
         return str(int(round(sum(xs) / len(xs))))
+
+    deduped: list[tuple[float, int, bool]] = [keyframes[0]]
+    for i in range(1, len(keyframes) - 1):
+        prev_x = deduped[-1][1]
+        cur_t, cur_x, cur_cut = keyframes[i]
+        next_x = keyframes[i + 1][1]
+        if cur_x == prev_x and cur_x == next_x and not cur_cut:
+            continue
+        deduped.append((cur_t, cur_x, cur_cut))
+    deduped.append(keyframes[-1])
+    keyframes = deduped
 
     # Build nested piecewise expression from right to left
     # Use time `t` (clip-relative seconds)

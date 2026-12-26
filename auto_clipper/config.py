@@ -126,7 +126,6 @@ class Settings:
     video_providers: list[str] = field(
         default_factory=lambda: [
             "dailymotion",
-            "odysee",
             "peertube",
             "archive_org",
             "youtube",
