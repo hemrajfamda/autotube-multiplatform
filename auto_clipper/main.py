@@ -96,6 +96,13 @@ def process_single_video(
             video_id_hint=vid_hint,
             subtitles_only=dry_run,
         )
+        if video_meta is not None:
+            if not dl.title or dl.title.startswith("Video ") or dl.title.endswith(".mp4"):
+                dl.title = video_meta.title
+            if not dl.channel_name or dl.channel_name == "Unknown Creator":
+                dl.channel_name = video_meta.channel_name
+            if not dl.duration:
+                dl.duration = video_meta.duration
 
         # Step 2: Audio WAV (for energy scoring & Whisper fallback when full video exists)
         wav_path: Path | None = None

@@ -121,7 +121,20 @@ This folder sits isolated inside `autotube-multiplatform` without touching the e
 **Where to store secrets (GitHub Actions → Settings → Secrets and variables → Actions):**
 - **`TELEGRAM_BOT_TOKEN`** — *Already exists* in the repo (reused automatically by `auto_clipper` unless you set `CLIPPER_TELEGRAM_BOT_TOKEN` for a separate bot).
 - **`CLIPPER_TELEGRAM_CHAT_ID`** *(new secret to add)* — Set this to your target Telegram Group ID (either a brand-new clips group or one of the 3 IDs above). Keeping the `CLIPPER_` prefix ensures it never conflicts with `channel1`/`channel2`/`channel3`.
-- You can run it anytime from **Actions → Auto Clipper (Telegram Delivery)** (`.github/workflows/auto_clipper.yml`) or locally using `.env`.
+- You can run it anytime from **Actions → Auto Clipper (Telegram Delivery Only)** (`.github/workflows/auto_clipper.yml`) or locally using `.env`.
+
+### 3.5 Tested Zero-API-Key Video Providers (No Login / No Bot-Check)
+Live-tested from GitHub Actions (`ubuntu-24.04` datacenter IP):
+
+| Provider | Search API | Download on Cloud IP | Status |
+| --- | --- | --- | --- |
+| **Dailymotion** | `api.dailymotion.com` | `yt-dlp` | **Working** (Hindi & English talks/podcasts) |
+| **Odysee** | `lighthouse.odysee.tv` | `yt-dlp` | **Working** (podcasts & motivation) |
+| **PeerTube** | `sepiasearch.org` | `yt-dlp` | **Working** (multi-format open video) |
+| **Internet Archive** | `archive.org/advancedsearch.php` | Direct HTTPS MP4 | **Working** (public domain/CC talks) |
+| **YouTube** | `yt-dlp` search | Blocked on cloud IP (`Sign in to confirm you're not a bot`) | **Local PC / Residential IP only** |
+| **Rumble** | HTML search | Blocked (`403 Cloudflare`) | Skipped |
+| **TED / Wikimedia** | RSS / MediaWiki API | Sub API `410` / sparse results | Skipped |
 
 ---
 

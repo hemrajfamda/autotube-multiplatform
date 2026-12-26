@@ -123,6 +123,15 @@ class Settings:
     allowed_user_ids: set[int] = field(default_factory=set)
 
     # Auto-discovery
+    video_providers: list[str] = field(
+        default_factory=lambda: [
+            "dailymotion",
+            "odysee",
+            "peertube",
+            "archive_org",
+            "youtube",
+        ]
+    )
     niche_queries: list[str] = field(
         default_factory=lambda: [
             "hindi motivation podcast",
@@ -226,6 +235,13 @@ def load_settings() -> Settings:
             or os.getenv("TELEGRAM_CHAT_ID", "").strip()
         ),
         allowed_user_ids=_get_int_set("ALLOWED_USER_IDS"),
+        video_providers=[
+            p.lower()
+            for p in _get_list(
+                "VIDEO_PROVIDERS",
+                "dailymotion,odysee,peertube,archive_org,youtube",
+            )
+        ],
         niche_queries=_get_list(
             "NICHE_QUERIES",
             "hindi motivation podcast,motivational speech hindi,self improvement podcast hindi",

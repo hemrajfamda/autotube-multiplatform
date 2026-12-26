@@ -170,15 +170,32 @@ def download_video(
     if not info:
         raise RuntimeError(f"Failed to download {url} after {settings.max_retries} attempts: {last_error}")
 
-    video_id = str(info.get("id") or video_id_hint or "video").strip()
-    video_dir = settings.downloads_dir / video_id
+    video_id = str(video_id_hint or info.get("id") or "video").strip()
+    raw_info_id = str(info.get("id") or video_id).strip()
+    video_dir = settings.downloads_dir / raw_info_id
     video_dir.mkdir(parents=True, exist_ok=True)
 
-    video_path = None if subtitles_only else _find_video_file(video_dir, video_id)
+    video_path = None if subtitles_only else _find_video_file(video_dir, raw_info_id)
     if not subtitles_only and video_path is None:
-        raise RuntimeError(f"Download completed for {video_id} but output MP4 file was not found in {video_dir}.")
+        # Fallback: direct streaming HTTP download if URL points straight to an MP4
+        if url.lower().split("?", 1)[0].endswith(".mp4"):
+            import requests
 
-    subtitle_paths = _collect_subtitles(video_dir, video_id)
+            video_dir = settings.downloads_dir / video_id
+            video_dir.mkdir(parents=True, exist_ok=True)
+            direct_mp4 = video_dir / f"{video_id}.mp4"
+            logger.info("Downloading direct MP4 via HTTP stream: %s", url)
+            with requests.get(url, stream=True, timeout=60, headers={"User-Agent": "AutoClipper/1.0"}) as r:
+                r.raise_for_status()
+                with open(direct_mp4, "wb") as f:
+                    for chunk in r.iter_content(chunk_size=1024 * 1024):
+                        if chunk:
+                            f.write(chunk)
+            video_path = direct_mp4
+        else:
+            raise RuntimeError(f"Download completed for {video_id} but output MP4 file was not found in {video_dir}.")
+
+    subtitle_paths = _collect_subtitles(video_dir, raw_info_id)
     title = str(info.get("title") or f"Video {video_id}").strip()
     channel_name = str(
         info.get("channel") or info.get("uploader") or info.get("uploader_id") or "Unknown Creator"

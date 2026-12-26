@@ -24,13 +24,8 @@ on:
         required: false
         type: boolean
         default: false
-      probe_only:
-        description: "Probe 7 alternative zero-API-key video providers"
-        required: false
-        type: boolean
-        default: false
 
-  # Uncomment the schedule below AFTER adding CLIPPER_TELEGRAM_CHAT_ID in GitHub Secrets:
+  # Uncomment the schedule below AFTER testing delivery to your Telegram Group:
   # schedule:
   #   - cron: "30 3 * * *"  # 09:00 AM IST daily
 
@@ -77,20 +72,17 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.CLIPPER_TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
           # Add CLIPPER_TELEGRAM_CHAT_ID (recommended, isolated from channel1/2/3) or TELEGRAM_CHAT_ID
           TELEGRAM_CHAT_ID: ${{ secrets.CLIPPER_TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
+          # Verified bot-check-free providers for GitHub Actions (add `youtube` when running locally)
+          VIDEO_PROVIDERS: ${{ vars.CLIPPER_VIDEO_PROVIDERS || 'dailymotion,odysee,peertube,archive_org' }}
           NICHE_QUERIES: ${{ vars.CLIPPER_NICHE_QUERIES || 'hindi motivation podcast,motivational speech hindi,self improvement podcast hindi' }}
-          WHISPER_MODEL: ${{ vars.CLIPPER_WHISPER_MODEL || 'small' }}
+          WHISPER_MODEL: ${{ vars.CLIPPER_WHISPER_MODEL || 'base' }}
           USE_OLLAMA: "false"
           CLEANUP_AFTER_SEND: "true"
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
-          INPUT_PROBE_ONLY: ${{ github.event.inputs.probe_only }}
           INPUT_VIDEO_URL: ${{ github.event.inputs.video_url }}
           INPUT_VIDEOS: ${{ github.event.inputs.videos || '1' }}
           INPUT_CLIPS: ${{ github.event.inputs.clips || '3' }}
         run: |
-          if [ "$INPUT_PROBE_ONLY" = "true" ]; then
-            python probe_providers.py
-            exit 0
-          fi
           ARGS=()
           if [ "$INPUT_DRY_RUN" = "true" ]; then
             ARGS+=("--dry-run")
