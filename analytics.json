@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-25T20:31:20Z",
+  "updated_at": "2026-12-26T01:06:35Z",
   "source": "youtube_public_live",
   "totals": {
     "subscribers": 400,
-    "channel_views": 10198,
+    "channel_views": 10280,
     "youtube_videos": 166,
     "tracked_videos": 73,
-    "total_likes": 14,
+    "total_likes": 8,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 1526,
+      "view_count": 1528,
       "video_count": 15,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 1526,
-      "tracked_likes": 0
+      "tracked_views": 1528,
+      "tracked_likes": 1
     },
     "channel2": {
       "key": "channel2",
@@ -42,15 +42,15 @@
       "subscriber_count": 0,
       "subscriber_text": "0",
       "hidden_subscribers": false,
-      "view_count": 1273,
+      "view_count": 1287,
       "video_count": 1,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 1273,
-      "tracked_likes": 0
+      "tracked_views": 1287,
+      "tracked_likes": 3
     },
     "channel3": {
       "key": "channel3",
@@ -63,14 +63,14 @@
       "subscriber_count": 258,
       "subscriber_text": "258",
       "hidden_subscribers": false,
-      "view_count": 79,
+      "view_count": 84,
       "video_count": 100,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 79,
+      "tracked_views": 84,
       "tracked_likes": 0
     },
     "autotube-flow": {
@@ -84,15 +84,15 @@
       "subscriber_count": 36,
       "subscriber_text": "36",
       "hidden_subscribers": false,
-      "view_count": 7320,
+      "view_count": 7381,
       "video_count": 50,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP Error 403: Forbidden",
-      "tracked_views": 7320,
-      "tracked_likes": 14
+      "tracked_views": 7381,
+      "tracked_likes": 4
     }
   },
   "videos": {
@@ -109,11 +109,11 @@
     "s6LqBeuvxMg": {
       "video_id": "s6LqBeuvxMg",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Deep Ocean Mission: भारत का 6000 मीटर गहरा मिशन! #shorts #india #science",
+      "published_at": "2026-12-20T08:42:09",
       "thumbnail": "https://i.ytimg.com/vi/s6LqBeuvxMg/mqdefault.jpg",
       "views": 3,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "EbXp68Pj6vY": {
@@ -199,8 +199,8 @@
     "HudFanZqGdo": {
       "video_id": "HudFanZqGdo",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "Title ram",
+      "published_at": "2026-12-22T10:16:56",
       "thumbnail": "https://i.ytimg.com/vi/HudFanZqGdo/mqdefault.jpg",
       "views": 6,
       "likes": 0,
@@ -249,8 +249,8 @@
     "pis_swbo8uo": {
       "video_id": "pis_swbo8uo",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "What If The Moon Disappeared | चाँद गायब हो जाए तो क्या होगा? #shorts #moon #space",
-      "published_at": "2026-12-24T04:31:29",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/pis_swbo8uo/mqdefault.jpg",
       "views": 3,
       "likes": 0,
@@ -292,7 +292,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/7Vdz8eG44DI/mqdefault.jpg",
-      "views": 74,
+      "views": 76,
       "likes": 0,
       "comments": 0
     },
@@ -302,7 +302,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/9OKsuQa7Czk/mqdefault.jpg",
-      "views": 163,
+      "views": 169,
       "likes": 0,
       "comments": 0
     },
@@ -319,11 +319,11 @@
     "rtS2TiSY_PM": {
       "video_id": "rtS2TiSY_PM",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "India&#39;s First Vertical-Lift Sea Bridge | हवा में उठने वाला रेलवे ब्रिज! #shorts #indianrailways #pam",
+      "published_at": "2026-12-24T04:31:44",
       "thumbnail": "https://i.ytimg.com/vi/rtS2TiSY_PM/mqdefault.jpg",
-      "views": 191,
-      "likes": 0,
+      "views": 195,
+      "likes": 3,
       "comments": 0
     },
     "DiY6rzOy_K4": {
@@ -332,7 +332,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/DiY6rzOy_K4/mqdefault.jpg",
-      "views": 12,
+      "views": 14,
       "likes": 0,
       "comments": 0
     },
@@ -352,7 +352,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/QcOUFC4nN8w/mqdefault.jpg",
-      "views": 17,
+      "views": 18,
       "likes": 0,
       "comments": 0
     },
@@ -382,7 +382,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/MrhvCEXhU-M/mqdefault.jpg",
-      "views": 14,
+      "views": 15,
       "likes": 0,
       "comments": 0
     },
@@ -392,7 +392,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/P7yh2jGHq20/mqdefault.jpg",
-      "views": 4,
+      "views": 6,
       "likes": 0,
       "comments": 0
     },
@@ -402,7 +402,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/UdUmWRRNPSA/mqdefault.jpg",
-      "views": 20,
+      "views": 21,
       "likes": 0,
       "comments": 0
     },
@@ -422,7 +422,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/AejNx-7rSEA/mqdefault.jpg",
-      "views": 9,
+      "views": 11,
       "likes": 0,
       "comments": 0
     },
@@ -432,7 +432,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/n2DFcRbZqrE/mqdefault.jpg",
-      "views": 110,
+      "views": 124,
       "likes": 0,
       "comments": 0
     },
@@ -519,11 +519,11 @@
     "a3vZQK12Sb4": {
       "video_id": "a3vZQK12Sb4",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Failure Is Raw Data: How Resilient People Turn Setbacks Into Rocket Fuel 🔥🚀 #shorts #mindset",
-      "published_at": "2026-12-14T19:33:15",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/a3vZQK12Sb4/mqdefault.jpg",
       "views": 178,
-      "likes": 7,
+      "likes": 0,
       "comments": 0
     },
     "e8wwDV4BodI": {
@@ -679,11 +679,11 @@
     "WKsoHwAnxno": {
       "video_id": "WKsoHwAnxno",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The Bridge Of Courage | Walk Across Your Fear #Motivation #Shorts #Animation",
-      "published_at": "2026-12-20T01:33:53",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/WKsoHwAnxno/mqdefault.jpg",
       "views": 100,
-      "likes": 3,
+      "likes": 0,
       "comments": 0
     },
     "igkQSzlXZsQ": {
@@ -709,11 +709,11 @@
     "8dLYlK0s2rg": {
       "video_id": "8dLYlK0s2rg",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "The Silent Bamboo | Trust Your Invisible Growth #Motivation #Shorts #Animation",
+      "published_at": "2026-12-21T01:32:58",
       "thumbnail": "https://i.ytimg.com/vi/8dLYlK0s2rg/mqdefault.jpg",
       "views": 202,
-      "likes": 0,
+      "likes": 4,
       "comments": 0
     },
     "FU6CGA4Ub4k": {
@@ -792,18 +792,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/P3BkdaA6DRE/mqdefault.jpg",
-      "views": 55,
+      "views": 58,
       "likes": 0,
       "comments": 0
     },
     "DHfypSjhcEQ": {
       "video_id": "DHfypSjhcEQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Row Through The Storm | Stay Steady #Motivation #Shorts #Animation",
-      "published_at": "2026-12-24T01:32:44",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/DHfypSjhcEQ/mqdefault.jpg",
-      "views": 66,
-      "likes": 4,
+      "views": 67,
+      "likes": 0,
       "comments": 0
     },
     "bYjqtYETrjE": {
@@ -812,7 +812,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
-      "views": 485,
+      "views": 518,
       "likes": 0,
       "comments": 0
     },
@@ -822,7 +822,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/lcJVRL2y6vw/mqdefault.jpg",
-      "views": 123,
+      "views": 133,
       "likes": 0,
       "comments": 0
     }
@@ -879,22 +879,22 @@
       "comments": 0
     },
     {
+      "video_id": "bYjqtYETrjE",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
+      "views": 518,
+      "likes": 0,
+      "comments": 0
+    },
+    {
       "video_id": "igkQSzlXZsQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/igkQSzlXZsQ/mqdefault.jpg",
       "views": 496,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "bYjqtYETrjE",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
-      "views": 485,
       "likes": 0,
       "comments": 0
     },
