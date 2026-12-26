@@ -7,8 +7,16 @@
       "clips_sent": 0,
       "status": "failed",
       "processed_at": "2026-12-26T19:46:46.200555+00:00"
+    },
+    "pt_d23f7050-17db-41": {
+      "title": "Hip-Hop",
+      "channel_name": "Souza Music",
+      "url": "https://aitv.hulo.site/videos/watch/d23f7050-17db-4157-9e22-6cb972d64cbc",
+      "clips_sent": 2,
+      "status": "completed",
+      "processed_at": "2026-12-26T19:53:50.337085+00:00"
     }
   },
-  "total_clips_sent": 0,
-  "last_run_at": "2026-12-26T19:46:46.200555+00:00"
+  "total_clips_sent": 2,
+  "last_run_at": "2026-12-26T19:53:50.337085+00:00"
 }
