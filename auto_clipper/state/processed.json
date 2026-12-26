@@ -1,5 +1,14 @@
 {
-  "processed_videos": {},
+  "processed_videos": {
+    "ody_43e42bb1a6b74d99": {
+      "title": "William Luther Pierce motivational speech",
+      "channel_name": "Lsd",
+      "url": "https://odysee.com/VID_20250903_133035_326:43e42bb1a6b74d99e3256aa17c7d3a47c1698c34",
+      "clips_sent": 0,
+      "status": "failed",
+      "processed_at": "2026-12-26T19:46:46.200555+00:00"
+    }
+  },
   "total_clips_sent": 0,
-  "last_run_at": null
+  "last_run_at": "2026-12-26T19:46:46.200555+00:00"
 }
