@@ -1,0 +1,24 @@
+# Zero-API-Key Auto Clipper Dependencies (100% free & open-source)
+# Python 3.10 - 3.12 recommended. Also requires FFmpeg + FFprobe on PATH.
+
+# YouTube auto-discovery, download & subtitle fetch (no API key)
+# Tip: Run `pip install -U yt-dlp` periodically if YouTube updates its player.
+yt-dlp==2025.1.26
+
+# Local speech-to-text with word-level timestamps (offline, free)
+faster-whisper==1.1.1
+
+# Audio energy analysis for viral moment scoring
+numpy==1.26.4
+scipy==1.14.1
+
+# Smart 9:16 speaker face-tracking reframing
+opencv-python-headless==4.10.0.84
+mediapipe==0.10.21
+
+# Direct Telegram Group delivery & interactive command bot
+python-telegram-bot==21.10
+
+# Config loading & optional local Ollama HTTP client
+python-dotenv==1.0.1
+requests==2.32.3

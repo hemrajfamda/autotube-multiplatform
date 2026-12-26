@@ -1,0 +1,108 @@
+name: Auto Clipper (Telegram Delivery Only)
+
+# Completely isolated workflow inside autotube-multiplatform.
+# Does NOT touch queue.json, analytics.json, or any YouTube/Meta upload workflows.
+# Zero AI API keys required — only Telegram Bot Token & Group Chat ID secrets.
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "Optional single video URL to clip (leave blank for auto-discovery)"
+        required: false
+        default: ""
+      videos:
+        description: "Number of videos to discover (when video_url is blank)"
+        required: false
+        default: "1"
+      clips:
+        description: "Number of viral clips per video"
+        required: false
+        default: "3"
+      dry_run:
+        description: "Dry run only (score plan without rendering/sending)"
+        required: false
+        type: boolean
+        default: false
+
+  # Uncomment the schedule below AFTER adding CLIPPER_TELEGRAM_CHAT_ID in GitHub Secrets:
+  # schedule:
+  #   - cron: "30 3 * * *"  # 09:00 AM IST daily
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-clipper-telegram
+  cancel-in-progress: false
+
+jobs:
+  clip-and-deliver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg & Devanagari fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core
+
+      - name: Install auto_clipper dependencies
+        working-directory: auto_clipper
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -U yt-dlp
+
+      - name: Run Auto Clipper
+        working-directory: auto_clipper
+        env:
+          # Reuses existing TELEGRAM_BOT_TOKEN secret unless CLIPPER_TELEGRAM_BOT_TOKEN is added
+          TELEGRAM_BOT_TOKEN: ${{ secrets.CLIPPER_TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
+          # Add CLIPPER_TELEGRAM_CHAT_ID (recommended, isolated from channel1/2/3) or TELEGRAM_CHAT_ID
+          TELEGRAM_CHAT_ID: ${{ secrets.CLIPPER_TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
+          NICHE_QUERIES: ${{ vars.CLIPPER_NICHE_QUERIES || 'hindi motivation podcast,motivational speech hindi,self improvement podcast hindi' }}
+          WHISPER_MODEL: ${{ vars.CLIPPER_WHISPER_MODEL || 'small' }}
+          USE_OLLAMA: "false"
+          CLEANUP_AFTER_SEND: "true"
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+          INPUT_VIDEO_URL: ${{ github.event.inputs.video_url }}
+          INPUT_VIDEOS: ${{ github.event.inputs.videos || '1' }}
+          INPUT_CLIPS: ${{ github.event.inputs.clips || '3' }}
+        run: |
+          ARGS=()
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=("--dry-run")
+          fi
+          if [ -n "$INPUT_VIDEO_URL" ]; then
+            ARGS+=("--url" "$INPUT_VIDEO_URL")
+          else
+            ARGS+=("--videos" "$INPUT_VIDEOS")
+          fi
+          ARGS+=("--clips" "$INPUT_CLIPS")
+          python main.py "${ARGS[@]}"
+
+      - name: Save processed video history (auto_clipper only)
+        if: ${{ !cancelled() && github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f auto_clipper/state/processed.json ] && ! git diff --quiet auto_clipper/state/processed.json; then
+            git add auto_clipper/state/processed.json
+            git commit -m "chore(auto_clipper): update processed video history"
+            git pull --rebase origin main || true
+            git push origin HEAD:main
+          else
+            echo "No processed.json changes to commit."
+          fi

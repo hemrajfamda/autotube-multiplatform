@@ -1,0 +1,425 @@
+"""FFmpeg renderer: cut, dead-air pause trim, 9:16 crop, ASS captions, -14 LUFS, <48 MB cap."""
+
+from __future__ import annotations
+
+import logging
+import math
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from config import Settings
+from core.captions import generate_ass_subtitles
+from core.reframe import ReframePlan, create_reframe_plan
+from core.viral_scorer import ViralClip
+
+logger = logging.getLogger("auto_clipper.render")
+
+
+@dataclass
+class RenderResult:
+    """Output artifact metadata for a finished vertical clip."""
+
+    output_path: Path
+    ass_path: Path
+    duration: float
+    size_mb: float
+    crf_used: int
+    pauses_trimmed: int
+    reframe_tracker: str
+
+
+def escape_ffmpeg_filter_path(path: Path) -> str:
+    """Escape a filesystem path safely for FFmpeg's libass filter argument."""
+    raw = str(path.resolve()).replace("\\", "/")
+    raw = raw.replace(":", "\\:")
+    raw = raw.replace("'", "\\'")
+    raw = raw.replace("[", "\\[").replace("]", "\\]")
+    raw = raw.replace(",", "\\,")
+    return raw
+
+
+def compute_pause_trimmed_segments(
+    words: list[dict[str, Any]],
+    clip_start: float,
+    clip_end: float,
+    pause_threshold_sec: float = 0.7,
+    keep_pad_after: float = 0.16,
+    keep_pad_before: float = 0.08,
+    max_segments: int = 18,
+) -> tuple[list[tuple[float, float]], list[dict[str, Any]], int]:
+    """Build kept clip-relative segments removing internal pauses > pause_threshold_sec.
+
+    Returns:
+        (keep_segments, remapped_words, pauses_trimmed_count)
+    """
+    clip_duration = max(0.5, clip_end - clip_start)
+    if not words:
+        return [(0.0, clip_duration)], [], 0
+
+    rel_words: list[dict[str, Any]] = []
+    for item in words:
+        w_start = max(0.0, float(item["start"]) - clip_start)
+        w_end = min(clip_duration, max(w_start + 0.04, float(item["end"]) - clip_start))
+        if w_end <= 0.0 or w_start >= clip_duration:
+            continue
+        rel_words.append({"word": str(item["word"]), "start": round(w_start, 3), "end": round(w_end, 3)})
+
+    if len(rel_words) < 2:
+        return [(0.0, clip_duration)], rel_words, 0
+
+    # Find internal dead-air pauses exceeding threshold
+    pause_candidates: list[tuple[float, int, float, float]] = []  # (gap_len, idx, cut_start, cut_end)
+    for idx in range(len(rel_words) - 1):
+        gap_start = rel_words[idx]["end"]
+        gap_end = rel_words[idx + 1]["start"]
+        gap_len = gap_end - gap_start
+        if gap_len > pause_threshold_sec:
+            cut_start = gap_start + keep_pad_after
+            cut_end = gap_end - keep_pad_before
+            if cut_end - cut_start >= 0.25:
+                pause_candidates.append((gap_len, idx, cut_start, cut_end))
+
+    if not pause_candidates:
+        return [(0.0, clip_duration)], rel_words, 0
+
+    # If many pauses exist, trim the longest ones first to keep FFmpeg filtergraph lean
+    max_cuts = max(1, max_segments - 1)
+    if len(pause_candidates) > max_cuts:
+        pause_candidates.sort(key=lambda item: item[0], reverse=True)
+        pause_candidates = pause_candidates[:max_cuts]
+    pause_candidates.sort(key=lambda item: item[2])
+
+    keep_segments: list[tuple[float, float]] = []
+    cursor = 0.0
+    for _, _, cut_start, cut_end in pause_candidates:
+        if cut_start > cursor + 0.05:
+            keep_segments.append((round(cursor, 3), round(cut_start, 3)))
+        cursor = max(cursor, cut_end)
+    if clip_duration > cursor + 0.05:
+        keep_segments.append((round(cursor, 3), round(clip_duration, 3)))
+
+    if not keep_segments:
+        return [(0.0, clip_duration)], rel_words, 0
+
+    # Remap every word onto the tightened timeline
+    remapped_words: list[dict[str, Any]] = []
+    for w in rel_words:
+        w_start = w["start"]
+        w_end = w["end"]
+        removed_before = 0.0
+        for seg_idx, (seg_s, seg_e) in enumerate(keep_segments):
+            if seg_idx > 0:
+                removed_before += seg_s - keep_segments[seg_idx - 1][1]
+            if seg_s - 0.15 <= w_start <= seg_e + 0.15:
+                new_s = max(0.0, w_start - removed_before)
+                new_e = max(new_s + 0.04, w_end - removed_before)
+                remapped_words.append(
+                    {
+                        "word": w["word"],
+                        "start": round(new_s, 3),
+                        "end": round(new_e, 3),
+                    }
+                )
+                break
+        else:
+            # Fallback placement at last mapped position
+            if remapped_words:
+                prev_end = remapped_words[-1]["end"]
+                remapped_words.append(
+                    {
+                        "word": w["word"],
+                        "start": round(prev_end, 3),
+                        "end": round(prev_end + max(0.05, w_end - w_start), 3),
+                    }
+                )
+
+    pauses_trimmed = len(keep_segments) - 1
+    return keep_segments, remapped_words, max(0, pauses_trimmed)
+
+
+def build_ffmpeg_render_command(
+    source_video: Path,
+    output_mp4: Path,
+    ass_path: Path,
+    clip_start: float,
+    clip_end: float,
+    keep_segments: list[tuple[float, float]],
+    reframe_plan: ReframePlan,
+    settings: Settings,
+    crf: int,
+) -> list[str]:
+    """Assemble the complete FFmpeg command for cutting, reframing, captions, and loudnorm."""
+    clip_duration = max(0.5, clip_end - clip_start)
+    ass_escaped = escape_ffmpeg_filter_path(ass_path)
+
+    filter_parts: list[str] = []
+
+    # 1. Reset PTS to 0.0 before crop so time-based crop expressions match clip-relative coordinates
+    filter_parts.append(f"[0:v]setpts=PTS-STARTPTS,{reframe_plan.crop_filter}[v_cropped]")
+    filter_parts.append("[0:a]asetpts=PTS-STARTPTS[a_base]")
+
+    # 2. Trim dead-air pauses if multiple keep_segments exist
+    if len(keep_segments) > 1:
+        concat_inputs: list[str] = []
+        for idx, (seg_s, seg_e) in enumerate(keep_segments):
+            filter_parts.append(f"[v_cropped]trim=start={seg_s:.3f}:end={seg_e:.3f},setpts=PTS-STARTPTS[v{idx}]")
+            filter_parts.append(f"[a_base]atrim=start={seg_s:.3f}:end={seg_e:.3f},asetpts=PTS-STARTPTS[a{idx}]")
+            concat_inputs.append(f"[v{idx}][a{idx}]")
+        filter_parts.append(f"{''.join(concat_inputs)}concat=n={len(keep_segments)}:v=1:a=1[v_cat][a_cat]")
+        v_node = "v_cat"
+        a_node = "a_cat"
+    else:
+        v_node = "v_cropped"
+        a_node = "a_base"
+
+    # 3. Scale to 1080x1920, 30fps, burn in ASS captions
+    filter_parts.append(
+        f"[{v_node}]scale={settings.output_width}:{settings.output_height}:flags=lanczos,"
+        f"setsar=1,fps={settings.output_fps},ass='{ass_escaped}'[v_out]"
+    )
+
+    # 4. Audio loudness normalization (-14 LUFS, -1.5 dBTP, LRA 11)
+    filter_parts.append(
+        f"[{a_node}]aresample=48000,loudnorm=I={settings.target_lufs:.1f}:TP=-1.5:LRA=11[a_out]"
+    )
+
+    filter_complex = ";".join(filter_parts)
+
+    return [
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-ss",
+        f"{clip_start:.3f}",
+        "-t",
+        f"{clip_duration:.3f}",
+        "-i",
+        str(source_video),
+        "-filter_complex",
+        filter_complex,
+        "-map",
+        "[v_out]",
+        "-map",
+        "[a_out]",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "fast",
+        "-crf",
+        str(crf),
+        "-pix_fmt",
+        "yuv420p",
+        "-r",
+        str(settings.output_fps),
+        "-c:a",
+        "aac",
+        "-b:a",
+        settings.audio_bitrate,
+        "-ac",
+        "2",
+        "-movflags",
+        "+faststart",
+        str(output_mp4),
+    ]
+
+
+def _run_ffmpeg(cmd: list[str], context: str) -> None:
+    try:
+        subprocess.run(cmd, check=True, capture_output=True, text=True)
+    except FileNotFoundError as exc:
+        raise RuntimeError("FFmpeg is not installed or not found on PATH.") from exc
+    except subprocess.CalledProcessError as exc:
+        stderr = (exc.stderr or "").strip()
+        raise RuntimeError(f"FFmpeg {context} failed: {stderr[-1200:]}") from exc
+
+
+def _reencode_to_fit_size(
+    input_mp4: Path,
+    target_max_mb: float,
+    duration_sec: float,
+    fallback_crf: int,
+    audio_bitrate: str,
+) -> tuple[Path, int]:
+    """Re-encode once with higher CRF and maxrate cap so file fits under Telegram's 48 MB limit."""
+    temp_out = input_mp4.with_suffix(".compressed.mp4")
+    # Reserve ~5% headroom below 48 MB
+    target_bits = (target_max_mb * 0.92) * 8 * 1024 * 1024
+    audio_bps = 128_000
+    video_bps = max(350_000, int((target_bits / max(duration_sec, 1.0)) - audio_bps))
+    maxrate_k = max(400, int(video_bps / 1000))
+    bufsize_k = maxrate_k * 2
+
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        str(input_mp4),
+        "-c:v",
+        "libx264",
+        "-preset",
+        "fast",
+        "-crf",
+        str(fallback_crf),
+        "-maxrate",
+        f"{maxrate_k}k",
+        "-bufsize",
+        f"{bufsize_k}k",
+        "-pix_fmt",
+        "yuv420p",
+        "-c:a",
+        "aac",
+        "-b:a",
+        audio_bitrate,
+        "-movflags",
+        "+faststart",
+        str(temp_out),
+    ]
+    logger.info(
+        "Re-encoding %s to fit <%.1f MB (crf=%d, maxrate=%dk)",
+        input_mp4.name,
+        target_max_mb,
+        fallback_crf,
+        maxrate_k,
+    )
+    _run_ffmpeg(cmd, "size-cap re-encode")
+    temp_out.replace(input_mp4)
+    return input_mp4, fallback_crf
+
+
+def probe_media_duration(media_path: Path, fallback_duration: float) -> float:
+    """Measure output MP4 duration via ffprobe."""
+    cmd = [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_entries",
+        "format=duration",
+        "-of",
+        "default=noprint_wrappers=1:nokey=1",
+        str(media_path),
+    ]
+    try:
+        out = subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.strip()
+        val = float(out)
+        if math.isfinite(val) and val > 0:
+            return round(val, 2)
+    except Exception:
+        pass
+    return round(fallback_duration, 2)
+
+
+def render_clip(
+    source_video: Path,
+    video_id: str,
+    clip: ViralClip,
+    settings: Settings,
+) -> RenderResult:
+    """Render a vertical 9:16 captioned MP4 clip ready for Telegram Group delivery."""
+    settings.outputs_dir.mkdir(parents=True, exist_ok=True)
+    stem = f"{video_id}_clip{clip.rank:02d}_s{int(round(clip.score))}"
+    output_mp4 = settings.outputs_dir / f"{stem}.mp4"
+    ass_path = settings.outputs_dir / f"{stem}.ass"
+
+    # 1. Trim internal dead-air pauses > DEAD_AIR_PAUSE_SECONDS aligned with word boundaries
+    keep_segments, remapped_words, pauses_trimmed = compute_pause_trimmed_segments(
+        words=clip.words,
+        clip_start=clip.start,
+        clip_end=clip.end,
+        pause_threshold_sec=settings.dead_air_pause_seconds,
+    )
+    trimmed_duration = sum(seg_e - seg_s for seg_s, seg_e in keep_segments)
+    logger.info(
+        "Clip #%d (%s): %.1fs -> %.1fs (%d dead-air pauses trimmed, %d segments)",
+        clip.rank,
+        clip.title,
+        clip.duration,
+        trimmed_duration,
+        pauses_trimmed,
+        len(keep_segments),
+    )
+
+    # 2. Build animated word-by-word ASS captions on the trimmed timeline
+    generate_ass_subtitles(
+        words=remapped_words,
+        output_path=ass_path,
+        settings=settings,
+        clip_offset_sec=0.0,
+    )
+
+    # 3. Compute smart 9:16 speaker face-tracking crop plan
+    reframe_plan = create_reframe_plan(
+        video_path=source_video,
+        clip_start=clip.start,
+        clip_end=clip.end,
+        target_w=settings.output_width,
+        target_h=settings.output_height,
+    )
+
+    # 4. Run FFmpeg render
+    crf_used = settings.video_crf
+    cmd = build_ffmpeg_render_command(
+        source_video=source_video,
+        output_mp4=output_mp4,
+        ass_path=ass_path,
+        clip_start=clip.start,
+        clip_end=clip.end,
+        keep_segments=keep_segments,
+        reframe_plan=reframe_plan,
+        settings=settings,
+        crf=crf_used,
+    )
+    logger.info("Rendering %s with FFmpeg (crf=%d)...", output_mp4.name, crf_used)
+    _run_ffmpeg(cmd, f"render clip #{clip.rank}")
+
+    if not output_mp4.exists() or output_mp4.stat().st_size == 0:
+        raise RuntimeError(f"FFmpeg finished but output file is missing or empty: {output_mp4}")
+
+    # 5. Enforce Telegram Bot API <48 MB limit
+    size_mb = output_mp4.stat().st_size / (1024 * 1024)
+    actual_duration = probe_media_duration(output_mp4, trimmed_duration)
+    if size_mb > settings.max_file_size_mb:
+        logger.warning(
+            "Clip %s is %.2f MB (> %.1f MB limit). Re-encoding once with higher CRF...",
+            output_mp4.name,
+            size_mb,
+            settings.max_file_size_mb,
+        )
+        output_mp4, crf_used = _reencode_to_fit_size(
+            input_mp4=output_mp4,
+            target_max_mb=settings.max_file_size_mb,
+            duration_sec=actual_duration,
+            fallback_crf=settings.fallback_crf,
+            audio_bitrate=settings.audio_bitrate,
+        )
+        size_mb = output_mp4.stat().st_size / (1024 * 1024)
+        logger.info("Compressed %s down to %.2f MB", output_mp4.name, size_mb)
+
+    return RenderResult(
+        output_path=output_mp4,
+        ass_path=ass_path,
+        duration=actual_duration,
+        size_mb=round(size_mb, 2),
+        crf_used=crf_used,
+        pauses_trimmed=pauses_trimmed,
+        reframe_tracker=reframe_plan.tracker_used,
+    )
+
+
+def cleanup_clip_files(render_result: RenderResult, settings: Settings) -> None:
+    """Remove rendered .mp4 and .ass files after successful Telegram delivery."""
+    if not settings.cleanup_after_send:
+        return
+    for path in (render_result.output_path, render_result.ass_path):
+        try:
+            if path.exists():
+                path.unlink()
+                logger.debug("Cleaned up %s", path.name)
+        except OSError as exc:
+            logger.warning("Could not remove %s: %s", path, exc)
