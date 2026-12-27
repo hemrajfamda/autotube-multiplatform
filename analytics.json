@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-27T19:22:58Z",
+  "updated_at": "2026-12-27T19:41:04Z",
   "source": "youtube_public_live",
   "totals": {
     "subscribers": 7397,
-    "channel_views": 17291,
+    "channel_views": 16001,
     "youtube_videos": 181,
     "tracked_videos": 93,
-    "total_likes": 69,
+    "total_likes": 53,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 5034,
+      "view_count": 2515,
       "video_count": 18,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 5034,
-      "tracked_likes": 27
+      "tracked_views": 2515,
+      "tracked_likes": 3
     },
     "channel2": {
       "key": "channel2",
@@ -42,15 +42,15 @@
       "subscriber_count": 0,
       "subscriber_text": "0",
       "hidden_subscribers": false,
-      "view_count": 1842,
+      "view_count": 1853,
       "video_count": 1,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 1842,
-      "tracked_likes": 0
+      "tracked_views": 1853,
+      "tracked_likes": 3
     },
     "channel3": {
       "key": "channel3",
@@ -63,15 +63,15 @@
       "subscriber_count": 261,
       "subscriber_text": "261",
       "hidden_subscribers": false,
-      "view_count": 992,
+      "view_count": 994,
       "video_count": 106,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 992,
-      "tracked_likes": 4
+      "tracked_views": 994,
+      "tracked_likes": 2
     },
     "channel4": {
       "key": "channel4",
@@ -105,15 +105,15 @@
       "subscriber_count": 40,
       "subscriber_text": "40",
       "hidden_subscribers": false,
-      "view_count": 9423,
+      "view_count": 10639,
       "video_count": 55,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP Error 403: Forbidden",
-      "tracked_views": 9423,
-      "tracked_likes": 38
+      "tracked_views": 10639,
+      "tracked_likes": 45
     }
   },
   "videos": {
@@ -160,11 +160,11 @@
     "RDfCkC9AmjI": {
       "video_id": "RDfCkC9AmjI",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Artificial Waterfall: चीन की इमारत से गिरता 108m झरना! #shorts #china #engineering",
+      "published_at": "2026-12-21T03:02:33",
       "thumbnail": "https://i.ytimg.com/vi/RDfCkC9AmjI/mqdefault.jpg",
       "views": 201,
-      "likes": 0,
+      "likes": 3,
       "comments": 0
     },
     "p9uDy0fwORk": {
@@ -190,11 +190,11 @@
     "uw8FWEGrx_0": {
       "video_id": "uw8FWEGrx_0",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "A Sea of Solar Panels in the Rajasthan Desert! ☀️⚡ Bhadla Solar Park, India",
-      "published_at": "2026-12-21T13:15:12",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/uw8FWEGrx_0/mqdefault.jpg",
-      "views": 1206,
-      "likes": 19,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "Z-rncXlhoBY": {
@@ -260,11 +260,11 @@
     "UZV0vrQgVmI": {
       "video_id": "UZV0vrQgVmI",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "What If Earth Stops For 1 Second | धरती 1 सेकंड रुक जाए तो? #shorts #earth #whatif",
-      "published_at": "2026-12-24T01:31:39",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/UZV0vrQgVmI/mqdefault.jpg",
-      "views": 1318,
-      "likes": 8,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "pis_swbo8uo": {
@@ -330,8 +330,8 @@
     "f6BxBSv4aB4": {
       "video_id": "f6BxBSv4aB4",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Mumbai Underground Metro | मुंबई की ज़मीन के नीचे दौड़ती एक्वा लाइन 3! #shorts #mumbaimetro #india",
+      "published_at": "2026-12-26T01:31:29",
       "thumbnail": "https://i.ytimg.com/vi/f6BxBSv4aB4/mqdefault.jpg",
       "views": 212,
       "likes": 0,
@@ -360,11 +360,11 @@
     "rtS2TiSY_PM": {
       "video_id": "rtS2TiSY_PM",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "India&#39;s First Vertical-Lift Sea Bridge | हवा में उठने वाला रेलवे ब्रिज! #shorts #indianrailways #pam",
+      "published_at": "2026-12-24T04:31:44",
       "thumbnail": "https://i.ytimg.com/vi/rtS2TiSY_PM/mqdefault.jpg",
       "views": 213,
-      "likes": 0,
+      "likes": 3,
       "comments": 0
     },
     "DiY6rzOy_K4": {
@@ -390,11 +390,11 @@
     "QcOUFC4nN8w": {
       "video_id": "QcOUFC4nN8w",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
+      "title": "India&#39;s Craziest Train Heist | चलती ट्रेन की छत काटकर RBI के ₹5.78 करोड़ चोरी! #shorts #history",
+      "published_at": "2026-12-23T04:32:38",
       "thumbnail": "https://i.ytimg.com/vi/QcOUFC4nN8w/mqdefault.jpg",
       "views": 19,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "27yX7cJf-JI": {
@@ -430,21 +430,21 @@
     "P7yh2jGHq20": {
       "video_id": "P7yh2jGHq20",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why Chenab Bridge Won&#39;t Collapse | बम और भूकंप में भी क्यों नहीं गिरेगा चेनाब ब्रिज? #shorts #chenab",
+      "published_at": "2026-12-24T19:32:53",
       "thumbnail": "https://i.ytimg.com/vi/P7yh2jGHq20/mqdefault.jpg",
       "views": 9,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "UdUmWRRNPSA": {
       "video_id": "UdUmWRRNPSA",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "Awake Brain Surgery | दिमाग के ऑपरेशन में दर्द क्यों नहीं होता? #shorts #science #medical",
-      "published_at": "2026-12-25T01:31:48",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/UdUmWRRNPSA/mqdefault.jpg",
       "views": 220,
-      "likes": 4,
+      "likes": 0,
       "comments": 0
     },
     "UFzAfT5pHSU": {
@@ -533,7 +533,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/_p3OGbKWWYI/mqdefault.jpg",
-      "views": 360,
+      "views": 371,
       "likes": 0,
       "comments": 0
     },
@@ -583,7 +583,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
-      "views": 650,
+      "views": 652,
       "likes": 0,
       "comments": 0
     },
@@ -593,18 +593,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/CzFX_FhRRvg/mqdefault.jpg",
-      "views": 562,
+      "views": 567,
       "likes": 0,
       "comments": 0
     },
     "n2DFcRbZqrE": {
       "video_id": "n2DFcRbZqrE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Make 2027 Your Best Year Yet | New Year Motivation #NewYear2027 #Motivation #Shorts",
-      "published_at": "2026-12-25T05:36:43",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/n2DFcRbZqrE/mqdefault.jpg",
       "views": 267,
-      "likes": 4,
+      "likes": 0,
       "comments": 0
     },
     "T3XgTY5T0l8": {
@@ -613,38 +613,38 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/T3XgTY5T0l8/mqdefault.jpg",
-      "views": 400,
+      "views": 402,
       "likes": 0,
       "comments": 0
     },
     "qNEVgEGqSAo": {
       "video_id": "qNEVgEGqSAo",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Leave Yesterday Behind | Fresh Start 2027 #NewYear2027 #FreshStart #Motivation",
+      "published_at": "2026-12-26T02:32:34",
       "thumbnail": "https://i.ytimg.com/vi/qNEVgEGqSAo/mqdefault.jpg",
       "views": 270,
-      "likes": 0,
+      "likes": 4,
       "comments": 0
     },
     "0wjYv_1M-Tw": {
       "video_id": "0wjYv_1M-Tw",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Stronger In 2027 | Health &amp; Fitness Motivation #Fitness2027 #NewYear2027 #GymMotivation",
-      "published_at": "2026-12-26T08:39:45",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
-      "views": 541,
-      "likes": 13,
+      "views": 542,
+      "likes": 0,
       "comments": 0
     },
     "FB4SZzsV1pw": {
       "video_id": "FB4SZzsV1pw",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Design Your 2027 Life | Vision To Reality #Vision2027 #NewYear2027 #Productivity",
+      "published_at": "2026-12-26T21:22:25",
       "thumbnail": "https://i.ytimg.com/vi/FB4SZzsV1pw/mqdefault.jpg",
       "views": 187,
-      "likes": 0,
+      "likes": 3,
       "comments": 0
     },
     "RRgbo-WfhOk": {
@@ -653,7 +653,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/RRgbo-WfhOk/mqdefault.jpg",
-      "views": 179,
+      "views": 174,
       "likes": 0,
       "comments": 0
     },
@@ -690,11 +690,11 @@
     "VkoV48MZdCA": {
       "video_id": "VkoV48MZdCA",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Close The Door On Distraction — Discipline Builds Your Empire 🚪⚡ #shorts #motivation",
+      "published_at": "2026-12-13T01:01:38",
       "thumbnail": "https://i.ytimg.com/vi/VkoV48MZdCA/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1218,
+      "likes": 28,
       "comments": 0
     },
     "LATHbBj0cDE": {
@@ -740,11 +740,11 @@
     "a3vZQK12Sb4": {
       "video_id": "a3vZQK12Sb4",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Failure Is Raw Data: How Resilient People Turn Setbacks Into Rocket Fuel 🔥🚀 #shorts #mindset",
-      "published_at": "2026-12-14T19:33:15",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/a3vZQK12Sb4/mqdefault.jpg",
       "views": 178,
-      "likes": 7,
+      "likes": 0,
       "comments": 0
     },
     "e8wwDV4BodI": {
@@ -840,11 +840,11 @@
     "hB11r0Pwo00": {
       "video_id": "hB11r0Pwo00",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "the chess grandmaster #shorts #motivation",
+      "published_at": "2026-12-17T19:33:31",
       "thumbnail": "https://i.ytimg.com/vi/hB11r0Pwo00/mqdefault.jpg",
       "views": 424,
-      "likes": 0,
+      "likes": 2,
       "comments": 0
     },
     "-6QAaBBExJ0": {
@@ -860,11 +860,11 @@
     "7XBRP0bITkc": {
       "video_id": "7XBRP0bITkc",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "10 be your own light #shorts",
-      "published_at": "2026-12-18T05:33:42",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/7XBRP0bITkc/mqdefault.jpg",
       "views": 555,
-      "likes": 10,
+      "likes": 0,
       "comments": 0
     },
     "aEHLGNRQh3k": {
@@ -890,11 +890,11 @@
     "AzPzWpm82NQ": {
       "video_id": "AzPzWpm82NQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "The Cracked Hourglass | Make Every Second Count #Motivation #Shorts #Animation",
+      "published_at": "2026-12-19T20:51:31",
       "thumbnail": "https://i.ytimg.com/vi/AzPzWpm82NQ/mqdefault.jpg",
       "views": 207,
-      "likes": 0,
+      "likes": 7,
       "comments": 0
     },
     "WKsoHwAnxno": {
@@ -980,11 +980,11 @@
     "oaZbteyDNRc": {
       "video_id": "oaZbteyDNRc",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Climb The Steep Path | Never Quit #Motivation #Shorts #Animation",
-      "published_at": "2026-12-22T19:33:04",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/oaZbteyDNRc/mqdefault.jpg",
       "views": 176,
-      "likes": 4,
+      "likes": 0,
       "comments": 0
     },
     "YoRDagM_m6Y": {
@@ -1000,11 +1000,11 @@
     "7v4FKCJgHtM": {
       "video_id": "7v4FKCJgHtM",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Feed Your Mind | Quiet Growth #Motivation #Shorts #Animation",
+      "published_at": "2026-12-23T05:33:29",
       "thumbnail": "https://i.ytimg.com/vi/7v4FKCJgHtM/mqdefault.jpg",
       "views": 83,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "P3BkdaA6DRE": {
@@ -1050,23 +1050,13 @@
   },
   "top_videos": [
     {
-      "video_id": "UZV0vrQgVmI",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "What If Earth Stops For 1 Second | धरती 1 सेकंड रुक जाए तो? #shorts #earth #whatif",
-      "published_at": "2026-12-24T01:31:39",
-      "thumbnail": "https://i.ytimg.com/vi/UZV0vrQgVmI/mqdefault.jpg",
-      "views": 1318,
-      "likes": 8,
-      "comments": 0
-    },
-    {
-      "video_id": "uw8FWEGrx_0",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "A Sea of Solar Panels in the Rajasthan Desert! ☀️⚡ Bhadla Solar Park, India",
-      "published_at": "2026-12-21T13:15:12",
-      "thumbnail": "https://i.ytimg.com/vi/uw8FWEGrx_0/mqdefault.jpg",
-      "views": 1206,
-      "likes": 19,
+      "video_id": "VkoV48MZdCA",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "Close The Door On Distraction — Discipline Builds Your Empire 🚪⚡ #shorts #motivation",
+      "published_at": "2026-12-13T01:01:38",
+      "thumbnail": "https://i.ytimg.com/vi/VkoV48MZdCA/mqdefault.jpg",
+      "views": 1218,
+      "likes": 28,
       "comments": 0
     },
     {
@@ -1115,7 +1105,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
-      "views": 650,
+      "views": 652,
       "likes": 0,
       "comments": 0
     },
@@ -1135,28 +1125,28 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/CzFX_FhRRvg/mqdefault.jpg",
-      "views": 562,
+      "views": 567,
       "likes": 0,
       "comments": 0
     },
     {
       "video_id": "7XBRP0bITkc",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "10 be your own light #shorts",
-      "published_at": "2026-12-18T05:33:42",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/7XBRP0bITkc/mqdefault.jpg",
       "views": 555,
-      "likes": 10,
+      "likes": 0,
       "comments": 0
     },
     {
       "video_id": "0wjYv_1M-Tw",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Stronger In 2027 | Health &amp; Fitness Motivation #Fitness2027 #NewYear2027 #GymMotivation",
-      "published_at": "2026-12-26T08:39:45",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
-      "views": 541,
-      "likes": 13,
+      "views": 542,
+      "likes": 0,
       "comments": 0
     },
     {
@@ -1166,6 +1156,16 @@
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/igkQSzlXZsQ/mqdefault.jpg",
       "views": 497,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "RFhwS0xfq0M",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/RFhwS0xfq0M/mqdefault.jpg",
+      "views": 478,
       "likes": 0,
       "comments": 0
     }
