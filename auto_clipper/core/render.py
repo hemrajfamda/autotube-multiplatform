@@ -374,6 +374,9 @@ def render_clip(
 ) -> RenderResult:
     """Render a vertical 9:16 captioned MP4 clip in one of the 4 visual styles."""
     from core.style_engine import (
+        COMPOSITED_STYLES,
+        compute_climax_window,
+        compute_text_roll_windows,
         get_style_info,
         render_composited_style_mp4,
         select_style_for_clip,
@@ -396,7 +399,22 @@ def render_clip(
     pauses_trimmed = 0
     tracker_label = resolved_style
 
-    if resolved_style in ("hud_tracker", "stage_cutout_rgb", "editorial_broll"):
+    if resolved_style in COMPOSITED_STYLES:
+        # Compute word-snapped full-screen cutaway windows when required
+        special_windows: list[tuple[float, float]] | None = None
+        transition_times: list[float] | None = None
+        if resolved_style == "text_roll_broll":
+            special_windows = compute_text_roll_windows(clip.words, clip.start, clip.end)
+            transition_times = [
+                t_edge
+                for ws, we in special_windows
+                for t_edge in (ws, we)
+                if 0.3 < t_edge < clip.duration - 0.3
+            ]
+        elif resolved_style == "kinetic_highlight_box":
+            special_windows = compute_climax_window(clip.words, clip.start, clip.end)
+            transition_times = [ws for ws, _ in special_windows if 0.3 < ws < clip.duration - 0.3]
+
         # Use direct clip-relative word timestamps (exact sync with rawvideo compositor)
         generate_ass_subtitles(
             words=clip.words,
@@ -404,10 +422,16 @@ def render_clip(
             settings=settings,
             clip_offset_sec=clip.start,
             style_id=resolved_style,
+            text_roll_windows=special_windows,
         )
         bed_path = None
         try:
-            bed_path = synthesize_style_audio_bed(resolved_style, clip.duration, sfx_wav)
+            bed_path = synthesize_style_audio_bed(
+                resolved_style,
+                clip.duration,
+                sfx_wav,
+                transition_times=transition_times,
+            )
         except Exception as sfx_exc:
             logger.warning("Local SFX synthesis skipped (%s); continuing with clean voice.", sfx_exc)
             bed_path = None
@@ -422,6 +446,7 @@ def render_clip(
             settings=settings,
             sfx_wav=bed_path,
             crf=crf_used,
+            text_roll_windows=special_windows,
         )
         if bed_path is not None and bed_path.exists():
             try:

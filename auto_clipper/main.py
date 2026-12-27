@@ -288,7 +288,7 @@ def run_discovery_pipeline(
     max_seconds: int | None = None,
 ) -> list[dict[str, Any]]:
     """Discover trending niche videos via yt-dlp and process each end-to-end."""
-    from core.style_engine import STYLE_ORDER
+    from core.style_engine import SHOWCASE4_STYLES, STYLE_ORDER
 
     target_videos = video_count if video_count is not None else settings.daily_video_count
     discovered = discover_videos(settings, count=target_videos)
@@ -308,17 +308,21 @@ def run_discovery_pipeline(
                 f"({v.duration // 60}m{v.duration % 60:02d}s | {v.view_count:,} views | rank={v.rank_score})"
             )
 
-    # When style == "all_styles", build an exact balanced queue (e.g. 2 clips for each of the 4 styles = 8 total)
+    # Batch style queues: 'all_styles' (original 4 styles x N) or 'showcase4' (HUD + Text-Roll + Noir + HighlightBox)
     global_style_queue: list[str] | None = None
-    if (style or "auto").strip().lower() == "all_styles":
+    style_norm = (style or "auto").strip().lower()
+    if style_norm == "all_styles":
         per_style = max(1, int(clips_per_style))
-        # Interleave nicely across discovered videos so every video shows variety!
         global_style_queue = []
         for _ in range(per_style):
             for st in STYLE_ORDER:
                 global_style_queue.append(st)
         max_total_clips = len(global_style_queue)
         logger.info("Multi-style batch mode enabled: %d total clips across 4 styles -> %s", len(global_style_queue), global_style_queue)
+    elif style_norm == "showcase4":
+        global_style_queue = list(SHOWCASE4_STYLES)
+        max_total_clips = len(global_style_queue)
+        logger.info("Showcase4 batch mode enabled: %d total clips -> %s", len(global_style_queue), global_style_queue)
 
     results: list[dict[str, Any]] = []
     sent_so_far = 0
@@ -417,8 +421,19 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--style",
         type=str,
         default="auto",
-        choices=["auto", "hud_tracker", "stage_cutout_rgb", "glow_podcast", "editorial_broll", "all_styles"],
-        help="Visual style preset (or 'all_styles' to render clips across all 4 styles).",
+        choices=[
+            "auto",
+            "hud_tracker",
+            "stage_cutout_rgb",
+            "glow_podcast",
+            "editorial_broll",
+            "text_roll_broll",
+            "cinematic_split_cut",
+            "kinetic_highlight_box",
+            "showcase4",
+            "all_styles",
+        ],
+        help="Visual style preset ('showcase4' = HUD + Text-Roll + Noir + HighlightBox; 'all_styles' = original 4 x N).",
     )
     parser.add_argument(
         "--clips-per-style",
@@ -466,6 +481,10 @@ def main(argv: list[str] | None = None) -> int:
             from core.style_engine import STYLE_ORDER
             style_queue = [st for _ in range(max(1, args.clips_per_style)) for st in STYLE_ORDER]
             clip_count = len(style_queue)
+        elif args.style == "showcase4":
+            from core.style_engine import SHOWCASE4_STYLES
+            style_queue = list(SHOWCASE4_STYLES)
+            clip_count = len(style_queue)
         res = process_single_video(
             video_url=args.url.strip(),
             settings=settings,
@@ -475,7 +494,7 @@ def main(argv: list[str] | None = None) -> int:
             max_seconds=max_sec,
             notify_telegram=not args.dry_run,
             record_state=not args.dry_run,
-            style_id=args.style if args.style != "all_styles" else "auto",
+            style_id=args.style if args.style not in ("all_styles", "showcase4") else "auto",
             style_queue=style_queue,
         )
         return 0 if not res.get("error") else 1

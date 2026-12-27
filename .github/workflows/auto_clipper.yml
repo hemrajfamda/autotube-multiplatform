@@ -29,7 +29,7 @@ on:
         required: false
         default: ""
       style:
-        description: "Visual style preset (auto, hud_tracker, stage_cutout_rgb, glow_podcast, editorial_broll, all_styles)"
+        description: "Visual style preset (auto, hud_tracker, text_roll_broll, cinematic_split_cut, kinetic_highlight_box, stage_cutout_rgb, glow_podcast, editorial_broll, showcase4, all_styles)"
         required: false
         default: "auto"
       clips_per_style:

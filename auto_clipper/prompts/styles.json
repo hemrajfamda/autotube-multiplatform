@@ -88,6 +88,61 @@
       "audio": "clean_voice_plus_cinematic_riser",
       "outro_seconds": 0.8,
       "description": "Moody dark full-bleed speaker intercut with local procedural editorial cutaway overlays (glass grid, architectural door/light motif, geometric blueprint), sweeping white script + tucked sans lockup, crimson italic serif takeaways."
+    },
+    "text_roll_broll": {
+      "id": "text_roll_broll",
+      "code": "STYLE_5",
+      "label": "Alternating Speaker + Full-Screen Text-Roll B-Roll",
+      "canvas": "hybrid_blackout_intercut",
+      "accent_color": "#FF1E2D",
+      "text_color": "#FFFFFF",
+      "caption_position": "adaptive_speaker_and_fullscreen",
+      "fonts": {
+        "display": "Anton",
+        "serif": "Playfair Display",
+        "script": "Pinyon Script",
+        "sans": "Montserrat"
+      },
+      "triggers": ["truth", "secret", "mindset", "discipline", "success", "remember", "lesson"],
+      "audio": "blackout_sub_hit_plus_transition_whooshes",
+      "outro_seconds": 1.0,
+      "description": "Dramatic blackout opener, speaker talks -> blackout whip-cut to FULL-SCREEN animated kinetic text-roll B-roll card -> back to punched-in speaker -> back to text-roll climax card."
+    },
+    "cinematic_split_cut": {
+      "id": "cinematic_split_cut",
+      "code": "STYLE_6",
+      "label": "Noir Documentary + Shutter Cuts + Progress Bar",
+      "canvas": "full_bleed_noir",
+      "accent_color": "#E50914",
+      "text_color": "#FFFFFF",
+      "caption_position": "center_lower",
+      "fonts": {
+        "sans": "Montserrat",
+        "serif": "Playfair Display",
+        "display": "Anton"
+      },
+      "triggers": ["life", "reality", "never", "stop", "fight", "dream", "focus", "win"],
+      "audio": "noir_sub_pulse_plus_shutter_ticks",
+      "outro_seconds": 0.9,
+      "description": "Blackout opener, crisp noir high-contrast color grade, alternating 1.00x/1.10x camera cuts with micro-shutter dips, sleek tight editorial captions, animated bottom progress bar."
+    },
+    "kinetic_highlight_box": {
+      "id": "kinetic_highlight_box",
+      "code": "STYLE_7",
+      "label": "Impact Highlight Tag + Climax Blackout Card",
+      "canvas": "full_bleed_punch",
+      "accent_color": "#FF1E2D",
+      "text_color": "#FFFFFF",
+      "caption_position": "lower_chest_tight",
+      "fonts": {
+        "sans": "Montserrat",
+        "display": "Anton",
+        "script": "Pinyon Script"
+      },
+      "triggers": ["advice", "mistake", "power", "work", "grind", "change", "believe", "fear"],
+      "audio": "punch_bass_hit_plus_climax_slam",
+      "outro_seconds": 1.1,
+      "description": "Blackout opener, vibrant high-contrast speaker framing, crisp tight captions with red impact highlight backing on power words, ending on a dramatic full-screen blackout quote card."
     }
   }
 }

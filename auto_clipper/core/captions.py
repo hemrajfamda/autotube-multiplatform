@@ -491,8 +491,8 @@ def _render_hud_tracker_events(
             events.append(f"Dialogue: 0,{ts0},{ts1},EditorialShadow,,0,0,0,,{glow}{{\\fnAnton\\fs{d_fs}\\b0\\i0\\fsp2}}{hero_upper}")
             events.append(f"Dialogue: 1,{ts0},{ts1},EditorialFG,,0,0,0,,{anim}{main_txt}")
             if other_str:
-                sub_y = center_y - int(d_fs * 0.56)
-                sub_txt = f"{{\\fnMontserrat\\fs42\\b1\\fsp5\\1c{white_hex}}}{other_str.upper()}"
+                sub_y = center_y - int(d_fs * 0.44)
+                sub_txt = f"{{\\fnMontserrat\\fs46\\b1\\fsp3\\1c{white_hex}}}{other_str.upper()}"
                 events.append(f"Dialogue: 2,{ts0},{ts1},EditorialFG,,0,0,0,,{{\\an5\\pos({pos_x},{sub_y})\\fad(55,40)}}{sub_txt}")
     return events
 
@@ -672,14 +672,266 @@ def _render_editorial_broll_events(
     return events
 
 
+def _is_inside_windows(t_mid: float, windows: list[tuple[float, float]]) -> bool:
+    return any(ws <= t_mid <= we for ws, we in windows)
+
+
+def _render_text_roll_broll_events(
+    chunks: list[list[dict[str, Any]]],
+    pos_x: int,
+    play_y: int,
+    sans_font: str,
+    serif_font: str,
+    text_roll_windows: list[tuple[float, float]] | None = None,
+) -> list[str]:
+    """STYLE_5 (User's Text-Roll B-Roll!): Alternates tight speaker captions & FULL-SCREEN kinetic text-roll slams."""
+    events: list[str] = []
+    windows = text_roll_windows or []
+    red_hex = "&H002D1EFF&"   # #FF1E2D
+    white_hex = "&H00FFFFFF&"
+    off_white = "&H00EAEAEA&"
+    speaker_y = int(round(play_y * 0.65))
+    center_y = int(round(play_y * 0.50))
+
+    for idx, chunk in enumerate(chunks):
+        ev_start = chunk[0]["start"]
+        ev_end = (
+            min(chunk[-1]["end"] + 0.20, chunks[idx + 1][0]["start"])
+            if idx + 1 < len(chunks)
+            else chunk[-1]["end"] + 0.30
+        )
+        if ev_end <= ev_start:
+            ev_end = ev_start + 0.25
+        ts0, ts1 = _format_ass_time(ev_start), _format_ass_time(ev_end)
+        t_mid = (ev_start + ev_end) / 2.0
+        hero_idx = _pick_hero_index(chunk)
+        hero_raw = _clean_display_word(chunk[hero_idx]["word"], lowercase=False)
+        hero_len = max(len(hero_raw), 3)
+        others = [_clean_display_word(w["word"], lowercase=True) for j, w in enumerate(chunk) if j != hero_idx]
+        lead_str = " ".join(others).strip()
+
+        if _is_inside_windows(t_mid, windows):
+            # FULL-SCREEN TEXT-ROLL B-ROLL CARD: huge dramatic typographic slam with overshoot roll!
+            anim = (
+                f"{{\\an5\\move({pos_x},{center_y + 28},{pos_x},{center_y},0,150)"
+                f"\\fad(55,40)\\fscx84\\fscy84\\t(0,125,\\fscx103\\fscy103)\\t(125,210,\\fscx100\\fscy100)}}"
+            )
+            if idx % 2 == 0:
+                d_fs = 235 if hero_len <= 6 else (188 if hero_len <= 9 else 148)
+                glow = (
+                    f"{{\\an5\\move({pos_x},{center_y + 28},{pos_x},{center_y},0,150)"
+                    f"\\1c{red_hex}\\1a&H80&\\blur22\\fad(55,40)}}"
+                )
+                if lead_str:
+                    fg = (
+                        f"{{\\fn{sans_font}\\fs60\\b1\\fsp1\\1c{white_hex}}}{lead_str.upper()}\\N"
+                        f"{{\\fnAnton\\fs{d_fs}\\b0\\fsp2\\1c{red_hex}}}{hero_raw.upper()}"
+                    )
+                    sh = (
+                        f"{{\\fn{sans_font}\\fs60\\b1\\fsp1}}{lead_str.upper()}\\N"
+                        f"{{\\fnAnton\\fs{d_fs}\\b0\\fsp2}}{hero_raw.upper()}"
+                    )
+                else:
+                    fg = f"{{\\fnAnton\\fs{d_fs}\\b0\\fsp2\\1c{red_hex}}}{hero_raw.upper()}"
+                    sh = f"{{\\fnAnton\\fs{d_fs}\\b0\\fsp2}}{hero_raw.upper()}"
+                events.append(f"Dialogue: 0,{ts0},{ts1},EditorialShadow,,0,0,0,,{glow}{sh}")
+                events.append(f"Dialogue: 1,{ts0},{ts1},EditorialFG,,0,0,0,,{anim}{fg}")
+            else:
+                # Script + serif mixed big kinetic quote card
+                s_fs = 215 if hero_len <= 6 else (175 if hero_len <= 9 else 140)
+                script_word = hero_raw[:1].upper() + hero_raw[1:].lower()
+                sh_tag = (
+                    f"{{\\an5\\move({pos_x},{center_y + 28},{pos_x},{center_y},0,150)"
+                    f"\\1c&H000000&\\1a&H50&\\blur18\\fad(55,40)}}"
+                )
+                if lead_str:
+                    fg = (
+                        f"{{\\fn{serif_font}\\fs72\\b1\\i1\\fsp0\\1c{off_white}}}{lead_str}\\N"
+                        f"{{\\fnPinyon Script\\fs{s_fs}\\b0\\1c{white_hex}}}{script_word}"
+                    )
+                    sh = (
+                        f"{{\\fn{serif_font}\\fs72\\b1\\i1\\fsp0}}{lead_str}\\N"
+                        f"{{\\fnPinyon Script\\fs{s_fs}\\b0}}{script_word}"
+                    )
+                else:
+                    fg = f"{{\\fnPinyon Script\\fs{s_fs}\\b0\\1c{white_hex}}}{script_word}"
+                    sh = f"{{\\fnPinyon Script\\fs{s_fs}\\b0}}{script_word}"
+                events.append(f"Dialogue: 0,{ts0},{ts1},EditorialShadow,,0,0,0,,{sh_tag}{sh}")
+                events.append(f"Dialogue: 1,{ts0},{ts1},EditorialFG,,0,0,0,,{anim}{fg}")
+        else:
+            # SPEAKER SEGMENT: clean tight compact lower-chest editorial lockup
+            hero_fs = 126 if hero_len <= 6 else (106 if hero_len <= 9 else 88)
+            hero_col = red_hex if (_clean_display_word(chunk[hero_idx]["word"], lowercase=True) in _HERO_POWER_WORDS) else white_hex
+            anim = f"{{\\an5\\pos({pos_x},{speaker_y})\\fad(75,45)\\fscx95\\fscy95\\t(0,100,\\fscx100\\fscy100)}}"
+            sh_tag = f"{{\\an5\\pos({pos_x},{speaker_y})\\1c&H000000&\\1a&H58&\\blur14\\fad(75,45)}}"
+            if lead_str:
+                fg = (
+                    f"{{\\fn{sans_font}\\fs48\\b1\\fsp-1\\1c{off_white}}}{lead_str}\\N"
+                    f"{{\\fn{sans_font}\\fs{hero_fs}\\b1\\fsp-3\\1c{hero_col}}}{hero_raw.lower()}"
+                )
+                sh = (
+                    f"{{\\fn{sans_font}\\fs48\\b1\\fsp-1}}{lead_str}\\N"
+                    f"{{\\fn{sans_font}\\fs{hero_fs}\\b1\\fsp-3}}{hero_raw.lower()}"
+                )
+            else:
+                fg = f"{{\\fn{sans_font}\\fs{hero_fs}\\b1\\fsp-3\\1c{hero_col}}}{hero_raw.lower()}"
+                sh = f"{{\\fn{sans_font}\\fs{hero_fs}\\b1\\fsp-3}}{hero_raw.lower()}"
+            events.append(f"Dialogue: 0,{ts0},{ts1},EditorialShadow,,0,0,0,,{sh_tag}{sh}")
+            events.append(f"Dialogue: 1,{ts0},{ts1},EditorialFG,,0,0,0,,{anim}{fg}")
+    return events
+
+
+def _render_cinematic_split_cut_events(
+    chunks: list[list[dict[str, Any]]],
+    pos_x: int,
+    play_y: int,
+    sans_font: str,
+    serif_font: str,
+) -> list[str]:
+    """STYLE_6 (Noir Documentary): Sleek tight centered white + crimson italic serif editorial lines."""
+    events: list[str] = []
+    red_hex = "&H001409E5&"  # #E50914
+    white_hex = "&H00FFFFFF&"
+    pos_y = int(round(play_y * 0.635))
+
+    for idx, chunk in enumerate(chunks):
+        ev_start = chunk[0]["start"]
+        ev_end = (
+            min(chunk[-1]["end"] + 0.20, chunks[idx + 1][0]["start"])
+            if idx + 1 < len(chunks)
+            else chunk[-1]["end"] + 0.30
+        )
+        if ev_end <= ev_start:
+            ev_end = ev_start + 0.25
+        ts0, ts1 = _format_ass_time(ev_start), _format_ass_time(ev_end)
+        hero_idx = _pick_hero_index(chunk)
+        hero_raw = _clean_display_word(chunk[hero_idx]["word"], lowercase=True)
+        h_len = max(len(hero_raw), 3)
+        others = [_clean_display_word(w["word"], lowercase=True) for j, w in enumerate(chunk) if j != hero_idx]
+        lead_str = " ".join(others).strip()
+
+        anim = f"{{\\an5\\pos({pos_x},{pos_y})\\fad(75,50)\\fscx95\\fscy95\\t(0,110,\\fscx100\\fscy100)}}"
+        sh_tag = f"{{\\an5\\pos({pos_x},{pos_y})\\1c&H000000&\\1a&H50&\\blur15\\fad(75,50)}}"
+        if idx % 2 == 0:
+            r_fs = 128 if h_len <= 7 else (106 if h_len <= 10 else 88)
+            if lead_str:
+                fg = (
+                    f"{{\\fn{sans_font}\\fs46\\b1\\fsp2\\1c{white_hex}}}{lead_str.upper()}\\N"
+                    f"{{\\fn{serif_font}\\fs{r_fs}\\b1\\i1\\fsp-1\\1c{red_hex}}}{hero_raw}"
+                )
+                sh = (
+                    f"{{\\fn{sans_font}\\fs46\\b1\\fsp2}}{lead_str.upper()}\\N"
+                    f"{{\\fn{serif_font}\\fs{r_fs}\\b1\\i1\\fsp-1}}{hero_raw}"
+                )
+            else:
+                fg = f"{{\\fn{serif_font}\\fs{r_fs}\\b1\\i1\\fsp-1\\1c{red_hex}}}{hero_raw}"
+                sh = f"{{\\fn{serif_font}\\fs{r_fs}\\b1\\i1\\fsp-1}}{hero_raw}"
+        else:
+            d_fs = 126 if h_len <= 6 else (104 if h_len <= 9 else 86)
+            if lead_str:
+                fg = (
+                    f"{{\\fn{sans_font}\\fs48\\b1\\fsp-1\\1c{white_hex}}}{lead_str}\\N"
+                    f"{{\\fnAnton\\fs{d_fs}\\b0\\fsp2\\1c{white_hex}}}{hero_raw.upper()}"
+                )
+                sh = (
+                    f"{{\\fn{sans_font}\\fs48\\b1\\fsp-1}}{lead_str}\\N"
+                    f"{{\\fnAnton\\fs{d_fs}\\b0\\fsp2}}{hero_raw.upper()}"
+                )
+            else:
+                fg = f"{{\\fnAnton\\fs{d_fs}\\b0\\fsp2\\1c{white_hex}}}{hero_raw.upper()}"
+                sh = f"{{\\fnAnton\\fs{d_fs}\\b0\\fsp2}}{hero_raw.upper()}"
+        events.append(f"Dialogue: 0,{ts0},{ts1},EditorialShadow,,0,0,0,,{sh_tag}{sh}")
+        events.append(f"Dialogue: 1,{ts0},{ts1},EditorialFG,,0,0,0,,{anim}{fg}")
+    return events
+
+
+def _render_kinetic_highlight_box_events(
+    chunks: list[list[dict[str, Any]]],
+    pos_x: int,
+    play_y: int,
+    sans_font: str,
+    climax_windows: list[tuple[float, float]] | None = None,
+) -> list[str]:
+    """STYLE_7 (Impact Highlight Box): Tight stacked captions with crimson BorderStyle=3 box on hero word + blackout climax card."""
+    events: list[str] = []
+    red_hex = "&H002D1EFF&"  # #FF1E2D
+    white_hex = "&H00FFFFFF&"
+    off_white = "&H00EAEAEA&"
+    pos_y = int(round(play_y * 0.65))
+    center_y = int(round(play_y * 0.50))
+    windows = climax_windows or []
+
+    for idx, chunk in enumerate(chunks):
+        ev_start = chunk[0]["start"]
+        ev_end = (
+            min(chunk[-1]["end"] + 0.18, chunks[idx + 1][0]["start"])
+            if idx + 1 < len(chunks)
+            else chunk[-1]["end"] + 0.45
+        )
+        if ev_end <= ev_start:
+            ev_end = ev_start + 0.24
+        ts0, ts1 = _format_ass_time(ev_start), _format_ass_time(ev_end)
+        t_mid = (ev_start + ev_end) / 2.0
+        hero_idx = _pick_hero_index(chunk)
+        hero_word = _clean_display_word(chunk[hero_idx]["word"], lowercase=False).upper()
+        h_len = max(len(hero_word), 3)
+        others = [_clean_display_word(w["word"], lowercase=False).upper() for j, w in enumerate(chunk) if j != hero_idx]
+        lead_str = " ".join(others).strip()
+
+        is_climax = (idx == len(chunks) - 1) or _is_inside_windows(t_mid, windows)
+        if is_climax:
+            # Dramatic ending full-screen blackout quote card (safe 2-line wrap + responsive sizing)
+            if lead_str:
+                fg = (
+                    f"{{\\fn{sans_font}\\fs58\\b1\\fsp2\\1c{off_white}}}{lead_str}\\N"
+                    f"{{\\fnAnton\\fs{170 if h_len <= 7 else (138 if h_len <= 11 else 108)}\\b0\\fsp2\\1c{red_hex}}}{hero_word}"
+                )
+                sh = (
+                    f"{{\\fn{sans_font}\\fs58\\b1\\fsp2}}{lead_str}\\N"
+                    f"{{\\fnAnton\\fs{170 if h_len <= 7 else (138 if h_len <= 11 else 108)}\\b0\\fsp2}}{hero_word}"
+                )
+            else:
+                d_fs = 186 if h_len <= 7 else (142 if h_len <= 11 else 110)
+                fg = f"{{\\fnAnton\\fs{d_fs}\\b0\\fsp2\\1c{white_hex}}}{hero_word}"
+                sh = f"{{\\fnAnton\\fs{d_fs}\\b0\\fsp2}}{hero_word}"
+            anim = (
+                f"{{\\an5\\move({pos_x},{center_y + 22},{pos_x},{center_y},0,140)"
+                f"\\fad(70,180)\\fscx88\\fscy88\\t(0,130,\\fscx100\\fscy100)}}"
+            )
+            glow = (
+                f"{{\\an5\\move({pos_x},{center_y + 22},{pos_x},{center_y},0,140)"
+                f"\\1c{red_hex}\\1a&H85&\\blur20\\fad(70,180)}}"
+            )
+            events.append(f"Dialogue: 0,{ts0},{ts1},EditorialShadow,,0,0,0,,{glow}{sh}")
+            events.append(f"Dialogue: 1,{ts0},{ts1},EditorialFG,,0,0,0,,{anim}{fg}")
+            continue
+
+        # 100% libass-safe stacked lockup: separate crisp EditorialFG lead line + HighlightBox crimson bar on hero word
+        hero_fs = 88 if h_len <= 8 else (74 if h_len <= 12 else 62)
+        if lead_str:
+            lead_y = pos_y - int(hero_fs * 0.92)
+            lead_anim = f"{{\\an5\\pos({pos_x},{lead_y})\\fad(50,35)}}"
+            lead_sh = f"{{\\an5\\pos({pos_x},{lead_y})\\1c&H000000&\\1a&H50&\\blur12\\fad(50,35)}}"
+            events.append(f"Dialogue: 0,{ts0},{ts1},EditorialShadow,,0,0,0,,{lead_sh}{{\\fn{sans_font}\\fs48\\b1\\fsp1}}{lead_str}")
+            events.append(f"Dialogue: 1,{ts0},{ts1},EditorialFG,,0,0,0,,{lead_anim}{{\\fn{sans_font}\\fs48\\b1\\fsp1\\1c{white_hex}}}{lead_str}")
+
+        box_anim = (
+            f"{{\\an5\\pos({pos_x},{pos_y + 8})\\fad(50,35)\\fscx93\\fscy93"
+            f"\\t(0,95,\\fscx100\\fscy100)\\1c{white_hex}\\3c{red_hex}\\4c{red_hex}\\xbord18\\ybord10}}"
+        )
+        events.append(f"Dialogue: 2,{ts0},{ts1},HighlightBox,,0,0,0,,{box_anim}{{\\fnAnton\\fs{hero_fs}\\b0\\fsp2}}{hero_word}")
+    return events
+
+
 def generate_ass_subtitles(
     words: list[dict[str, Any]],
     output_path: Path,
     settings: Settings,
     clip_offset_sec: float = 0.0,
     style_id: str = "glow_podcast",
+    text_roll_windows: list[tuple[float, float]] | None = None,
 ) -> Path:
-    """Create style-specific Hinglish/English .ass captions matching the 4 reference styles."""
+    """Create style-specific Hinglish/English .ass captions across all 7 visual styles."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     sans_font = "Montserrat"
@@ -701,6 +953,7 @@ WrapStyle: 2
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: EditorialFG,{sans_font},96,{white_hex},{red_hex},&H00000000&,&H00000000&,-1,0,0,0,100,100,-2,0,1,0,0,5,54,54,0,1
 Style: EditorialShadow,{sans_font},96,&H00000000&,&H00000000&,&H00000000&,&H00000000&,-1,0,0,0,100,100,-2,0,1,0,0,5,54,54,0,1
+Style: HighlightBox,{sans_font},66,{white_hex},{red_hex},&H002D1EFF&,&H002D1EFF&,-1,0,0,0,100,100,0,0,3,8,0,5,18,18,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -724,6 +977,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         events = _render_stage_cutout_events(chunks, pos_x, play_y)
     elif style_key == "editorial_broll":
         events = _render_editorial_broll_events(chunks, pos_x, play_y, sans_font, serif_font)
+    elif style_key == "text_roll_broll":
+        events = _render_text_roll_broll_events(chunks, pos_x, play_y, sans_font, serif_font, text_roll_windows)
+    elif style_key == "cinematic_split_cut":
+        events = _render_cinematic_split_cut_events(chunks, pos_x, play_y, sans_font, serif_font)
+    elif style_key == "kinetic_highlight_box":
+        events = _render_kinetic_highlight_box_events(chunks, pos_x, play_y, sans_font, climax_windows=text_roll_windows)
     else:
         events = _render_glow_podcast_events(chunks, pos_x, play_y, sans_font, serif_font)
 
