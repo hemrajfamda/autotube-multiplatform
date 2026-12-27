@@ -459,9 +459,11 @@ def _score_clean_ending(last_sentence: SentenceUnit, all_sentences: list[Sentenc
 
 
 def _build_title_and_hook(sentences: list[SentenceUnit], video_title: str) -> tuple[str, str]:
-    """Generate a clean readable title and hook line without any cloud LLM."""
-    hook_line = sentences[0].text.strip()
-    hook_clean = re.sub(r"\s+", " ", hook_line).strip()
+    """Generate a clean readable Hinglish/English title and hook line without any cloud LLM."""
+    from core.captions import transliterate_to_hinglish
+
+    hook_raw = sentences[0].text.strip()
+    hook_clean = re.sub(r"\s+", " ", transliterate_to_hinglish(hook_raw)).strip()
     hook_words = hook_clean.split()
 
     if len(hook_words) <= 10:
@@ -470,7 +472,8 @@ def _build_title_and_hook(sentences: list[SentenceUnit], video_title: str) -> tu
         title = " ".join(hook_words[:9]).rstrip("।.,;:") + "..."
 
     if len(title) < 8:
-        title = f"{video_title[:55].strip()} — Key Lesson"
+        clean_vt = transliterate_to_hinglish(video_title[:55].strip())
+        title = f"{clean_vt} — Key Lesson"
 
     # Keep title tidy and crisp
     if len(title) > 72:

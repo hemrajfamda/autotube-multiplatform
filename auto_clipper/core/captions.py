@@ -1,4 +1,13 @@
-"""Word-by-word animated .ass subtitle generator for vertical 9:16 reels."""
+"""Editorial mixed-scale kinetic typography .ass caption generator (Hinglish/English).
+
+Matches the stacked modern reel caption aesthetic:
+  - Template A: Small bold white sans lead nestled tightly above a HUGE bold white hero word
+  - Template B: 3-tier asymmetric stack (small top-left, HUGE center hero, small bottom-right)
+  - Template C: Mixed-font color-pop stack (white sans -> italic sans -> LARGE crimson RED italic serif)
+
+All Devanagari text is automatically transliterated to clean, readable Hinglish (Roman script).
+No harsh black outlines — uses a soft blurred shadow layer for floating editorial readability.
+"""
 
 from __future__ import annotations
 
@@ -12,6 +21,208 @@ from config import Settings
 logger = logging.getLogger("auto_clipper.captions")
 
 _PUNCT_BREAK = (".", "!", "?", "।", "॥", "…")
+_DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+
+# Exact Hinglish/English spellings for common Hindi podcast & motivation words
+_HINGLISH_LEXICON: dict[str, str] = {
+    # Connectors & common words
+    "मैं": "main", "मैंने": "maine", "मेरा": "mera", "मेरी": "meri", "मेरे": "mere",
+    "हम": "hum", "हमारा": "hamara", "हमारी": "hamari", "हमारे": "humare",
+    "तुम": "tum", "तुम्हारा": "tumhara", "तुम्हारी": "tumhari", "तुम्हारे": "tumhare",
+    "आप": "aap", "आपका": "aapka", "आपकी": "aapki", "आपके": "aapke",
+    "वो": "woh", "वह": "woh", "यह": "yeh", "ये": "ye", "वे": "we",
+    "इस": "is", "उस": "us", "इन": "in", "उन": "un", "इसका": "iska", "उसका": "uska",
+    "है": "hai", "हैं": "hain", "था": "tha", "थी": "thi", "थे": "the", "हूँ": "hoon", "हूं": "hoon",
+    "हो": "ho", "होगा": "hoga", "होगी": "hogi", "होंगे": "honge", "होता": "hota", "होती": "hoti", "होते": "hote",
+    "कर": "kar", "करना": "karna", "करनी": "karni", "करने": "karne", "करो": "karo",
+    "करता": "karta", "करती": "karti", "करते": "karte", "किया": "kiya", "की": "ki", "के": "ke", "का": "ka",
+    "को": "ko", "में": "mein", "से": "se", "पर": "par", "पे": "pe", "ने": "ne",
+    "और": "aur", "या": "ya", "तो": "toh", "भी": "bhi", "ही": "hi", "नहीं": "nahi", "नही": "nahi", "ना": "na",
+    "अगर": "agar", "जब": "jab", "तब": "tab", "फिर": "phir", "लेकिन": "lekin", "मगर": "magar",
+    "क्यों": "kyun", "क्योंकि": "kyunki", "कैसे": "kaise", "क्या": "kya", "कब": "kab", "कौन": "kaun", "कहाँ": "kahan",
+    "यहाँ": "yahan", "वहाँ": "wahan", "जहाँ": "jahan", "अब": "ab", "अभी": "abhi", "आज": "aaj", "कल": "kal",
+    "एक": "ek", "दो": "do", "तीन": "teen", "चार": "char", "पाँच": "paanch", "पांच": "paanch", "दस": "das",
+    "सब": "sab", "सभी": "sabhi", "कुछ": "kuch", "कोई": "koi", "बहुत": "bahut", "ज़्यादा": "zyada", "ज्यादा": "zyada",
+    "कम": "kam", "सिर्फ": "sirf", "सिर्फ़": "sirf", "बस": "bas", "बिल्कुल": "bilkul", "हमेशा": "hamesha",
+    "कभी": "kabhi", "सबसे": "sabse", "मतलब": "matlab", "साथ": "saath", "लिए": "liye", "लिये": "liye",
+    "तरह": "tarah", "वजह": "wajah", "चीज़": "cheez", "चीज": "cheez", "चीज़ें": "cheezein", "बात": "baat", "बातें": "baatein",
+    "रहा": "raha", "रही": "rahi", "रहे": "rahe", "गया": "gaya", "गई": "gayi", "गए": "gaye",
+    "आता": "aata", "आती": "aati", "आते": "aate", "आया": "aaya", "जाता": "jaata", "जाती": "jaati", "जाते": "jaate",
+    "जाना": "jaana", "आना": "aana", "देना": "dena", "लेना": "lena", "बनाना": "banana", "बनता": "banta", "बनना": "banna",
+    "सकता": "sakta", "सकती": "sakti", "सकते": "sakte", "चाहिए": "chahiye", "पड़ता": "padta", "पड़ती": "padti",
+    "लगता": "lagta", "लगती": "lagti", "मिला": "mila", "मिलता": "milta", "मिलती": "milti",
+    "अच्छा": "accha", "अच्छी": "acchi", "अच्छे": "acche", "बुरा": "bura", "बड़ा": "bada", "बड़ी": "badi", "बड़े": "bade",
+    "छोटा": "chhota", "छोटी": "chhoti", "छोटे": "chhote", "नया": "naya", "नई": "nayi", "पुराना": "purana",
+    "खुद": "khud", "अपना": "apna", "अपनी": "apni", "अपने": "apne", "लोग": "log", "लोगों": "logon", "आदमी": "aadmi",
+    "इंसान": "insaan", "दुनिया": "duniya", "देश": "desh", "घर": "ghar", "काम": "kaam", "नाम": "naam",
+    "पैसा": "paisa", "पैसे": "paise", "समय": "samay", "वक़्त": "waqt", "वक्त": "waqt", "दिन": "din", "रात": "raat",
+    "साल": "saal", "बार": "baar", "पहले": "pehle", "बाद": "baad", "अंदर": "andar", "बाहर": "bahar", "ऊपर": "upar", "नीचे": "neeche",
+    # Motivation / podcast vocabulary
+    "जिंदगी": "zindagi", "ज़िंदगी": "zindagi", "ज़िन्दगी": "zindagi", "जीवन": "jeevan",
+    "सफलता": "safalta", "कामयाबी": "kamyabi", "कामयाब": "kamyab", "सफल": "safal",
+    "मेहनत": "mehnat", "संघर्ष": "sangharsh", "कोशिश": "koshish", "आदत": "aadat", "आदतें": "aadatein",
+    "सोच": "soch", "दिमाग": "dimag", "मन": "man", "दिल": "dil", "ध्यान": "dhyan",
+    "लक्ष्य": "lakshya", "सपना": "sapna", "सपने": "sapne", "जीत": "jeet", "हार": "haar", "डर": "dar",
+    "हिम्मत": "himmat", "ताकत": "taqat", "भरोसा": "bharosa", "विश्वास": "vishwas", "इज़्ज़त": "izzat", "इज्जत": "izzat",
+    "असली": "asli", "सच": "sach", "सच्चाई": "sachai", "राज़": "raaz", "गलती": "galti", "फर्क": "fark", "फ़र्क": "fark",
+    "रास्ता": "raasta", "मंज़िल": "manzil", "कहानी": "kahani", "अकेला": "akela", "अकेले": "akele",
+    "जुनून": "junoon", "दर्द": "dard", "खुशी": "khushi", "बदल": "badal", "बदलो": "badlo", "बदलना": "badalna",
+    "सुनो": "suno", "देखो": "dekho", "समझो": "samjho", "याद": "yaad", "रखो": "rakho", "रुको": "ruko", "उठो": "utho",
+    "अर्जुन": "Arjun", "कृष्ण": "Krishna", "महाभारत": "Mahabharat", "भगवान": "Bhagwan", "गीता": "Gita",
+    # Common English loanwords written in Devanagari by YouTube hi-orig captions
+    "स्पेशली": "specially", "स्पेशल": "special", "टाइप": "type", "फोकस": "focus", "माइंडसेट": "mindset",
+    "डिसिप्लिन": "discipline", "कंसिस्टेंसी": "consistency", "मोटिवेशन": "motivation", "मोटिवेशनल": "motivational",
+    "लाइफ": "life", "लाइफ़": "life", "सक्सेस": "success", "फेलियर": "failure", "फेल": "fail",
+    "बिजनेस": "business", "करियर": "career", "एनर्जी": "energy", "पावर": "power", "पावरफुल": "powerful",
+    "कॉन्फिडेंस": "confidence", "प्रॉब्लम": "problem", "रिजल्ट": "result", "टैलेंट": "talent",
+    "पॉडकास्ट": "podcast", "वीडियो": "video", "स्टोरी": "story", "पॉइंट": "point", "फैक्ट": "fact",
+    "लेवल": "level", "रूटीन": "routine", "हैबिट": "habit", "गोल": "goal", "ड्रीम": "dream",
+    "माइंड": "mind", "ब्रेन": "brain", "टाइम": "time", "मनी": "money", "फियर": "fear",
+    "ग्रोथ": "growth", "चेंज": "change", "कंट्रोल": "control", "हार्ड": "hard", "वर्क": "work",
+    "रिस्पेक्ट": "respect", "अलोन": "alone", "पीपल": "people", "पर्सन": "person", "वर्ल्ड": "world",
+    "ट्रुथ": "truth", "सीक्रेट": "secret", "मिस्टेक": "mistake", "रूल": "rule", "गेम": "game",
+    "सिस्टम": "system", "स्टार्ट": "start", "स्टॉप": "stop", "नेवर": "never", "ऑलवेज": "always",
+    "रियल": "real", "राइट": "right", "रॉन्ग": "wrong", "बिग": "big", "बेस्ट": "best", "फर्स्ट": "first",
+    "सेम": "same", "डिफरेंट": "different", "इम्पोर्टेन्ट": "important", "एक्चुअली": "actually",
+    "बेसिकली": "basically", "डेफिनेटली": "definitely", "सिम्पल": "simple", "सीरियस": "serious",
+    "फ्यूचर": "future", "पास्ट": "past", "प्रेजेंट": "present", "मोमेंट": "moment", "आइडिया": "idea",
+    "जर्नी": "journey", "विनर": "winner", "लूज़र": "loser", "किंग": "king", "वारियर": "warrior",
+    "हीरो": "hero", "सेलिब्रिटी": "celebrity", "एक्टर": "actor", "इंटरव्यू": "interview", "स्पीच": "speech",
+    "कंपनी": "company", "कंटेंट": "content", "फिगर": "figure", "लर्न": "learn", "लर्निंग": "learning",
+    "पेन": "pain", "गैन": "gain", "एटीट्यूड": "attitude", "ईगो": "ego", "पेशेंस": "patience",
+}
+
+_DEV_CONSONANTS: dict[str, str] = {
+    "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n",
+    "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "n",
+    "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n",
+    "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
+    "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m",
+    "य": "y", "र": "r", "ल": "l", "व": "v",
+    "श": "sh", "ष": "sh", "स": "s", "ह": "h",
+    "ड़": "d", "ढ़": "dh", "ळ": "l",
+}
+_DEV_NUKTA_MAP: dict[str, str] = {
+    "क": "q", "ख": "kh", "ग": "gh", "ज": "z", "ड": "r", "ढ": "rh", "फ": "f",
+}
+_DEV_VOWELS: dict[str, str] = {
+    "अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo",
+    "ऋ": "ri", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au", "ऑ": "o", "ॲ": "ae",
+}
+_DEV_MATRAS: dict[str, str] = {
+    "ा": "a", "ि": "i", "ी": "i", "ु": "u", "ू": "u",
+    "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ॉ": "o", "ॅ": "ae",
+}
+
+# Power/emotional keywords that trigger the crimson RED italic serif hero treatment (Image 3 style)
+_HERO_POWER_WORDS = {
+    "never", "stop", "truth", "secret", "mistake", "power", "focus", "discipline", "mindset",
+    "success", "failure", "fail", "win", "winner", "lose", "life", "zindagi", "time", "waqt",
+    "money", "paisa", "fear", "dar", "dream", "dreams", "sapne", "pain", "dard", "alone",
+    "respect", "izzat", "love", "hate", "control", "change", "badal", "mehnat", "safalta",
+    "kamyabi", "jeet", "haar", "sach", "raaz", "galti", "fark", "asli", "taqat", "himmat",
+    "bharosa", "lakshya", "junoon", "soch", "dimag", "dil", "aadat", "focus", "consistency",
+    "company", "million", "billion", "legend", "hero", "king", "warrior", "fire", "aag",
+    "tolerant", "different", "people", "future", "regret", "peace", "strength", "energy",
+    "confidence", "growth", "freedom", "purpose", "destiny", "passion", "brave", "fearless",
+    "impossible", "possible", "believe", "trust", "silence", "action", "effort", "sacrifice",
+}
+
+_STOP_CONNECTORS = {
+    "a", "an", "the", "to", "of", "in", "on", "at", "by", "for", "and", "or", "is", "are",
+    "was", "were", "be", "it", "if", "so", "as", "we", "he", "she", "i", "you", "my", "your",
+    "hai", "hain", "ko", "ke", "ki", "ka", "se", "par", "pe", "me", "mein", "aur", "ya", "toh",
+    "bhi", "hi", "na", "ye", "yeh", "woh", "vo", "is", "us", "ne", "ek", "kuch", "jab", "tab",
+}
+
+
+def _transliterate_devanagari_word(word: str) -> str:
+    """Convert a single Devanagari word to natural Hinglish Roman spelling."""
+    if word in _HINGLISH_LEXICON:
+        return _HINGLISH_LEXICON[word]
+
+    out: list[str] = []
+    n = len(word)
+    i = 0
+    while i < n:
+        ch = word[i]
+        nxt = word[i + 1] if i + 1 < n else ""
+
+        if ch in _DEV_VOWELS:
+            out.append(_DEV_VOWELS[ch])
+            i += 1
+            continue
+
+        if ch in _DEV_CONSONANTS:
+            base = _DEV_CONSONANTS[ch]
+            if nxt == "़":  # nukta modifier
+                base = _DEV_NUKTA_MAP.get(ch, base)
+                i += 1
+                nxt = word[i + 1] if i + 1 < n else ""
+
+            out.append(base)
+            if nxt == "्":  # halant suppresses inherent vowel
+                i += 2
+                continue
+            if nxt in _DEV_MATRAS:
+                out.append(_DEV_MATRAS[nxt])
+                i += 2
+                continue
+            if nxt in ("ं", "ँ"):
+                out.append("an")
+                i += 2
+                continue
+            if nxt == "ः":
+                out.append("ah")
+                i += 2
+                continue
+
+            # Schwa deletion at word end (e.g. कमल -> kamal)
+            if i + 1 < n:
+                out.append("a")
+            i += 1
+            continue
+
+        if ch in ("ं", "ँ"):
+            out.append("n")
+        elif ch == "ः":
+            out.append("h")
+        elif ch in ("।", "॥"):
+            out.append(".")
+        elif ch == "़" or ch == "्":
+            pass
+        elif ord(ch) >= 0x0966 and ord(ch) <= 0x096F:  # Devanagari digits
+            out.append(str(ord(ch) - 0x0966))
+        elif not _DEVANAGARI_RE.match(ch):
+            out.append(ch)
+        i += 1
+
+    result = "".join(out)
+    # Collapse awkward triple vowels
+    result = re.sub(r"([aeiou])\1{2,}", r"\1\1", result)
+    return result
+
+
+def transliterate_to_hinglish(text: str) -> str:
+    """Convert any Devanagari characters in text strictly into Hinglish Roman script."""
+    if not text or not _DEVANAGARI_RE.search(text):
+        return text
+
+    parts = re.split(r"(\s+)", text)
+    converted: list[str] = []
+    for part in parts:
+        if not part or part.isspace() or not _DEVANAGARI_RE.search(part):
+            converted.append(part)
+            continue
+        # Preserve surrounding punctuation
+        m = re.match(r"^([^\u0900-\u097F\w]*)(.*?)([^\u0900-\u097F\w]*)$", part)
+        if m:
+            prefix, core, suffix = m.groups()
+            suffix = suffix.replace("।", ".").replace("॥", ".")
+            converted.append(f"{prefix}{_transliterate_devanagari_word(core)}{suffix}")
+        else:
+            converted.append(_transliterate_devanagari_word(part))
+    return "".join(converted)
 
 
 def _format_ass_time(seconds: float) -> str:
@@ -28,14 +239,16 @@ def _format_ass_time(seconds: float) -> str:
 
 
 def _escape_ass_text(text: str) -> str:
-    """Escape ASS override control characters while preserving Unicode (Hindi/Devanagari)."""
+    """Transliterate to Hinglish and escape ASS override control characters."""
+    text = transliterate_to_hinglish(text)
     text = text.replace("\\", "\\\\")
     text = text.replace("{", "(").replace("}", ")")
+    text = text.replace("।", ".").replace("॥", ".")
     text = re.sub(r"\s+", " ", text).strip()
     return text
 
 
-def _normalize_ass_color(color: str, fallback: str = "&H0000D4FF&") -> str:
+def _normalize_ass_color(color: str, fallback: str = "&H001E1EFF&") -> str:
     """Ensure color is valid ASS &HAABBGGRR& format."""
     c = (color or "").strip()
     if re.match(r"^&H[0-9A-Fa-f]{8}&$", c):
@@ -43,7 +256,6 @@ def _normalize_ass_color(color: str, fallback: str = "&H0000D4FF&") -> str:
     if re.match(r"^&H[0-9A-Fa-f]{6}$", c):
         return (c + "&").upper()
     if re.match(r"^#[0-9A-Fa-f]{6}$", c):
-        # Convert HTML #RRGGBB -> ASS &H00BBGGRR&
         rr, gg, bb = c[1:3], c[3:5], c[5:7]
         return f"&H00{bb}{gg}{rr}&".upper()
     return fallback
@@ -51,16 +263,16 @@ def _normalize_ass_color(color: str, fallback: str = "&H0000D4FF&") -> str:
 
 def group_words_into_chunks(
     words: list[dict[str, Any]],
-    words_per_line: int = 4,
-    pause_break_sec: float = 0.45,
+    words_per_line: int = 3,
+    pause_break_sec: float = 0.42,
 ) -> list[list[dict[str, Any]]]:
-    """Group clip words into crisp 3-4 word display chunks."""
+    """Group clip words into tight 2-4 word editorial caption lockups."""
     if not words:
         return []
 
     chunks: list[list[dict[str, Any]]] = []
     current: list[dict[str, Any]] = []
-    max_words = max(2, min(6, words_per_line))
+    max_words = max(2, min(4, words_per_line))
 
     for idx, word_item in enumerate(words):
         current.append(word_item)
@@ -77,10 +289,153 @@ def group_words_into_chunks(
             or is_last
         )
         if should_break:
-            chunks.append(current)
+            # Avoid leaving an orphan 1-word connector if we can merge it cleanly
+            if len(current) == 1 and chunks and len(chunks[-1]) < 4 and gap_after < 0.6:
+                chunks[-1].extend(current)
+            else:
+                chunks.append(current)
             current = []
 
     return chunks
+
+
+def _pick_hero_index(chunk: list[dict[str, Any]]) -> int:
+    """Select the strongest non-connector word inside a chunk as the big hero word."""
+    best_idx = len(chunk) - 1
+    best_score = -1.0
+    for i, item in enumerate(chunk):
+        raw = re.sub(r"[^a-zA-Z0-9]", "", item["word"]).lower()
+        score = len(raw) * 1.2
+        if raw in _HERO_POWER_WORDS:
+            score += 20.0
+        if raw in _STOP_CONNECTORS:
+            score -= 10.0
+        # Slight preference for middle/ending hero positions (matches ref images)
+        if i == len(chunk) - 1:
+            score += 2.0
+        if score > best_score:
+            best_score = score
+            best_idx = i
+    return best_idx
+
+
+def _clean_display_word(word: str, lowercase: bool = True) -> str:
+    w = word.strip(".,;:!?\"'()[]{}")
+    if not w:
+        w = word.strip()
+    return w.lower() if lowercase else w
+
+
+def _build_editorial_lines(
+    chunk: list[dict[str, Any]],
+    chunk_idx: int,
+    hero_idx: int,
+    sans_font: str,
+    serif_font: str,
+    red_hex: str,
+    white_hex: str,
+) -> tuple[str, str, int]:
+    """Build (visible_text_markup, shadow_text_markup, template_id) matching reference images.
+
+    Template 0 (Images 1 & 4): small lead above HUGE white bold sans hero
+    Template 1 (Image 2): 3-tier asymmetric (top lead, HUGE hero, bottom connector)
+    Template 2 (Image 3): white sans -> white italic sans -> LARGE crimson RED italic serif
+    """
+    hero_clean = re.sub(r"[^a-zA-Z0-9]", "", chunk[hero_idx]["word"]).lower()
+    is_power = hero_clean in _HERO_POWER_WORDS
+
+    if is_power or (chunk_idx % 3 == 2 and len(chunk) >= 2):
+        template = 2
+    elif len(chunk) >= 3 and 0 < hero_idx < len(chunk) - 1:
+        template = 1
+    else:
+        template = 0
+
+    hero_word = _clean_display_word(chunk[hero_idx]["word"], lowercase=True)
+    # Keep hero font size balanced so long words never clip outside 1080px width
+    hero_len = max(len(hero_word), 3)
+    if hero_len <= 5:
+        hero_fs = 158
+        red_fs = 138
+    elif hero_len <= 7:
+        hero_fs = 142
+        red_fs = 124
+    elif hero_len <= 10:
+        hero_fs = 118
+        red_fs = 104
+    else:
+        hero_fs = 96
+        red_fs = 86
+
+    # Pop-in transition tags for editorial polish
+    if template == 2 and len(chunk) >= 2:
+        # Image 3 style: white sans / white italic sans / HUGE RED italic Serif
+        before_words = [_clean_display_word(w["word"]) for w in chunk[:hero_idx]]
+        after_words = [_clean_display_word(w["word"]) for w in chunk[hero_idx + 1 :]]
+        top_part = " ".join(before_words).strip()
+        tail_part = " ".join(after_words).strip()
+
+        lines_fg: list[str] = []
+        lines_sh: list[str] = []
+        if top_part:
+            tokens_top = top_part.split()
+            if len(tokens_top) >= 2:
+                line1 = " ".join(tokens_top[:-1])
+                line2 = tokens_top[-1]
+                lines_fg.append(f"{{\\fn{sans_font}\\fs58\\b1\\i0\\fsp-2\\1c{white_hex}}}{line1}")
+                lines_fg.append(f"{{\\fn{sans_font}\\fs64\\b1\\i1\\fsp-2\\1c{white_hex}}}    {line2}")
+                lines_sh.append(f"{{\\fn{sans_font}\\fs58\\b1\\i0\\fsp-2}}{line1}")
+                lines_sh.append(f"{{\\fn{sans_font}\\fs64\\b1\\i1\\fsp-2}}    {line2}")
+            else:
+                lines_fg.append(f"{{\\fn{sans_font}\\fs64\\b1\\i1\\fsp-2\\1c{white_hex}}}{top_part}")
+                lines_sh.append(f"{{\\fn{sans_font}\\fs64\\b1\\i1\\fsp-2}}{top_part}")
+
+        lines_fg.append(f"{{\\fn{serif_font}\\fs{red_fs}\\b1\\i1\\fsp-1\\1c{red_hex}}}{hero_word}")
+        lines_sh.append(f"{{\\fn{serif_font}\\fs{red_fs}\\b1\\i1\\fsp-1}}{hero_word}")
+
+        if tail_part:
+            lines_fg.append(f"{{\\fn{sans_font}\\fs52\\b1\\i0\\fsp-2\\1c{white_hex}}}      {tail_part}")
+            lines_sh.append(f"{{\\fn{sans_font}\\fs52\\b1\\i0\\fsp-2}}      {tail_part}")
+
+        return r"\N".join(lines_fg), r"\N".join(lines_sh), 2
+
+    if template == 1 and len(chunk) >= 3:
+        # Image 2 style: small left lead / HUGE hero / small right tail
+        top_part = " ".join(_clean_display_word(w["word"]) for w in chunk[:hero_idx])
+        tail_part = " ".join(_clean_display_word(w["word"]) for w in chunk[hero_idx + 1 :])
+        fg = (
+            f"{{\\fn{sans_font}\\fs54\\b1\\i0\\fsp-2\\1c{white_hex}}}{top_part}          \\N"
+            f"{{\\fn{sans_font}\\fs{hero_fs}\\b1\\i0\\fsp-4\\1c{white_hex}}}{hero_word}\\N"
+            f"{{\\fn{sans_font}\\fs52\\b1\\i0\\fsp-2\\1c{white_hex}}}              {tail_part}"
+        )
+        sh = (
+            f"{{\\fn{sans_font}\\fs54\\b1\\i0\\fsp-2}}{top_part}          \\N"
+            f"{{\\fn{sans_font}\\fs{hero_fs}\\b1\\i0\\fsp-4}}{hero_word}\\N"
+            f"{{\\fn{sans_font}\\fs52\\b1\\i0\\fsp-2}}              {tail_part}"
+        )
+        return fg, sh, 1
+
+    # Image 1 & 4 style: small tight lead above HUGE bold white sans hero
+    others = [_clean_display_word(w["word"]) for idx, w in enumerate(chunk) if idx != hero_idx]
+    lead_part = " ".join(others).strip()
+    if lead_part:
+        # Match Image 4 ("Be more" / "tolerant") clean capitalization on first word occasionally
+        if chunk_idx % 2 == 0 and lead_part[0].isascii():
+            lead_disp = lead_part[0].upper() + lead_part[1:]
+        else:
+            lead_disp = lead_part
+        fg = (
+            f"{{\\fn{sans_font}\\fs58\\b1\\i0\\fsp-2\\1c{white_hex}}}{lead_disp}\\N"
+            f"{{\\fn{sans_font}\\fs{hero_fs}\\b1\\i0\\fsp-4\\1c{white_hex}}}{hero_word}"
+        )
+        sh = (
+            f"{{\\fn{sans_font}\\fs58\\b1\\i0\\fsp-2}}{lead_disp}\\N"
+            f"{{\\fn{sans_font}\\fs{hero_fs}\\b1\\i0\\fsp-4}}{hero_word}"
+        )
+    else:
+        fg = f"{{\\fn{sans_font}\\fs{hero_fs}\\b1\\i0\\fsp-4\\1c{white_hex}}}{hero_word}"
+        sh = f"{{\\fn{sans_font}\\fs{hero_fs}\\b1\\i0\\fsp-4}}{hero_word}"
+    return fg, sh, 0
 
 
 def generate_ass_subtitles(
@@ -89,27 +444,18 @@ def generate_ass_subtitles(
     settings: Settings,
     clip_offset_sec: float = 0.0,
 ) -> Path:
-    """Create a styled .ass file with active word highlighting in the lower-middle safe zone.
-
-    Args:
-        words: Word list with ``{"word": str, "start": float, "end": float}``.
-               Timestamps may be absolute (video time) if ``clip_offset_sec > 0``,
-               or already clip-relative when ``clip_offset_sec == 0.0``.
-        output_path: Destination .ass file path.
-        settings: Application Settings carrying font and color styling.
-        clip_offset_sec: Value subtracted from word start/end times to make them clip-relative.
-    """
+    """Create editorial stacked Hinglish/English .ass captions matching reference screenshots."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    highlight_color = _normalize_ass_color(settings.caption_highlight_color, "&H0000D4FF&")
-    primary_color = _normalize_ass_color(settings.caption_primary_color, "&H00FFFFFF&")
-    outline_color = _normalize_ass_color(settings.caption_outline_color, "&H00000000&")
-    font_name = settings.caption_font.replace(",", " ").strip() or "Montserrat ExtraBold"
-    font_size = int(settings.caption_font_size)
+    sans_font = "Montserrat"
+    serif_font = "Playfair Display"
+    white_hex = "&H00FFFFFF&"
+    red_hex = _normalize_ass_color(getattr(settings, "caption_accent_red", "&H001E1EFF&"), "&H001E1EFF&")
     play_x = int(settings.output_width)
     play_y = int(settings.output_height)
-    # Lower-middle safe zone (above Reels/Shorts bottom UI & caption bar)
-    margin_v = int(round(play_y * 0.22))
+    # Exact Image 4 sweet spot: center-chest (~54% down from top = y ~ 1050 on 1920px canvas)
+    pos_x = play_x // 2
+    pos_y = int(round(play_y * 0.545))
 
     header = f"""[Script Info]
 ScriptType: v4.00+
@@ -120,7 +466,8 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: ViralCap,{font_name},{font_size},{primary_color},{highlight_color},{outline_color},&H80000000&,-1,0,0,0,100,100,1,0,1,6,3,2,72,72,{margin_v},1
+Style: EditorialFG,{sans_font},96,{white_hex},{red_hex},&H00000000&,&H00000000&,-1,0,0,0,100,100,-2,0,1,0,0,5,54,54,0,1
+Style: EditorialShadow,{sans_font},96,&H00000000&,&H00000000&,&H00000000&,&H00000000&,-1,0,0,0,100,100,-2,0,1,0,0,5,54,54,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -132,48 +479,52 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if not w:
             continue
         start = max(0.0, float(item.get("start") or 0.0) - clip_offset_sec)
-        end = max(start + 0.05, float(item.get("end") or start + 0.1) - clip_offset_sec)
+        end = max(start + 0.06, float(item.get("end") or start + 0.14) - clip_offset_sec)
         rel_words.append({"word": w, "start": start, "end": end})
 
-    chunks = group_words_into_chunks(rel_words, words_per_line=settings.caption_words_per_line)
+    chunks = group_words_into_chunks(rel_words, words_per_line=3, pause_break_sec=0.42)
     events: list[str] = []
 
-    for chunk in chunks:
-        for active_idx, active_word in enumerate(chunk):
-            ev_start = active_word["start"]
-            if active_idx + 1 < len(chunk):
-                ev_end = max(active_word["end"], chunk[active_idx + 1]["start"])
-            else:
-                ev_end = active_word["end"] + 0.12
+    for chunk_idx, chunk in enumerate(chunks):
+        ev_start = chunk[0]["start"]
+        if chunk_idx + 1 < len(chunks):
+            ev_end = min(chunk[-1]["end"] + 0.22, chunks[chunk_idx + 1][0]["start"])
+        else:
+            ev_end = chunk[-1]["end"] + 0.30
+        if ev_end <= ev_start:
+            ev_end = ev_start + 0.25
 
-            # Guard against zero/negative duration events
-            if ev_end <= ev_start:
-                ev_end = ev_start + 0.08
+        hero_idx = _pick_hero_index(chunk)
+        fg_markup, sh_markup, template_id = _build_editorial_lines(
+            chunk=chunk,
+            chunk_idx=chunk_idx,
+            hero_idx=hero_idx,
+            sans_font=sans_font,
+            serif_font=serif_font,
+            red_hex=red_hex,
+            white_hex=white_hex,
+        )
 
-            # Prevent overlap with the start of the next word in chunk
-            if active_idx + 1 < len(chunk) and ev_end > chunk[active_idx + 1]["start"] > ev_start:
-                ev_end = chunk[active_idx + 1]["start"]
+        # Gentle vertical drift & crisp pop-in scale animation
+        y_shift = 0 if template_id != 2 else 18
+        anim_pos = f"\\an5\\pos({pos_x},{pos_y + y_shift})\\fad(85,55)\\fscx93\\fscy93\\t(0,115,\\fscx100\\fscy100)"
+        shadow_tags = f"{{{anim_pos}\\1c&H000000&\\1a&H62&\\blur14}}"
+        # Slight extra soft dark drop offset for depth on bright backgrounds
+        fg_tags = f"{{{anim_pos}}}"
 
-            rendered_parts: list[str] = []
-            for j, token_item in enumerate(chunk):
-                token_text = token_item["word"]
-                # Keep ASCII uppercase punchy without mangling Devanagari/Hindi glyphs
-                if token_text.isascii():
-                    token_text = token_text.upper()
-                if j == active_idx:
-                    rendered_parts.append(
-                        f"{{\\c{highlight_color}\\fscx108\\fscy108}}{token_text}{{\\c{primary_color}\\fscx100\\fscy100}}"
-                    )
-                else:
-                    rendered_parts.append(token_text)
-
-            dialogue_text = " ".join(rendered_parts)
-            events.append(
-                f"Dialogue: 0,{_format_ass_time(ev_start)},{_format_ass_time(ev_end)},ViralCap,,0,0,0,,{dialogue_text}"
-            )
+        start_ts = _format_ass_time(ev_start)
+        end_ts = _format_ass_time(ev_end)
+        # Layer 0: soft blurred shadow halo (replaces harsh black outline)
+        events.append(f"Dialogue: 0,{start_ts},{end_ts},EditorialShadow,,0,0,0,,{shadow_tags}{sh_markup}")
+        # Layer 1: crisp foreground mixed-scale typography
+        events.append(f"Dialogue: 1,{start_ts},{end_ts},EditorialFG,,0,0,0,,{fg_tags}{fg_markup}")
 
     full_content = header + "\n".join(events) + "\n"
-    # UTF-8 with BOM ensures libass cleanly renders Hindi/Devanagari on Windows & Linux
     output_path.write_text(full_content, encoding="utf-8-sig")
-    logger.info("Generated ASS captions: %s (%d events across %d chunks)", output_path.name, len(events), len(chunks))
+    logger.info(
+        "Generated editorial Hinglish ASS captions: %s (%d chunks, %d layered events)",
+        output_path.name,
+        len(chunks),
+        len(events),
+    )
     return output_path

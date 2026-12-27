@@ -112,27 +112,41 @@ def compute_rank_score(
     like_count: int,
     upload_date: str | None,
 ) -> float:
-    """Rank candidate videos by views (0-45) + like ratio (0-30) + recency (0-25)."""
+    """Rank candidates favoring latest trending hits: recency (0-42) + views (0-35) + like ratio (0-23)."""
     views = max(int(view_count or 0), 0)
     likes = max(int(like_count or 0), 0)
 
+    # Views component: log10 scale
     if views > 0:
-        views_score = min(45.0, max(0.0, (math.log10(views) / 7.0) * 45.0))
+        views_score = min(35.0, max(0.0, (math.log10(views) / 7.0) * 35.0))
     else:
         views_score = 0.0
 
+    # Like ratio component
     if views >= 100 and likes > 0:
         like_ratio = min(likes / views, 0.12)
-        like_score = min(30.0, (like_ratio / 0.06) * 30.0)
+        like_score = min(23.0, (like_ratio / 0.06) * 23.0)
     elif likes > 0:
-        like_score = 10.0
-    else:
         like_score = 8.0
+    else:
+        like_score = 6.0
 
+    # Strong recency boost: last 30d ~40+, last 90d ~32+, last 180d ~23+, >2yr drops low
     age_days = _parse_upload_age_days(upload_date)
-    recency_score = 25.0 * math.exp(-age_days / 180.0)
+    recency_score = 42.0 * math.exp(-age_days / 150.0)
 
     return round(views_score + like_score + recency_score, 2)
+
+
+_CELEBRITY_MOTIVATION_BOOST_WORDS = (
+    "ranveer", "shamani", "sandeep", "maheshwari", "srk", "shah rukh", "virat", "kohli",
+    "dhoni", "hrithik", "roshan", "salman", "aamir", "akshay", "ranbir", "kapoor",
+    "amitabh", "bachchan", "nawazuddin", "pankaj tripathi", "vicky kaushal", "rajkummar",
+    "sonu sood", "anil kapoor", "suniel shetty", "rohit sharma", "neeraj chopra",
+    "rattan tata", "ratan tata", "apj", "kalam", "vivek bindra", "gopal das", "sadguru",
+    "celebrity", "actor", "superstar", "motivation", "motivational", "discipline", "mindset",
+    "consistency", "success", "speech", "podcast", "interview", "life lesson", "advice", "focus",
+)
 
 
 def filter_and_rank_candidates(
@@ -167,6 +181,18 @@ def filter_and_rank_candidates(
         if not _is_speech_candidate(title) and entry.get("_allow_noise") is not True:
             continue
 
+        views = int(entry.get("view_count") or 0)
+        likes = int(entry.get("like_count") or 0)
+        upload_date = str(entry.get("upload_date") or "").strip()
+        age_days = _parse_upload_age_days(upload_date)
+        title_l = title.lower()
+        has_celeb_or_motivation = any(kw in title_l for kw in _CELEBRITY_MOTIVATION_BOOST_WORDS)
+
+        # Skip old videos (>18 months) unless they are mega-viral celebrity motivation talks (>=2M views)
+        if upload_date and age_days > 540 and not (views >= 2_000_000 and has_celeb_or_motivation):
+            logger.debug("Skipping older video %s (age=%dd, views=%d)", vid, int(age_days), views)
+            continue
+
         channel_name = str(
             entry.get("channel") or entry.get("uploader") or entry.get("uploader_id") or "Unknown Creator"
         ).strip()
@@ -180,16 +206,12 @@ def filter_and_rank_candidates(
         elif not url.startswith("http") and provider == "youtube":
             url = f"https://www.youtube.com/watch?v={vid}"
 
-        views = int(entry.get("view_count") or 0)
-        likes = int(entry.get("like_count") or 0)
-        upload_date = str(entry.get("upload_date") or "").strip()
         query = str(entry.get("_source_query") or "").strip()
-
         rank_score = compute_rank_score(views, likes, upload_date)
-        # Prefer Hindi/motivational/podcast matches slightly when ranking
-        title_l = title.lower()
-        if any(kw in title_l for kw in ("motivation", "motivational", "podcast", "speech", "hindi", "discipline", "mindset", "success", "life", "self improvement")):
-            rank_score = round(rank_score + 8.0, 2)
+        # Boost trending celebrity motivation / podcast titles
+        matched_boosts = sum(1 for kw in _CELEBRITY_MOTIVATION_BOOST_WORDS if kw in title_l)
+        if matched_boosts:
+            rank_score = round(rank_score + min(18.0, 5.0 * matched_boosts), 2)
 
         scored.append(
             DiscoveredVideo(

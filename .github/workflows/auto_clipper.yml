@@ -24,6 +24,10 @@ on:
         required: false
         type: boolean
         default: false
+      max_total_clips:
+        description: "Optional max total clips across all videos in this run (e.g. 5)"
+        required: false
+        default: ""
 
   # Uncomment the schedule below AFTER testing delivery to your Telegram Group:
   # schedule:
@@ -53,10 +57,29 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install FFmpeg & Devanagari fonts
+      - name: Install FFmpeg & Editorial Fonts (Montserrat + Playfair Display)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core
+          sudo apt-get install -y --no-install-recommends ffmpeg fontconfig fonts-liberation fonts-dejavu-core
+          sudo mkdir -p /usr/local/share/fonts/editorial
+          # Download exact Google Fonts static/variable TTFs matching reference caption aesthetic
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf" \
+            -o /tmp/Montserrat.ttf && sudo mv /tmp/Montserrat.ttf /usr/local/share/fonts/editorial/ || true
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat-Italic%5Bwght%5D.ttf" \
+            -o /tmp/Montserrat-Italic.ttf && sudo mv /tmp/Montserrat-Italic.ttf /usr/local/share/fonts/editorial/ || true
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay-Italic%5Bwght%5D.ttf" \
+            -o /tmp/PlayfairDisplay-Italic.ttf && sudo mv /tmp/PlayfairDisplay-Italic.ttf /usr/local/share/fonts/editorial/ || true
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf" \
+            -o /tmp/PlayfairDisplay.ttf && sudo mv /tmp/PlayfairDisplay.ttf /usr/local/share/fonts/editorial/ || true
+          # Also grab static bold Montserrat & bold-italic Playfair Display for reliable libass weight matching
+          curl -fsSL "https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-ExtraBold.ttf" \
+            -o /tmp/Montserrat-ExtraBold.ttf && sudo mv /tmp/Montserrat-ExtraBold.ttf /usr/local/share/fonts/editorial/ || true
+          curl -fsSL "https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-Bold.ttf" \
+            -o /tmp/Montserrat-Bold.ttf && sudo mv /tmp/Montserrat-Bold.ttf /usr/local/share/fonts/editorial/ || true
+          curl -fsSL "https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-BoldItalic.ttf" \
+            -o /tmp/Montserrat-BoldItalic.ttf && sudo mv /tmp/Montserrat-BoldItalic.ttf /usr/local/share/fonts/editorial/ || true
+          sudo fc-cache -fv | tail -n 10
+          fc-list | grep -iE "montserrat|playfair" | head -n 20 || true
 
       - name: Setup Deno (JavaScript runtime required by yt-dlp)
         uses: denoland/setup-deno@v2
@@ -80,7 +103,7 @@ jobs:
           # Optional: Full Netscape cookies.txt exported for youtube.com (secondary account recommended)
           YOUTUBE_COOKIES_TXT: ${{ secrets.YOUTUBE_COOKIES_TXT }}
           CUSTOM_VIDEO_PROVIDERS: ${{ vars.CLIPPER_VIDEO_PROVIDERS }}
-          NICHE_QUERIES: ${{ vars.CLIPPER_NICHE_QUERIES || 'hindi motivation podcast,motivational speech hindi,self improvement podcast hindi' }}
+          NICHE_QUERIES: ${{ vars.CLIPPER_NICHE_QUERIES || 'raj shamani podcast celebrity motivation 2026,ranveer show hindi celebrity motivation 2026,celebrity motivational speech hindi 2026,virat kohli srk ms dhoni motivation speech' }}
           WHISPER_MODEL: ${{ vars.CLIPPER_WHISPER_MODEL || 'base' }}
           USE_OLLAMA: "false"
           CLEANUP_AFTER_SEND: "true"
@@ -88,6 +111,7 @@ jobs:
           INPUT_VIDEO_URL: ${{ github.event.inputs.video_url }}
           INPUT_VIDEOS: ${{ github.event.inputs.videos || '1' }}
           INPUT_CLIPS: ${{ github.event.inputs.clips || '3' }}
+          INPUT_MAX_TOTAL: ${{ github.event.inputs.max_total_clips }}
         run: |
           if [ -n "$YOUTUBE_COOKIES_TXT" ]; then
             COOKIES_PATH="${{ runner.temp }}/youtube_cookies.txt"
@@ -121,6 +145,9 @@ jobs:
             ARGS+=("--videos" "$INPUT_VIDEOS")
           fi
           ARGS+=("--clips" "$INPUT_CLIPS")
+          if [ -n "$INPUT_MAX_TOTAL" ]; then
+            ARGS+=("--max-total-clips" "$INPUT_MAX_TOTAL")
+          fi
           python main.py "${ARGS[@]}"
 
       - name: Cleanup temporary YouTube cookies file

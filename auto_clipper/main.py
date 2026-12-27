@@ -272,6 +272,7 @@ def run_discovery_pipeline(
     progress_callback: Callable[[str], None] | None = None,
     notify_telegram: bool = True,
     target_chat_id: str | None = None,
+    max_total_clips: int | None = None,
 ) -> list[dict[str, Any]]:
     """Discover trending niche videos via yt-dlp and process each end-to-end."""
     target_videos = video_count if video_count is not None else settings.daily_video_count
@@ -293,15 +294,22 @@ def run_discovery_pipeline(
             )
 
     results: list[dict[str, Any]] = []
+    sent_so_far = 0
     for idx, video in enumerate(discovered, start=1):
-        logger.info("Processing discovered video %d/%d: %s", idx, len(discovered), video.title)
+        per_video_limit = clip_count if clip_count is not None else settings.clips_per_video
+        if max_total_clips is not None:
+            remaining = max_total_clips - sent_so_far
+            if remaining <= 0:
+                break
+            per_video_limit = min(per_video_limit, remaining)
+        logger.info("Processing discovered video %d/%d: %s (target clips=%d)", idx, len(discovered), video.title, per_video_limit)
         if progress_callback is not None:
             progress_callback(f"Processing video {idx}/{len(discovered)}: {video.title}")
         res = process_single_video(
             video_url=video.url,
             settings=settings,
             dry_run=dry_run,
-            clip_count=clip_count,
+            clip_count=per_video_limit,
             progress_callback=progress_callback,
             notify_telegram=notify_telegram,
             target_chat_id=target_chat_id,
@@ -309,6 +317,7 @@ def run_discovery_pipeline(
             record_state=not dry_run,
         )
         results.append(res)
+        sent_so_far += int(res.get("clips_sent", 0))
 
     return results
 
@@ -345,6 +354,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=int,
         default=None,
         help="Override max clip duration in seconds (min duration adjusts automatically if needed).",
+    )
+    parser.add_argument(
+        "--max-total-clips",
+        type=int,
+        default=None,
+        help="Stop after delivering this many total clips across all videos in the run.",
     )
     return parser.parse_args(argv)
 
@@ -397,6 +412,7 @@ def main(argv: list[str] | None = None) -> int:
         video_count=args.videos,
         clip_count=args.clips,
         notify_telegram=not args.dry_run,
+        max_total_clips=args.max_total_clips,
     )
     total_sent = sum(int(r.get("clips_sent", 0)) for r in results)
     logger.info("Pipeline run finished: %d videos handled, %d clips sent to Telegram.", len(results), total_sent)
