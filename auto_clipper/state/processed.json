@@ -23,8 +23,24 @@
       "clips_sent": 2,
       "status": "completed",
       "processed_at": "2026-12-27T10:41:41.293263+00:00"
+    },
+    "QlFQTil6aOk": {
+      "title": "MAKE 2027 YOUR COMEBACK YEAR  | Raj shamani",
+      "channel_name": "Think with shamani",
+      "url": "https://www.youtube.com/watch?v=QlFQTil6aOk",
+      "clips_sent": 3,
+      "status": "completed",
+      "processed_at": "2026-12-27T11:08:07.346872+00:00"
+    },
+    "9XGekkdAIrk": {
+      "title": "BEST MOTIVATIONAL VIDEOS COMPILATION - Sandeep Maheshwari (Hindi)",
+      "channel_name": "Sandeep Maheshwari",
+      "url": "https://www.youtube.com/watch?v=9XGekkdAIrk",
+      "clips_sent": 2,
+      "status": "completed",
+      "processed_at": "2026-12-27T11:10:53.616190+00:00"
     }
   },
-  "total_clips_sent": 4,
-  "last_run_at": "2026-12-27T10:41:41.293263+00:00"
+  "total_clips_sent": 9,
+  "last_run_at": "2026-12-27T11:10:53.616190+00:00"
 }
