@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-27T05:35:24Z",
+  "updated_at": "2026-12-27T13:04:14Z",
   "source": "youtube_public_live",
   "totals": {
-    "subscribers": 403,
-    "channel_views": 13566,
-    "youtube_videos": 177,
-    "tracked_videos": 88,
-    "total_likes": 64,
+    "subscribers": 405,
+    "channel_views": 16605,
+    "youtube_videos": 179,
+    "tracked_videos": 92,
+    "total_likes": 131,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 1903,
+      "view_count": 3355,
       "video_count": 18,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
-      "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 1903,
-      "tracked_likes": 2
+      "api_note": "HTTP 400",
+      "tracked_views": 3355,
+      "tracked_likes": 11
     },
     "channel2": {
       "key": "channel2",
@@ -42,15 +42,15 @@
       "subscriber_count": 0,
       "subscriber_text": "0",
       "hidden_subscribers": false,
-      "view_count": 1406,
+      "view_count": 2782,
       "video_count": 1,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 1406,
-      "tracked_likes": 0
+      "tracked_views": 2782,
+      "tracked_likes": 21
     },
     "channel3": {
       "key": "channel3",
@@ -63,14 +63,14 @@
       "subscriber_count": 260,
       "subscriber_text": "260",
       "hidden_subscribers": false,
-      "view_count": 279,
-      "video_count": 104,
+      "view_count": 333,
+      "video_count": 106,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 279,
+      "tracked_views": 333,
       "tracked_likes": 0
     },
     "autotube-flow": {
@@ -81,18 +81,18 @@
       "url": "https://www.youtube.com/@motionwithvision",
       "avatar": "https://yt3.googleusercontent.com/yjVYzZ7FiwpFaqt4Hspb2q-4VU5YlMzlM6Ks9qm1EcF-yU3xh7ny9177lX160frvLGYHQB7t-A=s900-c-k-c0x00ffffff-no-rj",
       "repo": "hemrajfamda/autotube-flow",
-      "subscriber_count": 37,
-      "subscriber_text": "37",
+      "subscriber_count": 39,
+      "subscriber_text": "39",
       "hidden_subscribers": false,
-      "view_count": 9978,
+      "view_count": 10135,
       "video_count": 54,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP Error 403: Forbidden",
-      "tracked_views": 9978,
-      "tracked_likes": 62
+      "tracked_views": 10135,
+      "tracked_likes": 99
     }
   },
   "videos": {
@@ -139,11 +139,11 @@
     "RDfCkC9AmjI": {
       "video_id": "RDfCkC9AmjI",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Artificial Waterfall: चीन की इमारत से गिरता 108m झरना! #shorts #china #engineering",
+      "published_at": "2026-12-21T03:02:33",
       "thumbnail": "https://i.ytimg.com/vi/RDfCkC9AmjI/mqdefault.jpg",
       "views": 201,
-      "likes": 0,
+      "likes": 3,
       "comments": 0
     },
     "p9uDy0fwORk": {
@@ -162,7 +162,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/yzsIdmy-oyU/mqdefault.jpg",
-      "views": 867,
+      "views": 869,
       "likes": 0,
       "comments": 0
     },
@@ -179,11 +179,11 @@
     "Z-rncXlhoBY": {
       "video_id": "Z-rncXlhoBY",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
+      "published_at": "2026-12-22T10:16:38",
       "thumbnail": "https://i.ytimg.com/vi/Z-rncXlhoBY/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1071,
+      "likes": 8,
       "comments": 0
     },
     "G1cb_Xgxgu4": {
@@ -199,8 +199,8 @@
     "HudFanZqGdo": {
       "video_id": "HudFanZqGdo",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "Title ram",
+      "published_at": "2026-12-22T10:16:56",
       "thumbnail": "https://i.ytimg.com/vi/HudFanZqGdo/mqdefault.jpg",
       "views": 6,
       "likes": 0,
@@ -209,11 +209,11 @@
     "YyNydZDo9Fg": {
       "video_id": "YyNydZDo9Fg",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
-      "published_at": "2026-12-23T01:30:58",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/YyNydZDo9Fg/mqdefault.jpg",
       "views": 7,
-      "likes": 1,
+      "likes": 0,
       "comments": 0
     },
     "nSHOR0yl3n4": {
@@ -249,8 +249,8 @@
     "pis_swbo8uo": {
       "video_id": "pis_swbo8uo",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "What If The Moon Disappeared | चाँद गायब हो जाए तो क्या होगा? #shorts #moon #space",
-      "published_at": "2026-12-24T04:31:29",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/pis_swbo8uo/mqdefault.jpg",
       "views": 3,
       "likes": 0,
@@ -259,11 +259,11 @@
     "8IMPu58S3kg": {
       "video_id": "8IMPu58S3kg",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "Video 1: Brahmaputra Underwater Tunnel",
+      "published_at": "2026-12-23T01:31:28",
       "thumbnail": "https://i.ytimg.com/vi/8IMPu58S3kg/mqdefault.jpg",
       "views": 6,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "oC4PqRQu-XU": {
@@ -282,7 +282,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/LZ8YhahmNxU/mqdefault.jpg",
-      "views": 58,
+      "views": 61,
       "likes": 0,
       "comments": 0
     },
@@ -292,7 +292,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/7Vdz8eG44DI/mqdefault.jpg",
-      "views": 136,
+      "views": 159,
       "likes": 0,
       "comments": 0
     },
@@ -302,7 +302,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/-PAn4ZR0TwE/mqdefault.jpg",
-      "views": 40,
+      "views": 49,
       "likes": 0,
       "comments": 0
     },
@@ -312,7 +312,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/f6BxBSv4aB4/mqdefault.jpg",
-      "views": 177,
+      "views": 191,
       "likes": 0,
       "comments": 0
     },
@@ -322,7 +322,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/9OKsuQa7Czk/mqdefault.jpg",
-      "views": 172,
+      "views": 174,
       "likes": 0,
       "comments": 0
     },
@@ -352,7 +352,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/DiY6rzOy_K4/mqdefault.jpg",
-      "views": 20,
+      "views": 21,
       "likes": 0,
       "comments": 0
     },
@@ -372,7 +372,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/QcOUFC4nN8w/mqdefault.jpg",
-      "views": 18,
+      "views": 19,
       "likes": 0,
       "comments": 0
     },
@@ -422,7 +422,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/UdUmWRRNPSA/mqdefault.jpg",
-      "views": 175,
+      "views": 221,
       "likes": 0,
       "comments": 0
     },
@@ -462,7 +462,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/bM1tXAY2rRw/mqdefault.jpg",
-      "views": 0,
+      "views": 1,
       "likes": 0,
       "comments": 0
     },
@@ -472,7 +472,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/UCXZNNye-so/mqdefault.jpg",
-      "views": 63,
+      "views": 79,
       "likes": 0,
       "comments": 0
     },
@@ -489,20 +489,30 @@
     "Fgg6gnc5ns8": {
       "video_id": "Fgg6gnc5ns8",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "Why Sharp Stones Are Used Under Railway Tracks! #shorts #railways #engineering",
+      "published_at": "2026-12-26T04:31:36",
       "thumbnail": "https://i.ytimg.com/vi/Fgg6gnc5ns8/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1265,
+      "likes": 19,
       "comments": 0
     },
     "wYN8jmAKki0": {
       "video_id": "wYN8jmAKki0",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "Gol Gumbaz Whispering Gallery Secret | बिना माइक ध्वनि का जादू! #shorts #india #architecture",
+      "published_at": "2026-12-26T19:31:34",
+      "thumbnail": "https://i.ytimg.com/vi/wYN8jmAKki0/mqdefault.jpg",
+      "views": 16,
+      "likes": 1,
+      "comments": 0
+    },
+    "_p3OGbKWWYI": {
+      "video_id": "_p3OGbKWWYI",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
       "title": "",
       "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/wYN8jmAKki0/mqdefault.jpg",
-      "views": 6,
+      "thumbnail": "https://i.ytimg.com/vi/_p3OGbKWWYI/mqdefault.jpg",
+      "views": 79,
       "likes": 0,
       "comments": 0
     },
@@ -512,7 +522,17 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/AejNx-7rSEA/mqdefault.jpg",
-      "views": 28,
+      "views": 29,
+      "likes": 0,
+      "comments": 0
+    },
+    "a7Y144gFGvE": {
+      "video_id": "a7Y144gFGvE",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/a7Y144gFGvE/mqdefault.jpg",
+      "views": 0,
       "likes": 0,
       "comments": 0
     },
@@ -526,14 +546,34 @@
       "likes": 0,
       "comments": 0
     },
+    "et1KF1E1eoU": {
+      "video_id": "et1KF1E1eoU",
+      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/et1KF1E1eoU/mqdefault.jpg",
+      "views": 6,
+      "likes": 0,
+      "comments": 0
+    },
+    "2ub8dtth8TY": {
+      "video_id": "2ub8dtth8TY",
+      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     "CzFX_FhRRvg": {
       "video_id": "CzFX_FhRRvg",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Delhi-Dehradun Expressway: जानवरों के लिए हवा में बना 12 km हाईवे! #Shorts #India",
-      "published_at": "2026-12-26T19:31:40",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/CzFX_FhRRvg/mqdefault.jpg",
-      "views": 35,
-      "likes": 1,
+      "views": 367,
+      "likes": 0,
       "comments": 0
     },
     "n2DFcRbZqrE": {
@@ -542,7 +582,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/n2DFcRbZqrE/mqdefault.jpg",
-      "views": 254,
+      "views": 264,
       "likes": 0,
       "comments": 0
     },
@@ -552,7 +592,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/T3XgTY5T0l8/mqdefault.jpg",
-      "views": 318,
+      "views": 356,
       "likes": 0,
       "comments": 0
     },
@@ -562,18 +602,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/qNEVgEGqSAo/mqdefault.jpg",
-      "views": 265,
+      "views": 272,
       "likes": 0,
       "comments": 0
     },
     "0wjYv_1M-Tw": {
       "video_id": "0wjYv_1M-Tw",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Stronger In 2027 | Health &amp; Fitness Motivation #Fitness2027 #NewYear2027 #GymMotivation",
+      "published_at": "2026-12-26T08:39:45",
       "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
-      "views": 295,
-      "likes": 0,
+      "views": 427,
+      "likes": 12,
       "comments": 0
     },
     "FB4SZzsV1pw": {
@@ -582,7 +622,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/FB4SZzsV1pw/mqdefault.jpg",
-      "views": 73,
+      "views": 174,
       "likes": 0,
       "comments": 0
     },
@@ -592,7 +632,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/eFzU7bjI7SQ/mqdefault.jpg",
-      "views": 122,
+      "views": 124,
       "likes": 0,
       "comments": 0
     },
@@ -639,11 +679,11 @@
     "f7fjaDmUlQ8": {
       "video_id": "f7fjaDmUlQ8",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The 80/20 Rule Explained Visually: Why 20% Of Your Effort Drives 80% Results 🎯⚡ #shorts #productivi",
-      "published_at": "2026-12-13T19:53:41",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/f7fjaDmUlQ8/mqdefault.jpg",
       "views": 144,
-      "likes": 7,
+      "likes": 0,
       "comments": 0
     },
     "COhGKnBnZbM": {
@@ -679,21 +719,21 @@
     "e8wwDV4BodI": {
       "video_id": "e8wwDV4BodI",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Why 1 Hour Of Deep Focus Beats 5 Hours Of Distraction 🔒⚡ #shorts #focus",
-      "published_at": "2026-12-15T01:33:30",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/e8wwDV4BodI/mqdefault.jpg",
       "views": 225,
-      "likes": 5,
+      "likes": 0,
       "comments": 0
     },
     "CzwRW7HKtpQ": {
       "video_id": "CzwRW7HKtpQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Action Taker vs Perfectionist: Why Launching Now Beats Waiting Forever 🚀⚡ #shorts #motivation",
+      "published_at": "2026-12-15T05:33:48",
       "thumbnail": "https://i.ytimg.com/vi/CzwRW7HKtpQ/mqdefault.jpg",
       "views": 203,
-      "likes": 0,
+      "likes": 4,
       "comments": 0
     },
     "03a3fjQWMEs": {
@@ -739,21 +779,21 @@
     "T1fQDeJhgX8": {
       "video_id": "T1fQDeJhgX8",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "How To Learn Anything 10x Faster Using The Feynman Technique 🧠⚡ #shorts #learning",
+      "published_at": "2026-12-16T19:33:32",
       "thumbnail": "https://i.ytimg.com/vi/T1fQDeJhgX8/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1066,
+      "likes": 27,
       "comments": 0
     },
     "bwIsJr_22JE": {
       "video_id": "bwIsJr_22JE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "video 3 stronger than yesterday",
+      "published_at": "2026-12-17T01:33:33",
       "thumbnail": "https://i.ytimg.com/vi/bwIsJr_22JE/mqdefault.jpg",
       "views": 106,
-      "likes": 0,
+      "likes": 6,
       "comments": 0
     },
     "68OZ1beinjo": {
@@ -779,11 +819,11 @@
     "-6QAaBBExJ0": {
       "video_id": "-6QAaBBExJ0",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "stadium motivation short #shorts",
-      "published_at": "2026-12-18T01:34:45",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/-6QAaBBExJ0/mqdefault.jpg",
-      "views": 1204,
-      "likes": 24,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "7XBRP0bITkc": {
@@ -829,11 +869,11 @@
     "WKsoHwAnxno": {
       "video_id": "WKsoHwAnxno",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The Bridge Of Courage | Walk Across Your Fear #Motivation #Shorts #Animation",
-      "published_at": "2026-12-20T01:33:53",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/WKsoHwAnxno/mqdefault.jpg",
-      "views": 100,
-      "likes": 3,
+      "views": 101,
+      "likes": 0,
       "comments": 0
     },
     "igkQSzlXZsQ": {
@@ -842,7 +882,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/igkQSzlXZsQ/mqdefault.jpg",
-      "views": 496,
+      "views": 497,
       "likes": 0,
       "comments": 0
     },
@@ -869,11 +909,11 @@
     "FU6CGA4Ub4k": {
       "video_id": "FU6CGA4Ub4k",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The Mountain Within | Every Step Upward Counts #Motivation #Shorts #Animation",
-      "published_at": "2026-12-21T05:33:13",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/FU6CGA4Ub4k/mqdefault.jpg",
       "views": 56,
-      "likes": 2,
+      "likes": 0,
       "comments": 0
     },
     "XISno4ffhHk": {
@@ -959,33 +999,53 @@
     "bYjqtYETrjE": {
       "video_id": "bYjqtYETrjE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Make Your Future Self Proud #Motivation #Shorts #Animation",
+      "published_at": "2026-12-24T05:32:46",
       "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
-      "views": 723,
-      "likes": 0,
+      "views": 724,
+      "likes": 25,
       "comments": 0
     },
     "lcJVRL2y6vw": {
       "video_id": "lcJVRL2y6vw",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Fall Seven, Rise Eight | Unbreakable #Motivation #Shorts #Animation",
+      "published_at": "2026-12-24T19:33:10",
       "thumbnail": "https://i.ytimg.com/vi/lcJVRL2y6vw/mqdefault.jpg",
-      "views": 206,
-      "likes": 0,
+      "views": 208,
+      "likes": 4,
       "comments": 0
     }
   },
   "top_videos": [
     {
-      "video_id": "-6QAaBBExJ0",
+      "video_id": "Fgg6gnc5ns8",
+      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
+      "title": "Why Sharp Stones Are Used Under Railway Tracks! #shorts #railways #engineering",
+      "published_at": "2026-12-26T04:31:36",
+      "thumbnail": "https://i.ytimg.com/vi/Fgg6gnc5ns8/mqdefault.jpg",
+      "views": 1265,
+      "likes": 19,
+      "comments": 0
+    },
+    {
+      "video_id": "Z-rncXlhoBY",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
+      "published_at": "2026-12-22T10:16:38",
+      "thumbnail": "https://i.ytimg.com/vi/Z-rncXlhoBY/mqdefault.jpg",
+      "views": 1071,
+      "likes": 8,
+      "comments": 0
+    },
+    {
+      "video_id": "T1fQDeJhgX8",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "stadium motivation short #shorts",
-      "published_at": "2026-12-18T01:34:45",
-      "thumbnail": "https://i.ytimg.com/vi/-6QAaBBExJ0/mqdefault.jpg",
-      "views": 1204,
-      "likes": 24,
+      "title": "How To Learn Anything 10x Faster Using The Feynman Technique 🧠⚡ #shorts #learning",
+      "published_at": "2026-12-16T19:33:32",
+      "thumbnail": "https://i.ytimg.com/vi/T1fQDeJhgX8/mqdefault.jpg",
+      "views": 1066,
+      "likes": 27,
       "comments": 0
     },
     {
@@ -994,7 +1054,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/yzsIdmy-oyU/mqdefault.jpg",
-      "views": 867,
+      "views": 869,
       "likes": 0,
       "comments": 0
     },
@@ -1011,11 +1071,11 @@
     {
       "video_id": "bYjqtYETrjE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Make Your Future Self Proud #Motivation #Shorts #Animation",
+      "published_at": "2026-12-24T05:32:46",
       "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
-      "views": 723,
-      "likes": 0,
+      "views": 724,
+      "likes": 25,
       "comments": 0
     },
     {
@@ -1054,7 +1114,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/igkQSzlXZsQ/mqdefault.jpg",
-      "views": 496,
+      "views": 497,
       "likes": 0,
       "comments": 0
     },
@@ -1069,38 +1129,18 @@
       "comments": 0
     },
     {
-      "video_id": "hB11r0Pwo00",
+      "video_id": "0wjYv_1M-Tw",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/hB11r0Pwo00/mqdefault.jpg",
-      "views": 424,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "gAMPjl0rokk",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/gAMPjl0rokk/mqdefault.jpg",
-      "views": 404,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "T3XgTY5T0l8",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/T3XgTY5T0l8/mqdefault.jpg",
-      "views": 318,
-      "likes": 0,
+      "title": "Stronger In 2027 | Health &amp; Fitness Motivation #Fitness2027 #NewYear2027 #GymMotivation",
+      "published_at": "2026-12-26T08:39:45",
+      "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
+      "views": 427,
+      "likes": 12,
       "comments": 0
     }
   ],
   "errors": [
-    "channel1: HTTP 403: Request had insufficient authentication scopes.",
+    "channel1: HTTP 400",
     "channel2: HTTP 403: Request had insufficient authentication scopes.",
     "channel3: HTTP 403: Request had insufficient authentication scopes.",
     "autotube-flow: HTTP Error 403: Forbidden",
