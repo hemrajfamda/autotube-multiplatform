@@ -55,8 +55,24 @@
       "clips_sent": 4,
       "status": "completed",
       "processed_at": "2026-12-27T16:16:01.589646+00:00"
+    },
+    "nuPDpuGeFps": {
+      "title": "Always Take CHALLENGES In Your Life | Best Motivational Speech in Hindi | Sonu Sharma",
+      "channel_name": "SONU SHARMA",
+      "url": "https://www.youtube.com/watch?v=nuPDpuGeFps",
+      "clips_sent": 2,
+      "status": "completed",
+      "processed_at": "2026-12-27T16:45:56.040529+00:00"
+    },
+    "tbnzAVRZ9Xc": {
+      "title": "WATCH THIS EVERYDAY AND CHANGE YOUR LIFE - Denzel Washington Motivational Speech",
+      "channel_name": "AlexKaltsMotivation",
+      "url": "https://www.youtube.com/watch?v=tbnzAVRZ9Xc",
+      "clips_sent": 2,
+      "status": "completed",
+      "processed_at": "2026-12-27T16:47:54.448817+00:00"
     }
   },
-  "total_clips_sent": 17,
-  "last_run_at": "2026-12-27T16:16:01.589646+00:00"
+  "total_clips_sent": 21,
+  "last_run_at": "2026-12-27T16:47:54.448817+00:00"
 }
