@@ -400,10 +400,15 @@ def render_clip(
     tracker_label = resolved_style
 
     if resolved_style in COMPOSITED_STYLES:
-        # Compute word-snapped full-screen cutaway windows when required
+        # Compute word-snapped full-screen cutaway / shutter / echo windows when required
         special_windows: list[tuple[float, float]] | None = None
         transition_times: list[float] | None = None
-        if resolved_style == "text_roll_broll":
+        if resolved_style in (
+            "text_roll_broll",
+            "constant_pressure_blur",
+            "shutter_dual_reveal",
+            "vanish_text_cinema",
+        ):
             special_windows = compute_text_roll_windows(clip.words, clip.start, clip.end)
             transition_times = [
                 t_edge
@@ -411,7 +416,7 @@ def render_clip(
                 for t_edge in (ws, we)
                 if 0.3 < t_edge < clip.duration - 0.3
             ]
-        elif resolved_style == "kinetic_highlight_box":
+        elif resolved_style in ("kinetic_highlight_box", "hud_tracker_shutter"):
             special_windows = compute_climax_window(clip.words, clip.start, clip.end)
             transition_times = [ws for ws, _ in special_windows if 0.3 < ws < clip.duration - 0.3]
 
@@ -447,6 +452,7 @@ def render_clip(
             sfx_wav=bed_path,
             crf=crf_used,
             text_roll_windows=special_windows,
+            words=clip.words,
         )
         if bed_path is not None and bed_path.exists():
             try:

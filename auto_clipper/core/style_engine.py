@@ -1,13 +1,18 @@
 """Zero-API-key multi-style visual compositor, auto style selector, and SFX generator.
 
-Implements 7 visual styles (100% free, local OpenCV + MediaPipe + NumPy SFX):
-  - STYLE_1: hud_tracker           (pure black strip, live MediaPipe #E11D2E HUD boxes + coords)
-  - STYLE_2: stage_cutout_rgb      (pure black cutout, red/cyan RGB rim glow, captions above head)
-  - STYLE_3: glow_podcast          (full-bleed dark podcast, heavy vignette, Ken Burns, red glow)
-  - STYLE_4: editorial_broll       (moody speaker + local procedural B-roll cutaways + script/serif)
-  - STYLE_5: text_roll_broll       (alternating speaker <-> full-screen kinetic text-roll B-roll)
-  - STYLE_6: cinematic_split_cut   (noir high-contrast + alternating 1.00x/1.10x shutter cuts + progress bar)
-  - STYLE_7: kinetic_highlight_box (punchy tight captions w/ crimson highlight box + blackout climax card)
+Implements 12 visual styles (100% free, local OpenCV + MediaPipe + Pillow + NumPy SFX):
+  - STYLE_1:  hud_tracker            (pure black strip, live MediaPipe #E11D2E HUD boxes + coords)
+  - STYLE_2:  stage_cutout_rgb       (pure black cutout, red/cyan RGB rim glow, captions above head)
+  - STYLE_3:  glow_podcast           (full-bleed dark podcast, heavy vignette, Ken Burns, red glow)
+  - STYLE_4:  editorial_broll        (moody speaker + local procedural B-roll cutaways + script/serif)
+  - STYLE_5:  text_roll_broll        (alternating speaker <-> full-screen kinetic text-roll B-roll)
+  - STYLE_6:  cinematic_split_cut    (noir high-contrast + alternating 1.00x/1.10x shutter cuts + progress bar)
+  - STYLE_7:  kinetic_highlight_box  (punchy tight captions w/ crimson highlight box + blackout climax card)
+  - STYLE_8:  constant_pressure_blur (halation frosted-glass knockout text over blurred speaker bokeh)
+  - STYLE_9:  shutter_dual_reveal    (two-box barndoor shutters opening/closing onto dark text voids)
+  - STYLE_10: sandwich_top_bottom    (center speaker video window + styled text ABOVE & BELOW video)
+  - STYLE_11: vanish_text_cinema     (speaker vanishes completely -> full-screen editorial text -> returns)
+  - STYLE_12: hud_tracker_shutter    (favorite HUD face-tracker + two-box opening + blurred echo card)
 """
 
 from __future__ import annotations
@@ -39,9 +44,23 @@ try:
 except ImportError:  # pragma: no cover
     mp = None  # type: ignore[assignment]
 
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:  # pragma: no cover
+    Image = None  # type: ignore[assignment]
+    ImageDraw = None  # type: ignore[assignment]
+    ImageFont = None  # type: ignore[assignment]
+
 STYLES_JSON_PATH = BASE_DIR / "prompts" / "styles.json"
 STYLE_ORDER = ("hud_tracker", "stage_cutout_rgb", "glow_podcast", "editorial_broll")
 SHOWCASE4_STYLES = ("hud_tracker", "text_roll_broll", "cinematic_split_cut", "kinetic_highlight_box")
+SHOWCASE5_STYLES = (
+    "constant_pressure_blur",
+    "shutter_dual_reveal",
+    "sandwich_top_bottom",
+    "vanish_text_cinema",
+    "hud_tracker_shutter",
+)
 COMPOSITED_STYLES = (
     "hud_tracker",
     "stage_cutout_rgb",
@@ -49,6 +68,11 @@ COMPOSITED_STYLES = (
     "text_roll_broll",
     "cinematic_split_cut",
     "kinetic_highlight_box",
+    "constant_pressure_blur",
+    "shutter_dual_reveal",
+    "sandwich_top_bottom",
+    "vanish_text_cinema",
+    "hud_tracker_shutter",
 )
 
 
@@ -282,6 +306,48 @@ def synthesize_style_audio_bed(
         for tt in (transition_times or []):
             _add_whoosh(bed, float(tt), sample_rate, amp=0.15, dur=0.36)
             _add_sub_hit(bed, float(tt), sample_rate, amp=0.19, dur=0.75, f_start=135.0, f_end=32.0)
+    elif style_id == "constant_pressure_blur":
+        # Barndoor opening slide + warm moody sub-drone + airy blur-halation whooshes on transitions
+        _add_whoosh(bed, 0.42, sample_rate, amp=0.13, dur=0.58)
+        drone = 0.036 * np.sin(2.0 * np.pi * 55.0 * t) + 0.022 * np.sin(2.0 * np.pi * 110.0 * t)
+        bed += drone * (0.6 + 0.4 * np.sin(2.0 * np.pi * 0.28 * t))
+        for tt in (transition_times or []):
+            _add_whoosh(bed, float(tt), sample_rate, amp=0.16, dur=0.42)
+            _add_sub_hit(bed, float(tt), sample_rate, amp=0.15, dur=0.55, f_start=110.0, f_end=36.0)
+    elif style_id == "shutter_dual_reveal":
+        # Heavy matte shutter opening whoosh + deep slams whenever dual boxes close/open
+        _add_whoosh(bed, 0.46, sample_rate, amp=0.15, dur=0.62)
+        drone = 0.032 * np.sin(2.0 * np.pi * 49.0 * t)
+        bed += drone * (0.55 + 0.45 * np.sin(2.0 * np.pi * 0.35 * t))
+        for tt in (transition_times or []):
+            _add_whoosh(bed, float(tt), sample_rate, amp=0.15, dur=0.38)
+            _add_sub_hit(bed, float(tt), sample_rate, amp=0.18, dur=0.52, f_start=128.0, f_end=33.0)
+    elif style_id == "sandwich_top_bottom":
+        # Clean soft documentary bed + gentle opening shutter air
+        _add_whoosh(bed, 0.38, sample_rate, amp=0.10, dur=0.48)
+        bed += 0.022 * np.sin(2.0 * np.pi * 65.41 * t)
+    elif style_id == "vanish_text_cinema":
+        # Moody tension pulse + crisp diagonal wipe whooshes & bass drops on every vanish cut
+        _add_whoosh(bed, 0.35, sample_rate, amp=0.12, dur=0.44)
+        drone = 0.034 * np.sin(2.0 * np.pi * 58.27 * t) + 0.020 * np.sin(2.0 * np.pi * 87.31 * t)
+        bed += drone * (0.65 + 0.35 * np.sin(2.0 * np.pi * 0.30 * t))
+        for tt in (transition_times or []):
+            _add_whoosh(bed, float(tt), sample_rate, amp=0.15, dur=0.32)
+            _add_sub_hit(bed, float(tt), sample_rate, amp=0.16, dur=0.46, f_start=118.0, f_end=35.0)
+    elif style_id == "hud_tracker_shutter":
+        # Barndoor shutter reveal + dark HUD synth drone + lock-on ticks + echo climax hit
+        _add_whoosh(bed, 0.48, sample_rate, amp=0.14, dur=0.60)
+        drone = 0.044 * np.sin(2.0 * np.pi * 55.0 * t) + 0.024 * np.sin(2.0 * np.pi * 82.41 * t)
+        bed += drone * (0.55 + 0.45 * np.sin(2.0 * np.pi * 0.45 * t))
+        for tick_t in np.arange(0.95, max(1.0, duration_sec - 2.6), 4.2):
+            i0 = int(tick_t * sample_rate)
+            seg_len = min(int(0.09 * sample_rate), n_samples - i0)
+            if seg_len > 0:
+                lt = np.linspace(0.0, seg_len / sample_rate, seg_len, endpoint=False, dtype=np.float32)
+                bed[i0 : i0 + seg_len] += 0.072 * np.sin(2.0 * np.pi * 1480.0 * lt) * np.exp(-lt * 38.0)
+        for tt in (transition_times or []):
+            _add_whoosh(bed, float(tt), sample_rate, amp=0.15, dur=0.38)
+            _add_sub_hit(bed, float(tt), sample_rate, amp=0.18, dur=0.72, f_start=132.0, f_end=32.0)
 
     # Gentle fade in/out to avoid clicks
     fade_len = min(int(0.35 * sample_rate), n_samples // 4)
@@ -448,9 +514,9 @@ def _make_text_roll_canvas(width: int, height: int, rel_t: float, variant: int, 
     sheen = cv2.resize(sheen_small, (width, height), interpolation=cv2.INTER_LINEAR)[:, :, None]
     canvas += sheen
 
-    # Fine monochrome film grain (half-res scaled up for speed)
-    rng = np.random.default_rng(int(rel_t * 18) + variant * 313)
-    grain_s = rng.integers(-6, 7, size=(height // 4, width // 4, 1), dtype=np.int16).astype(np.float32)
+    # Light crisp film grain (keeps MP4 size compact ~8-12 MB for Telegram while staying cinematic)
+    rng = np.random.default_rng(int(rel_t * 10) + variant * 313)
+    grain_s = rng.integers(-3, 4, size=(height // 4, width // 4, 1), dtype=np.int16).astype(np.float32)
     grain = cv2.resize(grain_s, (width, height), interpolation=cv2.INTER_NEAREST)
     if grain.ndim == 2:
         grain = grain[:, :, None]
@@ -485,11 +551,267 @@ def _apply_noir_grade(frame: Any) -> Any:
     """High-contrast moody noir grade with subtle cool shadows & retained skin tones."""
     f = frame.astype(np.float32)
     gray = (0.114 * f[:, :, 0] + 0.587 * f[:, :, 1] + 0.299 * f[:, :, 2])[:, :, None]
-    # Keep 58% saturation so skin tones & reds stay rich while background goes cinematic moody
     f = gray * 0.42 + f * 0.58
     f = (f - 122.0) * 1.18 + 114.0
-    f[:, :, 0] *= 1.03  # subtle cool shadow tint
+    f[:, :, 0] *= 1.03
     return np.clip(f, 0, 255).astype(np.uint8)
+
+
+_FONT_CACHE: dict[int, Any] = {}
+_FONT_PATH_CANDIDATES = (
+    "/usr/local/share/fonts/editorial/Montserrat-Black.ttf",
+    "/usr/local/share/fonts/editorial/ArchivoBlack.ttf",
+    "/usr/local/share/fonts/editorial/Montserrat-ExtraBold.ttf",
+    "/usr/local/share/fonts/editorial/Montserrat-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+)
+
+
+def _find_display_font(size: int) -> Any:
+    """Load wide ultra-bold display font via Pillow (Montserrat Black / Archivo Black fallback)."""
+    if ImageFont is None:
+        return None
+    if size in _FONT_CACHE:
+        return _FONT_CACHE[size]
+    for fp in _FONT_PATH_CANDIDATES:
+        if Path(fp).exists():
+            try:
+                fnt = ImageFont.truetype(fp, size=size)
+                _FONT_CACHE[size] = fnt
+                return fnt
+            except Exception:
+                continue
+    try:
+        fnt = ImageFont.load_default()
+        _FONT_CACHE[size] = fnt
+        return fnt
+    except Exception:
+        return None
+
+
+def _build_phrase_spans(
+    words: list[dict[str, Any]] | None,
+    clip_start: float,
+    clip_end: float,
+) -> list[tuple[float, float, list[str]]]:
+    """Group clip words into tight 2-line uppercase Hinglish spans for Pillow halation knockout cards."""
+    if not words:
+        return []
+    from core.captions import _escape_ass_text
+
+    rel: list[dict[str, Any]] = []
+    duration = max(1.0, clip_end - clip_start)
+    for item in words:
+        raw = _escape_ass_text(str(item.get("word") or "")).strip(".,;:!?\"'()[]{}")
+        if not raw:
+            continue
+        ws = max(0.0, float(item.get("start") or 0.0) - clip_start)
+        we = min(duration, max(ws + 0.08, float(item.get("end") or ws + 0.20) - clip_start))
+        rel.append({"word": raw.upper(), "start": ws, "end": we})
+
+    spans: list[tuple[float, float, list[str]]] = []
+    buf: list[dict[str, Any]] = []
+    for idx, w in enumerate(rel):
+        buf.append(w)
+        char_len = sum(len(x["word"]) for x in buf)
+        is_last = idx == len(rel) - 1
+        if len(buf) >= 2 or char_len >= 14 or is_last:
+            toks = [x["word"] for x in buf]
+            if len(toks) == 1:
+                lines = [toks[0]]
+            elif len(toks) == 2:
+                lines = [toks[0], toks[1]]
+            else:
+                # Balanced 2-line split (e.g. CONSTANT / PRESSURE feel)
+                lines = [" ".join(toks[:-1]), toks[-1]] if len(toks[-1]) >= len(toks[0]) else [toks[0], " ".join(toks[1:])]
+            ev_s = buf[0]["start"]
+            ev_e = (rel[idx + 1]["start"] if not is_last else duration)
+            spans.append((ev_s, max(ev_s + 0.18, ev_e), lines))
+            buf = []
+    return spans
+
+
+def _build_halation_mask_layers(
+    width: int,
+    height: int,
+    lines: list[str],
+) -> tuple[Any, Any, Any]:
+    """Render tight 2-line uppercase mask + warm outer bloom + soft dark shadow via Pillow."""
+    key_h, key_w = height, width
+    mask_img = Image.new("L", (key_w, key_h), 0)
+    draw = ImageDraw.Draw(mask_img)
+
+    # Auto-fit wide bold font so longest line occupies ~86% of screen width cleanly
+    longest = max((len(ln) for ln in lines), default=6)
+    max_target_w = int(key_w * 0.86)
+    fs = 190 if longest <= 8 else (148 if longest <= 12 else (118 if longest <= 16 else 92))
+    while fs > 58:
+        font = _find_display_font(fs)
+        if font is None:
+            break
+        max_w = max(draw.textbbox((0, 0), ln, font=font)[2] for ln in lines)
+        if max_w <= max_target_w:
+            break
+        fs -= 8
+
+    font = _find_display_font(fs)
+    line_heights: list[int] = []
+    line_widths: list[int] = []
+    for ln in lines:
+        bb = draw.textbbox((0, 0), ln, font=font)
+        line_widths.append(bb[2] - bb[0])
+        line_heights.append(max(int(fs * 0.88), bb[3] - bb[1]))
+
+    gap = -int(fs * 0.08)  # Tight cinematic leading matching CONSTANT / PRESSURE
+    total_h = sum(line_heights) + gap * max(0, len(lines) - 1)
+    y_cursor = (key_h - total_h) // 2
+    for idx, ln in enumerate(lines):
+        x_pos = (key_w - line_widths[idx]) // 2
+        draw.text((x_pos, y_cursor), ln, fill=255, font=font)
+        y_cursor += line_heights[idx] + gap
+
+    mask = np.asarray(mask_img, dtype=np.float32) / 255.0
+    bloom = cv2.GaussianBlur(mask, (45, 45), 0)
+    shadow = cv2.GaussianBlur(mask, (31, 31), 0)
+    return mask, bloom, shadow
+
+
+def _apply_halation_knockout(
+    sharp_frame: Any,
+    phrase_lines: list[str],
+    cache: dict[tuple[str, ...], tuple[Any, Any, Any]],
+) -> Any:
+    """Apply CONSTANT PRESSURE look: heavy bokeh blur + dark vignette + glowing video-filled uppercase letters."""
+    h, w = sharp_frame.shape[:2]
+    # Silky trailer bokeh blur (downscale 1/4 -> blur -> upscale is fast AND ultra-creamy)
+    small = cv2.resize(sharp_frame, (max(2, w // 4), max(2, h // 4)), interpolation=cv2.INTER_AREA)
+    small_blur = cv2.GaussianBlur(small, (31, 31), 0)
+    bokeh = cv2.resize(small_blur, (w, h), interpolation=cv2.INTER_LINEAR).astype(np.float32)
+
+    # Dark moody left/edge vignette matching user's reference frame
+    yy, xx = np.ogrid[:h, :w]
+    left_grad = np.clip((xx / max(w, 1)) * 1.15 + 0.12, 0.16, 1.0).astype(np.float32)
+    radial = np.clip(1.0 - (((xx - w * 0.62) / (w * 0.72)) ** 2 + ((yy - h * 0.50) / (h * 0.62)) ** 2) * 0.55, 0.22, 1.0).astype(np.float32)
+    bg = bokeh * (0.48 * left_grad * radial)[:, :, None]
+    # Subtle warm amber tint in dark shadows
+    bg[:, :, 2] = np.clip(bg[:, :, 2] * 1.18 + 6.0, 0, 255)
+    bg[:, :, 1] = np.clip(bg[:, :, 1] * 0.96, 0, 255)
+    bg[:, :, 0] = np.clip(bg[:, :, 0] * 0.80, 0, 255)
+
+    if Image is None or not phrase_lines:
+        return np.clip(bg, 0, 255).astype(np.uint8)
+
+    key = tuple(phrase_lines)
+    if key not in cache:
+        if len(cache) > 24:
+            cache.clear()
+        cache[key] = _build_halation_mask_layers(w, h, phrase_lines)
+    mask, bloom, shadow = cache[key]
+
+    # Inside the letters: luminous pearlescent-warm frosted glass backlit directly by live bokeh video!
+    lifted = np.clip(bokeh * 1.45 + 32.0, 0, 255)
+    # Warm gold/amber chromatic glow on left edges, bright pearlescent white on right edges (exact photo vibe!)
+    gx = np.linspace(0.0, 1.0, w, dtype=np.float32)[None, :, None]
+    white_tint = np.array([232.0, 240.0, 255.0], dtype=np.float32)[None, None, :]
+    amber_tint = np.array([105.0, 148.0, 245.0], dtype=np.float32)[None, None, :]
+    glass_fill = np.clip(lifted * 0.44 + (amber_tint * (1.0 - gx * 0.72) + white_tint * (gx * 0.72)) * 0.62, 0, 255)
+
+    # RGB chromatic halation bloom bleeding gently around letter edges
+    halo_r = np.roll(bloom, -5, axis=1)
+    halo_b = np.roll(bloom, 5, axis=1)
+    halo = np.zeros_like(bg)
+    halo[:, :, 2] = halo_r * 135.0  # warm amber-red halation
+    halo[:, :, 1] = bloom * 88.0
+    halo[:, :, 0] = halo_b * 58.0
+
+    # Compose: darkened bokeh -> soft contact shadow -> warm halation -> glowing knockout letters
+    m3 = mask[:, :, None]
+    s3 = shadow[:, :, None]
+    out = bg * (1.0 - s3 * 0.52) + halo * (1.0 - m3 * 0.65)
+    out = out * (1.0 - m3) + glass_fill * m3
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def _apply_barndoor_shutter(
+    canvas: Any,
+    open_progress: float,
+    mode: str = "horizontal",
+    accent_bgr: tuple[int, int, int] = (46, 29, 225),
+) -> Any:
+    """Two matte dark cinema panels ('do dabbe') sliding open/shut smoothly with glowing rim & shadow!"""
+    p = max(0.0, min(1.0, float(open_progress)))
+    if p >= 0.995:
+        return canvas
+    # Smooth ease-out cubic so panels glide open cinematically
+    eased = 1.0 - (1.0 - p) ** 3
+    h, w = canvas.shape[:2]
+    out = canvas.copy()
+    shadow_w = 28
+
+    if mode == "horizontal":
+        # Top & bottom matte boxes sliding vertically apart from the center line
+        cy = h // 2
+        gap = int(round((h / 2.0) * eased))
+        top_edge = max(0, cy - gap)
+        bot_edge = min(h, cy + gap)
+        if top_edge > 0:
+            # Soft shadow cast onto video right underneath top shutter
+            s_end = min(h, top_edge + shadow_w)
+            if s_end > top_edge:
+                grad = np.linspace(0.32, 1.0, s_end - top_edge, dtype=np.float32)[:, None, None]
+                out[top_edge:s_end, :] = (out[top_edge:s_end, :].astype(np.float32) * grad).astype(np.uint8)
+            out[:top_edge, :] = 0
+            cv2.line(out, (0, top_edge), (w, top_edge), accent_bgr, 2)
+        if bot_edge < h:
+            s_start = max(0, bot_edge - shadow_w)
+            if bot_edge > s_start:
+                grad = np.linspace(1.0, 0.32, bot_edge - s_start, dtype=np.float32)[:, None, None]
+                out[s_start:bot_edge, :] = (out[s_start:bot_edge, :].astype(np.float32) * grad).astype(np.uint8)
+            out[bot_edge:, :] = 0
+            cv2.line(out, (0, bot_edge), (w, bot_edge), accent_bgr, 2)
+    else:
+        # Left & right vertical matte boxes sliding horizontally apart from center
+        cx = w // 2
+        gap = int(round((w / 2.0) * eased))
+        left_edge = max(0, cx - gap)
+        right_edge = min(w, cx + gap)
+        if left_edge > 0:
+            s_end = min(w, left_edge + shadow_w)
+            if s_end > left_edge:
+                grad = np.linspace(0.32, 1.0, s_end - left_edge, dtype=np.float32)[None, :, None]
+                out[:, left_edge:s_end] = (out[:, left_edge:s_end].astype(np.float32) * grad).astype(np.uint8)
+            out[:, :left_edge] = 0
+            cv2.line(out, (left_edge, 0), (left_edge, h), accent_bgr, 2)
+        if right_edge < w:
+            s_start = max(0, right_edge - shadow_w)
+            if right_edge > s_start:
+                grad = np.linspace(1.0, 0.32, right_edge - s_start, dtype=np.float32)[None, :, None]
+                out[:, s_start:right_edge] = (out[:, s_start:right_edge].astype(np.float32) * grad).astype(np.uint8)
+            out[:, right_edge:] = 0
+            cv2.line(out, (right_edge, 0), (right_edge, h), accent_bgr, 2)
+    return out
+
+
+def _apply_diagonal_wipe(canvas: Any, edge_dist: float, duration_w: float = 0.22) -> Any:
+    """Fast sleek diagonal shadow wipe masking speaker <-> pure text B-roll transitions."""
+    if edge_dist >= duration_w:
+        return canvas
+    h, w = canvas.shape[:2]
+    p = max(0.0, min(1.0, edge_dist / duration_w))
+    # Sweeps a crisp angled dark shutter across the frame
+    band = int(w * (1.0 - p) * 0.85)
+    pts = np.array([
+        [0, 0],
+        [min(w, band + 180), 0],
+        [max(0, band - 180), h],
+        [0, h],
+    ], dtype=np.int32)
+    out = canvas.copy()
+    cv2.fillPoly(out, [pts], (0, 0, 0))
+    # Thin glowing red edge line riding the wipe front
+    cv2.line(out, (min(w, band + 180), 0), (max(0, band - 180), h), (46, 29, 225), 3, cv2.LINE_AA)
+    return out
 
 
 def render_composited_style_mp4(
@@ -503,8 +825,9 @@ def render_composited_style_mp4(
     sfx_wav: Path | None = None,
     crf: int = 23,
     text_roll_windows: list[tuple[float, float]] | None = None,
+    words: list[dict[str, Any]] | None = None,
 ) -> Path:
-    """Composite visual styles frame-by-frame via OpenCV + MediaPipe straight into FFmpeg."""
+    """Composite visual styles frame-by-frame via OpenCV + MediaPipe + Pillow straight into FFmpeg."""
     if cv2 is None or np is None:
         raise RuntimeError("OpenCV and NumPy are required for multi-style compositing.")
 
@@ -512,9 +835,11 @@ def render_composited_style_mp4(
     out_h = int(settings.output_height)
     out_fps = int(settings.output_fps)
     duration = max(1.0, clip_end - clip_start)
-    outro_sec = 1.15 if style_id == "hud_tracker" else (0.75 if style_id in ("editorial_broll", "text_roll_broll") else 0.55)
+    outro_sec = 1.2 if style_id in ("hud_tracker", "hud_tracker_shutter") else (0.75 if style_id in ("editorial_broll", "text_roll_broll", "vanish_text_cinema", "constant_pressure_blur") else 0.55)
     total_frames = int(round(duration * out_fps))
     windows = text_roll_windows or []
+    phrase_spans = _build_phrase_spans(words, clip_start, clip_end) if style_id == "constant_pressure_blur" else []
+    halation_cache: dict[tuple[str, ...], tuple[Any, Any, Any]] = {}
 
     cap = cv2.VideoCapture(str(source_video))
     if not cap.isOpened():
@@ -841,12 +1166,182 @@ def render_composited_style_mp4(
                         alpha = min(1.0, 0.12 + abs(rel_t - c_start) / 0.14 * 0.88)
                         canvas = (canvas.astype(np.float32) * alpha).astype(np.uint8)
 
-            # Dramatic BLACKOUT opening (0.00-0.38s) across all composited styles
-            if rel_t < 0.14:
-                canvas[:] = 0
-            elif rel_t < 0.42:
-                canvas = (canvas.astype(np.float32) * ((rel_t - 0.14) / 0.28)).astype(np.uint8)
-            elif rel_t > duration - 0.38 and style_id != "hud_tracker":
+            elif style_id == "constant_pressure_blur":
+                # STYLE_8 (EXACT match to CONSTANT PRESSURE photo!): barndoor open + live speaker <-> blurred bokeh halation glass text
+                frame_v = _crop_to_aspect(last_frame, smooth_cx, out_w, out_h)
+                in_blur = any(ws <= rel_t <= we for ws, we in windows)
+                if in_blur:
+                    # Active 2-line Hinglish uppercase phrase matching spoken timing
+                    active_lines: list[str] = []
+                    for ps, pe, plines in phrase_spans:
+                        if ps <= rel_t <= pe:
+                            active_lines = plines
+                            break
+                    if not active_lines and phrase_spans:
+                        active_lines = phrase_spans[-1][2]
+                    canvas = _apply_halation_knockout(frame_v, active_lines, halation_cache)
+                else:
+                    turns_done = sum(1 for _, we in windows if rel_t > we)
+                    z_scale = 1.0 + (0.06 if turns_done % 2 == 1 else 0.0) + 0.025 * (rel_t / max(duration, 1.0))
+                    canvas = _zoom_center_crop(frame_v, out_w, out_h, z_scale, y_bias=0.38)
+                    canvas = cv2.convertScaleAbs(canvas, alpha=1.10, beta=-10)
+                    canvas = _apply_dark_top_bottom_scrim(canvas, top_frac=0.22, bottom_frac=0.38)
+
+                # Soft quick blur-whip transition right on speaker <-> halation switches
+                if window_edges:
+                    nearest_e = min(abs(rel_t - te) for te in window_edges)
+                    if nearest_e < 0.14:
+                        alpha = 0.25 + 0.75 * (nearest_e / 0.14)
+                        canvas = (canvas.astype(np.float32) * alpha).astype(np.uint8)
+
+                # Slow two-box HORIZONTAL barndoor opening ("do dabbe dheere-dheere open")
+                if rel_t < 0.90:
+                    canvas = _apply_barndoor_shutter(canvas, rel_t / 0.90, mode="horizontal", accent_bgr=(120, 175, 255))
+
+            elif style_id == "shutter_dual_reveal":
+                # STYLE_9: Two matte cinema shutter panels opening & pinching closed for glowing void text!
+                frame_v = _crop_to_aspect(last_frame, smooth_cx, out_w, out_h)
+                canvas = _zoom_center_crop(frame_v, out_w, out_h, 1.03 + 0.03 * (rel_t / max(duration, 1.0)), y_bias=0.38)
+                canvas = cv2.convertScaleAbs(canvas, alpha=1.08, beta=-12)
+                canvas = _apply_dark_top_bottom_scrim(canvas, top_frac=0.22, bottom_frac=0.40)
+
+                # Compute smooth shutter openness: 0.0 = closed void (text plays!), 1.0 = fully open speaker
+                open_p = 1.0
+                if rel_t < 0.95:
+                    open_p = rel_t / 0.95
+                else:
+                    close_pad = 0.34
+                    for ws, we in windows:
+                        if ws <= rel_t <= we:
+                            open_p = 0.0
+                            break
+                        if ws - close_pad <= rel_t < ws:
+                            open_p = min(open_p, (ws - rel_t) / close_pad)
+                        elif we < rel_t <= we + close_pad and we < duration - 0.1:
+                            open_p = min(open_p, (rel_t - we) / close_pad)
+                if open_p <= 0.02:
+                    canvas = _make_text_roll_canvas(out_w, out_h, rel_t, 0, base_radial)
+                else:
+                    canvas = _apply_barndoor_shutter(canvas, open_p, mode="horizontal", accent_bgr=(46, 29, 225))
+
+            elif style_id == "sandwich_top_bottom":
+                # STYLE_10 (User Request): Dark moody editorial canvas + CENTER video window + text ABOVE & BELOW!
+                canvas = np.zeros((out_h, out_w, 3), dtype=np.float32)
+                canvas[:, :, 0] = base_radial * 16.0
+                canvas[:, :, 1] = base_radial * 14.0
+                canvas[:, :, 2] = base_radial * 24.0
+                canvas = canvas.astype(np.uint8)
+
+                win_w, win_h = 960, 620
+                wx0 = (out_w - win_w) // 2
+                wy0 = (out_h - win_h) // 2
+                # Subtle drop shadow behind video frame
+                cv2.rectangle(canvas, (wx0 - 6, wy0 - 6), (wx0 + win_w + 6, wy0 + win_h + 6), (8, 8, 12), -1)
+
+                # Face-tracked sharp speaker cropped cleanly into the center cinema box
+                vid_box = _crop_to_aspect(last_frame, smooth_cx, win_w, win_h)
+                beat_z = 1.0 + (0.05 if int(rel_t // 5.5) % 2 == 1 else 0.0) + 0.02 * (rel_t / max(duration, 1.0))
+                vid_box = _zoom_center_crop(vid_box, win_w, win_h, beat_z, y_bias=0.36)
+                vid_box = cv2.convertScaleAbs(vid_box, alpha=1.10, beta=-6)
+                if rel_t < 0.85:
+                    vid_box = _apply_barndoor_shutter(vid_box, rel_t / 0.85, mode="horizontal", accent_bgr=(46, 29, 225))
+                canvas[wy0 : wy0 + win_h, wx0 : wx0 + win_w] = vid_box
+                # Sleek thin frame around center video window + subtle corner ticks
+                cv2.rectangle(canvas, (wx0, wy0), (wx0 + win_w, wy0 + win_h), (68, 68, 80), 2)
+                _draw_corner_box(canvas, wx0 - 12, wy0 - 12, wx0 + win_w + 12, wy0 + win_h + 12, (46, 29, 225), 34, 2)
+                # Subtle editorial hairline dividers separating TOP text / VIDEO / BOTTOM text
+                cv2.line(canvas, (110, wy0 - 52), (out_w - 110, wy0 - 52), (55, 55, 68), 1, cv2.LINE_AA)
+                cv2.line(canvas, (110, wy0 + win_h + 52), (out_w - 110, wy0 + win_h + 52), (55, 55, 68), 1, cv2.LINE_AA)
+
+            elif style_id == "vanish_text_cinema":
+                # STYLE_11 (User Request): Speaker talks -> VANISHES 100% -> pure editorial text -> returns!
+                active_idx = -1
+                for wi, (ws, we) in enumerate(windows):
+                    if ws <= rel_t <= we:
+                        active_idx = wi
+                        break
+
+                if active_idx >= 0:
+                    canvas = _make_text_roll_canvas(out_w, out_h, rel_t, active_idx, base_radial)
+                else:
+                    turns_done = sum(1 for _, we in windows if rel_t > we)
+                    z_scale = 1.0 + (0.08 if turns_done % 2 == 1 else 0.0) + 0.025 * (rel_t / max(duration, 1.0))
+                    frame_v = _crop_to_aspect(last_frame, smooth_cx, out_w, out_h)
+                    canvas = _zoom_center_crop(frame_v, out_w, out_h, z_scale, y_bias=0.38)
+                    canvas = cv2.convertScaleAbs(canvas, alpha=1.10, beta=-10)
+                    canvas = _apply_dark_top_bottom_scrim(canvas, top_frac=0.22, bottom_frac=0.40)
+
+                if window_edges:
+                    nearest_e = min(abs(rel_t - te) for te in window_edges)
+                    if nearest_e < 0.22:
+                        canvas = _apply_diagonal_wipe(canvas, nearest_e, duration_w=0.22)
+
+            elif style_id == "hud_tracker_shutter":
+                # STYLE_12: Favorite HUD face-tracker + slow two-box vertical barndoor opening + blurred echo climax
+                in_echo = any(ws <= rel_t <= we for ws, we in windows)
+                if in_echo:
+                    frame_v = _crop_to_aspect(last_frame, smooth_cx, out_w, out_h)
+                    canvas = _apply_halation_knockout(frame_v, [], halation_cache)
+                else:
+                    strip_crop_h = min(src_h, int(round(src_w * (strip_h / out_w))))
+                    strip_crop_w = min(src_w, int(round(strip_crop_h * (out_w / strip_h))))
+                    sx0 = int(max(0, min(src_w - strip_crop_w, smooth_cx - strip_crop_w / 2.0)))
+                    sy0 = int(max(0, (src_h - strip_crop_h) * 0.28))
+                    strip = cv2.resize(last_frame[sy0 : sy0 + strip_crop_h, sx0 : sx0 + strip_crop_w], (out_w, strip_h))
+                    strip = cv2.convertScaleAbs(strip, alpha=1.12, beta=-12)
+                    blended = (strip.astype(np.float32) * strip_feather * scanlines).astype(np.uint8)
+                    canvas[strip_y0 : strip_y0 + strip_h, :] = blended
+
+                    hud_red = (46, 29, 225)
+                    dim_red = (35, 22, 165)
+                    if smooth_face_box is not None:
+                        fx, fy, fw, fh = smooth_face_box
+                        bx1 = int((fx - sx0) * (out_w / strip_crop_w))
+                        by1 = int(strip_y0 + (fy - sy0) * (strip_h / strip_crop_h))
+                        bw = int(fw * (out_w / strip_crop_w))
+                        bh = int(fh * (strip_h / strip_crop_h))
+                        bx2, by2 = bx1 + bw, by1 + bh
+                    else:
+                        bx1, by1, bx2, by2 = out_w // 2 - 115, strip_y0 + 135, out_w // 2 + 115, strip_y0 + 425
+                    bx1, bx2 = max(40, bx1), min(out_w - 40, bx2)
+                    by1, by2 = max(strip_y0 + 20, by1), min(strip_y0 + strip_h - 20, by2)
+                    cv2.rectangle(canvas, (bx1, by1), (bx2, by2), dim_red, 1)
+                    _draw_corner_box(canvas, bx1 - 12, by1 - 12, bx2 + 12, by2 + 12, hud_red, 22, 2)
+                    sweep_y = strip_y0 + int((rel_t * 145) % strip_h)
+                    cv2.line(canvas, (40, sweep_y), (out_w - 40, sweep_y), (28, 18, 95), 1)
+                    eye_y = by1 + int((by2 - by1) * 0.36)
+                    cv2.rectangle(canvas, (bx1 + 18, eye_y - 26), (bx2 - 18, eye_y + 26), hud_red, 1)
+                    _draw_corner_box(canvas, 36, strip_y0 + 18, out_w - 36, strip_y0 + strip_h - 18, dim_red, 36, 1)
+                    cv2.putText(canvas, f"HUD // LOCK {rel_t:05.2f}s", (44, strip_y0 - 16), cv2.FONT_HERSHEY_PLAIN, 1.35, (150, 150, 165), 1, cv2.LINE_AA)
+                    node_top = (out_w // 2 + int(45 * math.sin(rel_t * 1.1)), strip_y0 - 46)
+                    node_left = (max(80, bx1 - 160), by2 - 20)
+                    node_right = (min(out_w - 110, bx2 + 160), eye_y + 15)
+                    _draw_dotted_line(canvas, (bx1 + (bx2 - bx1) // 2, by1), node_top, (185, 185, 195), 1, 9)
+                    _draw_dotted_line(canvas, (bx1, by2 - 20), node_left, (170, 170, 180), 1, 9)
+                    _draw_dotted_line(canvas, (bx2, eye_y), node_right, (170, 170, 180), 1, 9)
+                    cv2.circle(canvas, node_top, 3, (235, 235, 240), -1)
+                    cv2.circle(canvas, node_left, 3, (235, 235, 240), -1)
+                    cv2.circle(canvas, node_right, 3, (235, 235, 240), -1)
+                    cv2.putText(canvas, f"x:{node_top[0]} y:{node_top[1]}", (node_top[0] - 42, node_top[1] - 12), cv2.FONT_HERSHEY_PLAIN, 1.35, (180, 180, 190), 1, cv2.LINE_AA)
+                    cv2.putText(canvas, f"x:{bx1} y:{by1}", (node_left[0] - 20, node_left[1] - 10), cv2.FONT_HERSHEY_PLAIN, 1.25, (165, 165, 175), 1, cv2.LINE_AA)
+                    cv2.putText(canvas, f"x:{bx2} y:{eye_y}", (node_right[0] - 45, node_right[1] - 10), cv2.FONT_HERSHEY_PLAIN, 1.25, (165, 165, 175), 1, cv2.LINE_AA)
+
+                if rel_t < 0.95:
+                    canvas = _apply_barndoor_shutter(canvas, rel_t / 0.95, mode="vertical", accent_bgr=(46, 29, 225))
+                if windows:
+                    c_start = windows[0][0]
+                    if abs(rel_t - c_start) < 0.14:
+                        alpha = min(1.0, 0.16 + abs(rel_t - c_start) / 0.14 * 0.84)
+                        canvas = (canvas.astype(np.float32) * alpha).astype(np.uint8)
+
+            # Dramatic BLACKOUT opening for non-barndoor styles; gentle outro fade for all
+            shutter_openers = ("constant_pressure_blur", "shutter_dual_reveal", "sandwich_top_bottom", "hud_tracker_shutter")
+            if style_id not in shutter_openers:
+                if rel_t < 0.14:
+                    canvas[:] = 0
+                elif rel_t < 0.42:
+                    canvas = (canvas.astype(np.float32) * ((rel_t - 0.14) / 0.28)).astype(np.uint8)
+            if rel_t > duration - 0.38 and style_id != "hud_tracker":
                 canvas = (canvas.astype(np.float32) * max(0.0, (duration - rel_t) / 0.38)).astype(np.uint8)
 
             if proc.stdin is not None:

@@ -29,7 +29,7 @@ on:
         required: false
         default: ""
       style:
-        description: "Visual style preset (auto, hud_tracker, text_roll_broll, cinematic_split_cut, kinetic_highlight_box, stage_cutout_rgb, glow_podcast, editorial_broll, showcase4, all_styles)"
+        description: "Visual style preset (auto, showcase5, showcase4, all_styles, hud_tracker, hud_tracker_shutter, constant_pressure_blur, shutter_dual_reveal, sandwich_top_bottom, vanish_text_cinema, text_roll_broll, cinematic_split_cut, kinetic_highlight_box, stage_cutout_rgb, glow_podcast, editorial_broll)"
         required: false
         default: "auto"
       clips_per_style:
@@ -74,7 +74,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg fontconfig fonts-liberation fonts-dejavu-core
           sudo mkdir -p /usr/local/share/fonts/editorial
-          # Montserrat (Bold/ExtraBold/Italic) + Playfair Display (Bold/Italic)
+          # Montserrat (Bold/ExtraBold/Black/Italic) + Playfair Display (Bold/Italic)
           curl -fsSL "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf" \
             -o /tmp/Montserrat.ttf && sudo mv /tmp/Montserrat.ttf /usr/local/share/fonts/editorial/ || true
           curl -fsSL "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat-Italic%5Bwght%5D.ttf" \
@@ -83,12 +83,17 @@ jobs:
             -o /tmp/PlayfairDisplay-Italic.ttf && sudo mv /tmp/PlayfairDisplay-Italic.ttf /usr/local/share/fonts/editorial/ || true
           curl -fsSL "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf" \
             -o /tmp/PlayfairDisplay.ttf && sudo mv /tmp/PlayfairDisplay.ttf /usr/local/share/fonts/editorial/ || true
+          curl -fsSL "https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-Black.ttf" \
+            -o /tmp/Montserrat-Black.ttf && sudo mv /tmp/Montserrat-Black.ttf /usr/local/share/fonts/editorial/ || true
           curl -fsSL "https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-ExtraBold.ttf" \
             -o /tmp/Montserrat-ExtraBold.ttf && sudo mv /tmp/Montserrat-ExtraBold.ttf /usr/local/share/fonts/editorial/ || true
           curl -fsSL "https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-Bold.ttf" \
             -o /tmp/Montserrat-Bold.ttf && sudo mv /tmp/Montserrat-Bold.ttf /usr/local/share/fonts/editorial/ || true
           curl -fsSL "https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-BoldItalic.ttf" \
             -o /tmp/Montserrat-BoldItalic.ttf && sudo mv /tmp/Montserrat-BoldItalic.ttf /usr/local/share/fonts/editorial/ || true
+          # Archivo Black (wide geometric impact matching CONSTANT PRESSURE ref)
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/archivoblack/ArchivoBlack-Regular.ttf" \
+            -o /tmp/ArchivoBlack.ttf && sudo mv /tmp/ArchivoBlack.ttf /usr/local/share/fonts/editorial/ || true
           # Anton (ultra-bold condensed uppercase impact for HUD/stage styles)
           curl -fsSL "https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf" \
             -o /tmp/Anton.ttf && sudo mv /tmp/Anton.ttf /usr/local/share/fonts/editorial/ || true
@@ -99,7 +104,7 @@ jobs:
           curl -fsSL "https://github.com/google/fonts/raw/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf" \
             -o /tmp/JetBrainsMono.ttf && sudo mv /tmp/JetBrainsMono.ttf /usr/local/share/fonts/editorial/ || true
           sudo fc-cache -fv | tail -n 10
-          fc-list | grep -iE "montserrat|playfair|anton|pinyon|jetbrains" | head -n 30 || true
+          fc-list | grep -iE "montserrat|playfair|archivo|anton|pinyon|jetbrains" | head -n 35 || true
 
       - name: Setup Deno (JavaScript runtime required by yt-dlp)
         uses: denoland/setup-deno@v2

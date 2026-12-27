@@ -143,6 +143,98 @@
       "audio": "punch_bass_hit_plus_climax_slam",
       "outro_seconds": 1.1,
       "description": "Blackout opener, vibrant high-contrast speaker framing, crisp tight captions with red impact highlight backing on power words, ending on a dramatic full-screen blackout quote card."
+    },
+    "constant_pressure_blur": {
+      "id": "constant_pressure_blur",
+      "code": "STYLE_8",
+      "label": "Halation Glass Text Over Blurred Speaker (CONSTANT PRESSURE)",
+      "canvas": "blur_bokeh_knockout",
+      "accent_color": "#FFB878",
+      "text_color": "#FFFFFF",
+      "caption_position": "adaptive_center_knockout",
+      "fonts": {
+        "display": "Montserrat Black",
+        "alt": "Archivo Black",
+        "sans": "Montserrat"
+      },
+      "triggers": ["pressure", "hard", "pain", "discipline", "focus", "mindset", "truth"],
+      "audio": "shutter_open_sub_plus_halation_whooshes",
+      "outro_seconds": 1.2,
+      "description": "Two-box barndoor shadow opening, crisp speaker -> heavy Gaussian-blurred warm bokeh with HUGE stacked wide-uppercase frosted-glass halation typography backlit by the live video -> snaps back sharp to speaker."
+    },
+    "shutter_dual_reveal": {
+      "id": "shutter_dual_reveal",
+      "code": "STYLE_9",
+      "label": "Dual-Box Opening Shutter + Closed-Void Text Cards",
+      "canvas": "animated_matte_shutters",
+      "accent_color": "#E11D2E",
+      "text_color": "#FFFFFF",
+      "caption_position": "center_shutter_void",
+      "fonts": {
+        "display": "Anton",
+        "sans": "Montserrat",
+        "script": "Pinyon Script"
+      },
+      "triggers": ["secret", "never", "stop", "truth", "win", "change"],
+      "audio": "heavy_matte_slide_plus_sub_slams",
+      "outro_seconds": 1.1,
+      "description": "Two dark cinema shutter panels with crimson rim lines slowly slide open from center to reveal speaker, then pinch smoothly shut so glowing full-screen text plays in the void before opening back onto the speaker."
+    },
+    "sandwich_top_bottom": {
+      "id": "sandwich_top_bottom",
+      "code": "STYLE_10",
+      "label": "Top & Bottom Dual-Band Text + Center Video Card",
+      "canvas": "dark_editorial_sandwich",
+      "accent_color": "#FF1E2D",
+      "text_color": "#FFFFFF",
+      "caption_position": "top_and_bottom_bands",
+      "fonts": {
+        "serif": "Playfair Display",
+        "display": "Anton",
+        "sans": "Montserrat"
+      },
+      "triggers": ["advice", "life", "success", "lesson", "remember", "rule"],
+      "audio": "clean_dialogue_plus_soft_open_whoosh",
+      "outro_seconds": 0.9,
+      "description": "Center framed speaker video window with sleek barndoor opening; styled Hinglish context text sits ABOVE the video and bold red/white punchline text sits BELOW the video simultaneously."
+    },
+    "vanish_text_cinema": {
+      "id": "vanish_text_cinema",
+      "code": "STYLE_11",
+      "label": "Speaker Vanishes -> Pure Editorial Text B-Roll",
+      "canvas": "alternating_vanish_obsidian",
+      "accent_color": "#FF1E2D",
+      "text_color": "#FFFFFF",
+      "caption_position": "speaker_then_fullscreen_editorial",
+      "fonts": {
+        "display": "Montserrat Black",
+        "script": "Pinyon Script",
+        "serif": "Playfair Display",
+        "sans": "Montserrat"
+      },
+      "triggers": ["truth", "power", "dream", "believe", "focus", "future"],
+      "audio": "diagonal_wipe_whoosh_plus_bass_pulse",
+      "outro_seconds": 1.2,
+      "description": "Speaker talks cleanly -> diagonal shadow wipe completely hides speaker -> deep obsidian canvas displays full-screen multi-font glowing kinetic text -> wipes back to speaker -> repeats to climax card."
+    },
+    "hud_tracker_shutter": {
+      "id": "hud_tracker_shutter",
+      "code": "STYLE_12",
+      "label": "Tech HUD Face Tracker + Dual-Box Opening + Echo Card",
+      "canvas": "hud_shutter_hybrid",
+      "accent_color": "#E11D2E",
+      "text_color": "#FFFFFF",
+      "caption_position": "center_strip_plus_echo",
+      "fonts": {
+        "display": "Anton",
+        "script": "Pinyon Script",
+        "sans": "Montserrat",
+        "mono": "JetBrains Mono"
+      },
+      "triggers": ["advice", "nobody", "bad", "mistake", "wrong", "galti", "sach"],
+      "audio": "dark_synth_shutter_open_plus_echo_hit",
+      "outro_seconds": 1.4,
+      "description": "User's favorite HUD face-tracker upgraded with slow two-box barndoor shadow opening, live #E11D2E tracking reticle, tight captions, and a post-speech blurred echo climax quote card."
     }
   }
 }
