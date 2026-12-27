@@ -39,8 +39,24 @@
       "clips_sent": 2,
       "status": "completed",
       "processed_at": "2026-12-27T11:10:53.616190+00:00"
+    },
+    "1bumPyvzCyo": {
+      "title": "Arnold Schwarzenegger Leaves the Audience SPEECHLESS | One of the Best Motivational Speeches Ever",
+      "channel_name": "MotivationHub",
+      "url": "https://www.youtube.com/watch?v=1bumPyvzCyo",
+      "clips_sent": 4,
+      "status": "completed",
+      "processed_at": "2026-12-27T16:12:44.437270+00:00"
+    },
+    "ULvplwBTbQk": {
+      "title": "Sunita Williams On 286 Days in Space, NASA Missions & Astronaut Mindset | FO461 Raj Shamani",
+      "channel_name": "Raj Shamani",
+      "url": "https://www.youtube.com/watch?v=ULvplwBTbQk",
+      "clips_sent": 4,
+      "status": "completed",
+      "processed_at": "2026-12-27T16:16:01.589646+00:00"
     }
   },
-  "total_clips_sent": 9,
-  "last_run_at": "2026-12-27T11:10:53.616190+00:00"
+  "total_clips_sent": 17,
+  "last_run_at": "2026-12-27T16:16:01.589646+00:00"
 }
