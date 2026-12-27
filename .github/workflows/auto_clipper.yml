@@ -72,8 +72,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.CLIPPER_TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
           # Add CLIPPER_TELEGRAM_CHAT_ID (recommended, isolated from channel1/2/3) or TELEGRAM_CHAT_ID
           TELEGRAM_CHAT_ID: ${{ secrets.CLIPPER_TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
-          # Verified clean bot-check-free providers for GitHub Actions (add `youtube` when running locally)
-          VIDEO_PROVIDERS: ${{ vars.CLIPPER_VIDEO_PROVIDERS || 'dailymotion,peertube,archive_org' }}
+          # Optional: Full Netscape cookies.txt exported for youtube.com (secondary account recommended)
+          YOUTUBE_COOKIES_TXT: ${{ secrets.YOUTUBE_COOKIES_TXT }}
+          CUSTOM_VIDEO_PROVIDERS: ${{ vars.CLIPPER_VIDEO_PROVIDERS }}
           NICHE_QUERIES: ${{ vars.CLIPPER_NICHE_QUERIES || 'hindi motivation podcast,motivational speech hindi,self improvement podcast hindi' }}
           WHISPER_MODEL: ${{ vars.CLIPPER_WHISPER_MODEL || 'base' }}
           USE_OLLAMA: "false"
@@ -83,6 +84,31 @@ jobs:
           INPUT_VIDEOS: ${{ github.event.inputs.videos || '1' }}
           INPUT_CLIPS: ${{ github.event.inputs.clips || '3' }}
         run: |
+          if [ -n "$YOUTUBE_COOKIES_TXT" ]; then
+            COOKIES_PATH="${{ runner.temp }}/youtube_cookies.txt"
+            printf '%s\n' "$YOUTUBE_COOKIES_TXT" > "$COOKIES_PATH"
+            chmod 600 "$COOKIES_PATH"
+            export YOUTUBE_COOKIES_FILE="$COOKIES_PATH"
+            LINE_COUNT=$(grep -vcE '^\s*(#|$)' "$COOKIES_PATH" || true)
+            echo "Loaded YOUTUBE_COOKIES_TXT secret (${LINE_COUNT} non-comment cookie lines; contents hidden)."
+            if [ "$LINE_COUNT" -lt 3 ]; then
+              echo "::warning::YOUTUBE_COOKIES_TXT has fewer than 3 cookie lines — export full Netscape cookies.txt for youtube.com if YouTube still blocks downloads."
+            fi
+            if [ -n "$CUSTOM_VIDEO_PROVIDERS" ]; then
+              export VIDEO_PROVIDERS="$CUSTOM_VIDEO_PROVIDERS"
+            else
+              export VIDEO_PROVIDERS="youtube"
+            fi
+          else
+            echo "YOUTUBE_COOKIES_TXT secret not set; skipping YouTube on cloud runner."
+            if [ -n "$CUSTOM_VIDEO_PROVIDERS" ]; then
+              export VIDEO_PROVIDERS="$CUSTOM_VIDEO_PROVIDERS"
+            else
+              export VIDEO_PROVIDERS="dailymotion,peertube,archive_org"
+            fi
+          fi
+          echo "Active VIDEO_PROVIDERS: $VIDEO_PROVIDERS"
+
           ARGS=()
           if [ "$INPUT_DRY_RUN" = "true" ]; then
             ARGS+=("--dry-run")
@@ -94,6 +120,10 @@ jobs:
           fi
           ARGS+=("--clips" "$INPUT_CLIPS")
           python main.py "${ARGS[@]}"
+
+      - name: Cleanup temporary YouTube cookies file
+        if: ${{ always() }}
+        run: rm -f "${{ runner.temp }}/youtube_cookies.txt"
 
       - name: Save processed video history (auto_clipper only)
         if: ${{ !cancelled() && github.event.inputs.dry_run != 'true' }}

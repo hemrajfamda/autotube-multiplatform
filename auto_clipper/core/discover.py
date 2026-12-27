@@ -600,6 +600,10 @@ def _discover_youtube(
     except ImportError:
         return []
 
+    cookie_path = settings.get_valid_cookies_path()
+    if cookie_path:
+        logger.info("Using YouTube cookies file for authenticated discovery.")
+
     logger.info("Searching provider: youtube (yt-dlp)")
     flat_opts: dict[str, Any] = {
         "quiet": True,
@@ -609,6 +613,8 @@ def _discover_youtube(
         "ignoreerrors": True,
         "noplaylist": True,
     }
+    if cookie_path:
+        flat_opts["cookiefile"] = cookie_path
 
     flat_candidates: dict[str, dict[str, Any]] = {}
     with yt_dlp.YoutubeDL(flat_opts) as ydl:
@@ -654,7 +660,10 @@ def _discover_youtube(
         "ignoreerrors": True,
         "noplaylist": True,
     }
+    if cookie_path:
+        full_opts["cookiefile"] = cookie_path
     enriched: list[dict[str, Any]] = []
+    bot_blocked = 0
     with yt_dlp.YoutubeDL(full_opts) as ydl:
         for item in shortlist:
             vid = str(item.get("id") or "").strip()
@@ -663,13 +672,24 @@ def _discover_youtube(
                 video_url = f"https://www.youtube.com/watch?v={vid}"
             try:
                 details = ydl.extract_info(video_url, download=False)
-            except Exception:
+            except Exception as exc:
+                if "sign in to confirm" in str(exc).lower():
+                    bot_blocked += 1
                 continue
             if not details:
                 continue
             details["_source_query"] = item.get("_source_query", "")
             details["_provider"] = "youtube"
             enriched.append(details)
+
+    if not enriched and bot_blocked > 0 and cookie_path:
+        logger.error(
+            "YouTube still blocked %d/%d candidates despite cookies file. "
+            "Make sure YOUTUBE_COOKIES_TXT is a full Netscape cookies.txt export for a logged-in youtube.com session "
+            "(not only VISITOR_INFO1_LIVE/PREF), or refresh expired cookies.",
+            bot_blocked,
+            len(shortlist),
+        )
 
     return filter_and_rank_candidates(enriched, processed_ids, min_sec, max_sec, limit=target_count)
 

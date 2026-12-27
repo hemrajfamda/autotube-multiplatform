@@ -154,6 +154,9 @@ class Settings:
     whisper_device: str = "auto"
     whisper_compute_type: str = "auto"
 
+    # Optional Netscape-format cookies.txt path for authenticated yt-dlp YouTube access
+    youtube_cookies_file: str = ""
+
     # Optional local Ollama re-ranking (zero API key, zero cost)
     use_ollama: bool = False
     ollama_model: str = "llama3.2"
@@ -215,6 +218,17 @@ class Settings:
             )
 
 
+    def get_valid_cookies_path(self) -> str | None:
+        """Return cookies.txt path if configured, exists, and is non-empty."""
+        raw = (self.youtube_cookies_file or "").strip()
+        if not raw:
+            return None
+        path = Path(raw).expanduser()
+        if path.is_file() and path.stat().st_size > 0:
+            return str(path)
+        return None
+
+
 def load_settings() -> Settings:
     """Load and normalize Settings from .env and process environment."""
     _load_dotenv_file()
@@ -238,7 +252,7 @@ def load_settings() -> Settings:
             p.lower()
             for p in _get_list(
                 "VIDEO_PROVIDERS",
-                "dailymotion,odysee,peertube,archive_org,youtube",
+                "dailymotion,peertube,archive_org,youtube",
             )
         ],
         niche_queries=_get_list(
@@ -256,6 +270,7 @@ def load_settings() -> Settings:
         whisper_model=os.getenv("WHISPER_MODEL", "small").strip() or "small",
         whisper_device=os.getenv("WHISPER_DEVICE", "auto").strip() or "auto",
         whisper_compute_type=os.getenv("WHISPER_COMPUTE_TYPE", "auto").strip() or "auto",
+        youtube_cookies_file=os.getenv("YOUTUBE_COOKIES_FILE", "").strip(),
         use_ollama=_get_bool("USE_OLLAMA", False),
         ollama_model=os.getenv("OLLAMA_MODEL", "llama3.2").strip() or "llama3.2",
         ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").strip().rstrip("/"),

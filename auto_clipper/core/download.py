@@ -120,6 +120,10 @@ def download_video(
         "subtitlesformat": "json3/vtt/best",
         "socket_timeout": 30,
     }
+    cookie_path = settings.get_valid_cookies_path()
+    if cookie_path:
+        ydl_opts["cookiefile"] = cookie_path
+        logger.info("Using cookies file for yt-dlp download.")
 
     if subtitles_only:
         ydl_opts["skip_download"] = True
@@ -150,6 +154,13 @@ def download_video(
         except Exception as exc:
             last_error = exc
             err_msg = str(exc)
+            if "sign in to confirm" in err_msg.lower() and cookie_path:
+                hint = (
+                    "YOUTUBE_COOKIES_TXT may be expired or missing logged-in session cookies "
+                    "(export full Netscape cookies.txt for youtube.com, not just VISITOR_INFO1_LIVE/PREF)."
+                )
+                logger.error("%s", hint)
+                raise RuntimeError(f"{hint} Original error: {err_msg}") from exc
             # Fail fast on permanently unavailable/private videos
             permanent_markers = (
                 "Private video",
