@@ -38,6 +38,8 @@ def get_channel_suffix(channel_id):
         return "_2"
     if channel_id == "channel3":
         return "_3"
+    if channel_id == "channel4":
+        return "_4"
     return ""
 
 

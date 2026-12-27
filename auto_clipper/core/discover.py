@@ -791,3 +791,113 @@ def discover_videos(settings: Settings, count: int | None = None) -> list[Discov
         )
 
     return selected
+
+
+INDIAN_MOTIVATION_QUERIES: tuple[str, ...] = (
+    "raj shamani podcast motivation 2026",
+    "ranveer show hindi motivation 2026",
+    "sonu sharma latest motivational speech 2026",
+    "sandeep maheshwari latest motivation 2026",
+    "indian celebrity motivational speech hindi 2026",
+    "gaur gopal das suhani shah motivation 2026",
+)
+
+FOREIGN_MOTIVATION_QUERIES: tuple[str, ...] = (
+    "denzel washington motivational speech 2026",
+    "arnold schwarzenegger discipline speech motivation",
+    "david goggins mindset discipline motivation 2026",
+    "alex hormozi chris williamson mindset podcast 2026",
+    "mel robbins andrew huberman motivation 2026",
+    "simon sinek tony robbins powerful speech 2026",
+)
+
+
+def discover_mixed_motivation_videos(
+    settings: Settings,
+    count: int = 3,
+) -> list[DiscoveredVideo]:
+    """Discover latest motivation videos with a strict ~2 Indian + 1 Foreign/English mix per 3 items."""
+    from dataclasses import replace
+
+    target_total = max(1, int(count))
+    foreign_target = max(1, target_total // 3) if target_total >= 3 else 0
+    indian_target = max(1, target_total - foreign_target)
+
+    min_sec = settings.min_video_minutes * 60
+    max_sec = settings.max_video_minutes * 60
+    processed_ids = get_processed_ids(settings.processed_state_file)
+    used_ids: set[str] = set(processed_ids)
+
+    ind_settings = replace(settings, niche_queries=list(INDIAN_MOTIVATION_QUERIES))
+    for_settings = replace(settings, niche_queries=list(FOREIGN_MOTIVATION_QUERIES))
+
+    logger.info(
+        "Mixed motivation discovery: target=%d (Indian=%d, Foreign/English=%d, providers=%s)",
+        target_total,
+        indian_target,
+        foreign_target,
+        settings.video_providers,
+    )
+
+    indian_videos: list[DiscoveredVideo] = []
+    foreign_videos: list[DiscoveredVideo] = []
+
+    for pname in settings.video_providers:
+        fn = _PROVIDER_DISCOVERERS.get(pname.lower().strip())
+        if fn is None:
+            continue
+        if len(indian_videos) < indian_target:
+            try:
+                found_in = fn(ind_settings, used_ids, min_sec, max_sec, indian_target - len(indian_videos))
+                for v in found_in:
+                    if v.video_id not in used_ids:
+                        v.query = f"[IN] {v.query}"
+                        used_ids.add(v.video_id)
+                        indian_videos.append(v)
+            except Exception as exc:
+                logger.warning("Indian discovery on '%s' failed: %s", pname, exc)
+
+        if len(foreign_videos) < foreign_target:
+            try:
+                found_fr = fn(for_settings, used_ids, min_sec, max_sec, foreign_target - len(foreign_videos))
+                for v in found_fr:
+                    if v.video_id not in used_ids:
+                        v.query = f"[EN] {v.query}"
+                        used_ids.add(v.video_id)
+                        foreign_videos.append(v)
+            except Exception as exc:
+                logger.warning("Foreign discovery on '%s' failed: %s", pname, exc)
+
+    # Interleave cleanly as: IN, IN, EN, IN, IN, EN ...
+    mixed: list[DiscoveredVideo] = []
+    ii, fi = 0, 0
+    while len(mixed) < target_total and (ii < len(indian_videos) or fi < len(foreign_videos)):
+        for _ in range(2):
+            if ii < len(indian_videos) and len(mixed) < target_total:
+                mixed.append(indian_videos[ii])
+                ii += 1
+        if fi < len(foreign_videos) and len(mixed) < target_total:
+            mixed.append(foreign_videos[fi])
+            fi += 1
+
+    # Fallback top-up if either bucket returned fewer videos
+    while len(mixed) < target_total and ii < len(indian_videos):
+        mixed.append(indian_videos[ii])
+        ii += 1
+    while len(mixed) < target_total and fi < len(foreign_videos):
+        mixed.append(foreign_videos[fi])
+        fi += 1
+
+    for idx, video in enumerate(mixed, start=1):
+        logger.info(
+            "Mixed Selected #%d %s [%s]: %s | %s | %dm%02ds | views=%s",
+            idx,
+            video.query[:4],
+            video.video_id,
+            video.title,
+            video.channel_name,
+            video.duration // 60,
+            video.duration % 60,
+            f"{video.view_count:,}",
+        )
+    return mixed

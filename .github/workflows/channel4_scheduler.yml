@@ -1,0 +1,106 @@
+name: Channel 4 Scheduled YouTube Uploader (@RealMindsetWithMe)
+
+# Exact same 3-daily-slot IST upload schedule as channel1/2/3 (09:00, 15:00, 18:00 IST).
+# Reuses scripts/parse_and_upload.py so /status, /schedule, queue.json, and Jarvis work seamlessly!
+# Safely skips (exit 0) until YOUTUBE_CLIENT_ID_4, YOUTUBE_CLIENT_SECRET_4, and YOUTUBE_REFRESH_TOKEN_4 are added.
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # 09:00 AM IST
+    - cron: "30 9 * * *"   # 03:00 PM IST
+    - cron: "30 12 * * *"  # 06:00 PM IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-youtube-pipeline-channel4
+  cancel-in-progress: false
+
+jobs:
+  upload-due-channel4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check Channel 4 YouTube Secrets
+        id: check_creds
+        env:
+          CID: ${{ secrets.YOUTUBE_CLIENT_ID_4 }}
+          CSEC: ${{ secrets.YOUTUBE_CLIENT_SECRET_4 }}
+          RTOK: ${{ secrets.YOUTUBE_REFRESH_TOKEN_4 }}
+        run: |
+          if [ -n "$CID" ] && [ -n "$CSEC" ] && [ -n "$RTOK" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Channel 4 (@RealMindsetWithMe) YouTube OAuth secrets detected — ready to upload."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Channel 4 YouTube secrets not added yet (YOUTUBE_CLIENT_ID_4 / YOUTUBE_CLIENT_SECRET_4 / YOUTUBE_REFRESH_TOKEN_4). Videos remain safely queued in queue.json."
+          fi
+
+      - name: Install Requirements
+        if: steps.check_creds.outputs.ready == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests google-api-python-client google-auth telethon
+
+      - name: Prepare & Upload Next Due Channel 4 Short
+        if: steps.check_creds.outputs.ready == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          YOUTUBE_CLIENT_ID_4: ${{ secrets.YOUTUBE_CLIENT_ID_4 }}
+          YOUTUBE_CLIENT_SECRET_4: ${{ secrets.YOUTUBE_CLIENT_SECRET_4 }}
+          YOUTUBE_REFRESH_TOKEN_4: ${{ secrets.YOUTUBE_REFRESH_TOKEN_4 }}
+          YOUTUBE_VISIBILITY: public
+          SCHEDULE_SLOTS_IST: ${{ vars.SCHEDULE_SLOTS_IST || '09:00,15:00,18:00' }}
+        run: |
+          echo '{"inputs":{"channel_id":"channel4"}}' > "${{ runner.temp }}/ch4_event.json"
+          export GITHUB_EVENT_NAME="schedule"
+          export GITHUB_EVENT_PATH="${{ runner.temp }}/ch4_event.json"
+          python scripts/parse_and_upload.py prepare
+          python scripts/parse_and_upload.py process
+
+      - name: Commit Updated queue.json
+        if: steps.check_creds.outputs.ready == 'true'
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f queue.json ] && ! git diff --quiet queue.json; then
+            git add queue.json
+            git commit -m "chore(channel4): update YouTube upload status"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              sleep $((attempt * 3))
+            done
+          else
+            echo "No queue.json changes."
+          fi
+
+      - name: Notify Telegram Group
+        if: always() && steps.check_creds.outputs.ready == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          if [ -f .autotube_run.json ]; then
+            python scripts/parse_and_upload.py notify
+          fi

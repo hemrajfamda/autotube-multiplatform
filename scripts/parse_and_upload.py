@@ -83,7 +83,7 @@ def clean_id(value):
 
 def get_channel_id(payload):
     channel_id = clean_str(payload.get("channel_id"))
-    if channel_id not in ("channel1", "channel2", "channel3"):
+    if channel_id not in ("channel1", "channel2", "channel3", "channel4"):
         channel_id = "channel1"
     return channel_id
 
@@ -1322,6 +1322,8 @@ def get_youtube_service(channel_id="channel1"):
         suffix = "_2"
     elif channel_id == "channel3":
         suffix = "_3"
+    elif channel_id == "channel4":
+        suffix = "_4"
     else:
         suffix = ""
 

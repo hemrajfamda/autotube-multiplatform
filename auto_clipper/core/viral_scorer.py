@@ -458,53 +458,218 @@ def _score_clean_ending(last_sentence: SentenceUnit, all_sentences: list[Sentenc
     return round(max(0.0, min(15.0, score)), 2)
 
 
-def _build_title_and_hook(sentences: list[SentenceUnit], video_title: str) -> tuple[str, str]:
-    """Generate a clean readable Hinglish/English title and hook line without any cloud LLM."""
+_MILD_SLANG_RE = re.compile(r"\b(sala|saala|saali|sali|bakwas|bewakoof|ullu|kamina|kamine|harami|bkl|mc|bc|wtf|shit|damn|fuck\w*)\b", re.IGNORECASE)
+_NOISE_TITLE_RE = re.compile(
+    r"(\|\s*part\s*\d+|part\s*\d+|\(202\d\)|\[202\d\]|\b202\d\b|best motivational speech|motivation video|"
+    r"motivational speech in hindi|watch this everyday|full video|official|hd|4k|#\w+)",
+    re.IGNORECASE,
+)
+
+
+def _scrub_clean_text(text: str) -> str:
+    cleaned = _MILD_SLANG_RE.sub("", text or "")
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" |—-.,;:")
+    return cleaned
+
+
+def _extract_speaker_and_topic(video_title: str, channel_name: str = "") -> tuple[str, str]:
+    """Extract clean English speaker name and core topic from a source video title."""
     from core.captions import transliterate_to_hinglish
 
+    vt = _scrub_clean_text(transliterate_to_hinglish(video_title or ""))
+    # Drop trailing noise phrases & emojis
+    vt = re.sub(r"[^\x20-\x7E]+", " ", vt)
+    vt = _NOISE_TITLE_RE.sub(" ", vt)
+    parts = [p.strip(" |—-:") for p in re.split(r"[|—\-:]+", vt) if len(p.strip(" |—-:")) >= 3]
+    topic = parts[0] if parts else _scrub_clean_text(channel_name) or "Daily Mindset"
+    speaker = ""
+    if len(parts) >= 2:
+        for p in parts[1:]:
+            if 2 <= len(p.split()) <= 4 and not re.search(r"\b(hindi|english|speech|video|life|change)\b", p, re.IGNORECASE):
+                speaker = p
+                break
+    if not speaker and channel_name:
+        ch = re.sub(r"[^\x20-\x7E]+", " ", transliterate_to_hinglish(channel_name)).strip()
+        ch = re.sub(r"\b(official|clips|motivation|podcast|shows|channel|tv|hindi)\b", "", ch, flags=re.IGNORECASE).strip(" |—-:")
+        if 1 <= len(ch.split()) <= 4:
+            speaker = ch
+    topic = re.sub(r"\s+", " ", topic).strip()
+    if len(topic) > 48:
+        topic = topic[:45].rsplit(" ", 1)[0].strip()
+    return speaker.title() if speaker else "", topic.title() if topic else "Daily Mindset"
+
+
+_ENGLISH_HOOK_TEMPLATES = (
+    "Never Quit on Your Dreams",
+    "The Mindset Shift That Changes Everything",
+    "Discipline Beats Motivation Every Day",
+    "This Harsh Truth Will Wake You Up",
+    "Stay Focused When Nobody Believes in You",
+    "Build Your Future One Hard Day at a Time",
+    "One Rule That Separates Winners From Everyone",
+    "Stop Making Excuses & Take Action Now",
+)
+
+
+def _pick_english_hook_phrase(full_text: str, seed_text: str) -> str:
+    """Pick a punchy 100% English motivational title hook matching transcript theme."""
+    low = (full_text or "").lower()
+    if any(w in low for w in ("fail", "failure", "haar", "mistake", "galti")):
+        return "Why Failure Is Your Greatest Teacher"
+    if any(w in low for w in ("money", "paisa", "rich", "billion", "wealth")):
+        return "The Truth About Money & Hard Work"
+    if any(w in low for w in ("fear", "dar", "afraid", "scared")):
+        return "How to Kill Fear & Take Control"
+    if any(w in low for w in ("alone", "akela", "lonely", "nobody")):
+        return "Walk Alone & Become Unstoppable"
+    if any(w in low for w in ("focus", "dhyan", "distract", "habit", "aadat")):
+        return "Master Focus & Change Your Life"
+    if any(w in low for w in ("discipline", "consistency", "mehnat", "hard work")):
+        return "Discipline Beats Motivation Every Day"
+    if any(w in low for w in ("pressure", "pain", "dard", "stress", "challenge")):
+        return "Stay Strong Under Constant Pressure"
+    if any(w in low for w in ("impossible", "asambhav", "dream", "sapna", "sapne")):
+        return "Nothing Is Impossible With This Mindset"
+    if any(w in low for w in ("success", "safalta", "kamyabi", "win", "jeet")):
+        return "The Real Secret Behind Success"
+    idx = sum(ord(c) for c in (seed_text or "mindset")) % len(_ENGLISH_HOOK_TEMPLATES)
+    return _ENGLISH_HOOK_TEMPLATES[idx]
+
+
+def _build_title_and_hook(sentences: list[SentenceUnit], video_title: str) -> tuple[str, str]:
+    """Generate a clean 100% English YouTube title extension & readable hook line (zero API keys)."""
+    from core.captions import transliterate_to_hinglish
+
+    full_text = " ".join(s.text for s in sentences)
     hook_raw = sentences[0].text.strip()
-    hook_clean = re.sub(r"\s+", " ", transliterate_to_hinglish(hook_raw)).strip()
-    hook_words = hook_clean.split()
+    hook_clean = _scrub_clean_text(transliterate_to_hinglish(hook_raw))
+    speaker, topic = _extract_speaker_and_topic(video_title)
 
-    if len(hook_words) <= 10:
-        title = hook_clean.rstrip("।.,;:")
+    # Prefer natural English topic extension derived directly from the source video title
+    eng_hook = _pick_english_hook_phrase(full_text, video_title + hook_clean)
+    if topic and len(topic) >= 6 and topic.lower() not in ("daily mindset", "motivation"):
+        # Blend source video's clean title extension with speaker credit
+        candidate = f"{topic} | {speaker}" if speaker and speaker.lower() not in topic.lower() else f"{eng_hook} | {topic}"
+    elif speaker:
+        candidate = f"{eng_hook} | {speaker}"
     else:
-        title = " ".join(hook_words[:9]).rstrip("।.,;:") + "..."
+        candidate = eng_hook
 
-    if len(title) < 8:
-        clean_vt = transliterate_to_hinglish(video_title[:55].strip())
-        title = f"{clean_vt} — Key Lesson"
+    # Ensure crisp English ASCII title with Shorts hashtag
+    candidate = re.sub(r"[^\x20-\x7E]+", " ", candidate)
+    candidate = re.sub(r"\s+", " ", candidate).strip(" |—-,")
+    if len(candidate) > 74:
+        candidate = candidate[:71].rsplit(" ", 1)[0].rstrip(" |—-,")
 
-    # Keep title tidy and crisp
-    if len(title) > 72:
-        title = title[:69].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
+    title = f"{candidate} #shorts #motivation"
+    if len(title) > 98:
+        title = title[:95].rsplit(" ", 1)[0]
 
+    # Hook line stays clean (English/Hinglish quote summary without slang)
+    if not hook_clean:
+        hook_clean = eng_hook
     return title, hook_clean[:180]
 
 
 def _build_hashtags(full_text: str, channel_name: str, extra_keywords: list[str]) -> list[str]:
-    """Derive relevant Hindi/English motivational hashtags from matched keywords."""
-    tags: list[str] = ["#Motivation", "#HindiMotivation"]
+    """Derive 100% English motivational hashtags for YouTube Shorts discovery."""
+    tags: list[str] = ["#shorts", "#motivation", "#mindset", "#RealMindsetWithMe"]
     seen = {t.lower() for t in tags}
 
     all_tokens = [_normalize_token(w) for w in full_text.split()] + [_normalize_token(k) for k in extra_keywords]
     for tok in all_tokens:
         tag = HASHTAG_KEYWORD_MAP.get(tok)
-        if tag and tag.lower() not in seen:
+        if tag and tag.lower() not in seen and "hindi" not in tag.lower():
             tags.append(tag)
             seen.add(tag.lower())
-        if len(tags) >= 6:
+        if len(tags) >= 7:
             break
 
-    defaults = ["#SelfImprovement", "#SuccessMindset", "#Shorts", "#Reels"]
+    defaults = ["#discipline", "#success", "#selfimprovement", "#inspiration", "#motivational"]
     for tag in defaults:
-        if len(tags) >= 7:
+        if len(tags) >= 9:
             break
         if tag.lower() not in seen:
             tags.append(tag)
             seen.add(tag.lower())
 
     return tags
+
+
+def build_youtube_english_metadata(
+    clip: ViralClip,
+    video_title: str,
+    channel_name: str,
+    source_url: str,
+    subscribe_handle: str = "@RealMindsetWithMe",
+) -> dict[str, Any]:
+    """Build complete 100% English YouTube Shorts metadata (title, description, tags, hashtags)."""
+    from core.captions import transliterate_to_hinglish
+
+    speaker, topic = _extract_speaker_and_topic(video_title, channel_name)
+    full_text = " ".join(str(w.get("word", "")) for w in clip.words)
+    eng_hook = _pick_english_hook_phrase(full_text, video_title)
+
+    # Clean 100% English title (<98 chars)
+    title = re.sub(r"[^\x20-\x7E]+", " ", transliterate_to_hinglish(clip.title)).strip()
+    title = _scrub_clean_text(title)
+    if "#shorts" not in title.lower():
+        if len(title) > 76:
+            title = title[:73].rsplit(" ", 1)[0].rstrip(" |—-,")
+        title = f"{title} #shorts #motivation"
+    if len(title) > 98:
+        title = title[:95].rsplit(" ", 1)[0]
+
+    hashtags = [h for h in clip.hashtags if h.startswith("#") and h.isascii()]
+    for req in ("#shorts", "#motivation", "#mindset", "#discipline", "#success", "#RealMindsetWithMe"):
+        if req.lower() not in {x.lower() for x in hashtags}:
+            hashtags.append(req)
+    hashtags_line = " ".join(hashtags[:10])
+
+    # Build clean 100% English YouTube description
+    speaker_line = f"Featured insight inspired by {speaker}." if speaker else f"Powerful mindset takeaway on {topic}."
+    clean_credit = re.sub(r"[^\x20-\x7E]+", " ", transliterate_to_hinglish(channel_name or "Original Creator")).strip()
+    description = (
+        f"{eng_hook}.\n\n"
+        f"{speaker_line}\n"
+        f"Remember: small daily discipline compounds into extraordinary results. Save this short and rewatch it whenever you need focus.\n\n"
+        f"Subscribe to {subscribe_handle} for daily motivation, discipline & mindset shorts.\n\n"
+        f"Original Credit: {clean_credit}\n"
+        f"Source: {source_url}\n\n"
+        f"{hashtags_line}"
+    )
+
+    # YouTube tags array (no '#' prefix, <400 total chars)
+    raw_tags: list[str] = [
+        "shorts",
+        "youtubeshorts",
+        "motivation",
+        "motivational",
+        "mindset",
+        "discipline",
+        "success",
+        "selfimprovement",
+        "inspiration",
+        "realmindsetwithme",
+    ]
+    if speaker:
+        raw_tags.append(speaker.lower())
+    if topic:
+        for w in re.findall(r"[a-zA-Z]{4,}", topic.lower())[:4]:
+            if w not in raw_tags:
+                raw_tags.append(w)
+    for h in hashtags:
+        clean_t = h.lstrip("#").lower()
+        if clean_t and clean_t not in raw_tags:
+            raw_tags.append(clean_t)
+
+    return {
+        "title": title,
+        "description": description,
+        "tags": raw_tags[:18],
+        "hashtags": hashtags[:10],
+        "visibility": "public",
+    }
 
 
 def _try_ollama_rerank(

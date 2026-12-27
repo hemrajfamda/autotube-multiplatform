@@ -29,21 +29,39 @@ on:
         required: false
         default: ""
       style:
-        description: "Visual style preset (auto, showcase5, showcase4, all_styles, hud_tracker, hud_tracker_shutter, constant_pressure_blur, shutter_dual_reveal, sandwich_top_bottom, vanish_text_cinema, text_roll_broll, cinematic_split_cut, kinetic_highlight_box, stage_cutout_rgb, glow_podcast, editorial_broll)"
+        description: "Visual style preset (channel4_auto, auto, showcase5, showcase4, all_styles, constant_pressure_blur, hud_tracker_shutter, vanish_text_cinema, shutter_dual_reveal, sandwich_top_bottom)"
         required: false
-        default: "auto"
+        default: "channel4_auto"
       clips_per_style:
         description: "Clips per style when style=all_styles (e.g. 2 -> 8 total reels)"
         required: false
         default: "2"
       seconds:
-        description: "Optional max clip duration in seconds (e.g. 34)"
+        description: "Optional max clip duration in seconds (default: 34)"
         required: false
-        default: ""
+        default: "34"
+      enqueue_channel:
+        description: "Target AutoTube queue.json channel ID (e.g. channel4 for @RealMindsetWithMe)"
+        required: false
+        default: "channel4"
+      buffer_target:
+        description: "Keep this many ready videos queued (6 = 3 today + 3 tomorrow; 0 disables buffer cap)"
+        required: false
+        default: "6"
+      mix_regions:
+        description: "Use 2 Indian + 1 Foreign/English latest motivation discovery mix"
+        required: false
+        type: boolean
+        default: true
+      subscribe_handle:
+        description: "Animated end-screen subscribe pop-up handle"
+        required: false
+        default: "@RealMindsetWithMe"
 
-  # Uncomment the schedule below AFTER testing delivery to your Telegram Group:
-  # schedule:
-  #   - cron: "30 3 * * *"  # 09:00 AM IST daily
+  # Daily autonomous run at 07:00 AM IST (01:30 UTC) — 2 hours before the 09:00 AM IST upload slot!
+  # Keeps queue.json stocked with 6 ready videos (3 for today + 3 for tomorrow).
+  schedule:
+    - cron: "30 1 * * *"
 
 permissions:
   contents: write
@@ -121,25 +139,27 @@ jobs:
       - name: Run Auto Clipper
         working-directory: auto_clipper
         env:
-          # Reuses existing TELEGRAM_BOT_TOKEN secret unless CLIPPER_TELEGRAM_BOT_TOKEN is added
           TELEGRAM_BOT_TOKEN: ${{ secrets.CLIPPER_TELEGRAM_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
-          # Add CLIPPER_TELEGRAM_CHAT_ID (recommended, isolated from channel1/2/3) or TELEGRAM_CHAT_ID
           TELEGRAM_CHAT_ID: ${{ secrets.CLIPPER_TELEGRAM_CHAT_ID || secrets.TELEGRAM_CHAT_ID }}
-          # Optional: Full Netscape cookies.txt exported for youtube.com (secondary account recommended)
           YOUTUBE_COOKIES_TXT: ${{ secrets.YOUTUBE_COOKIES_TXT }}
           CUSTOM_VIDEO_PROVIDERS: ${{ vars.CLIPPER_VIDEO_PROVIDERS }}
+          SCHEDULE_SLOTS_IST: ${{ vars.SCHEDULE_SLOTS_IST || '09:00,15:00,18:00' }}
           NICHE_QUERIES: ${{ vars.CLIPPER_NICHE_QUERIES || 'raj shamani podcast celebrity motivation 2026,ranveer show hindi celebrity motivation 2026,celebrity motivational speech hindi 2026,elon musk srk virat kohli motivation speech' }}
           WHISPER_MODEL: ${{ vars.CLIPPER_WHISPER_MODEL || 'base' }}
           USE_OLLAMA: "false"
           CLEANUP_AFTER_SEND: "true"
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
           INPUT_VIDEO_URL: ${{ github.event.inputs.video_url }}
-          INPUT_VIDEOS: ${{ github.event.inputs.videos || '1' }}
-          INPUT_CLIPS: ${{ github.event.inputs.clips || '3' }}
+          INPUT_VIDEOS: ${{ github.event.inputs.videos }}
+          INPUT_CLIPS: ${{ github.event.inputs.clips }}
           INPUT_MAX_TOTAL: ${{ github.event.inputs.max_total_clips }}
-          INPUT_STYLE: ${{ github.event.inputs.style || 'auto' }}
+          INPUT_STYLE: ${{ github.event.inputs.style || 'channel4_auto' }}
           INPUT_CLIPS_PER_STYLE: ${{ github.event.inputs.clips_per_style || '2' }}
-          INPUT_SECONDS: ${{ github.event.inputs.seconds }}
+          INPUT_SECONDS: ${{ github.event.inputs.seconds || '34' }}
+          INPUT_ENQUEUE_CHANNEL: ${{ github.event.inputs.enqueue_channel || 'channel4' }}
+          INPUT_BUFFER_TARGET: ${{ github.event.inputs.buffer_target || '6' }}
+          INPUT_MIX_REGIONS: ${{ github.event.inputs.mix_regions || 'true' }}
+          INPUT_SUBSCRIBE_HANDLE: ${{ github.event.inputs.subscribe_handle || '@RealMindsetWithMe' }}
         run: |
           if [ -n "$YOUTUBE_COOKIES_TXT" ]; then
             COOKIES_PATH="${{ runner.temp }}/youtube_cookies.txt"
@@ -169,10 +189,12 @@ jobs:
           fi
           if [ -n "$INPUT_VIDEO_URL" ]; then
             ARGS+=("--url" "$INPUT_VIDEO_URL")
-          else
+          elif [ -n "$INPUT_VIDEOS" ]; then
             ARGS+=("--videos" "$INPUT_VIDEOS")
           fi
-          ARGS+=("--clips" "$INPUT_CLIPS")
+          if [ -n "$INPUT_CLIPS" ]; then
+            ARGS+=("--clips" "$INPUT_CLIPS")
+          fi
           ARGS+=("--style" "$INPUT_STYLE")
           ARGS+=("--clips-per-style" "$INPUT_CLIPS_PER_STYLE")
           if [ -n "$INPUT_MAX_TOTAL" ]; then
@@ -181,22 +203,42 @@ jobs:
           if [ -n "$INPUT_SECONDS" ]; then
             ARGS+=("--seconds" "$INPUT_SECONDS")
           fi
+          if [ -n "$INPUT_ENQUEUE_CHANNEL" ]; then
+            ARGS+=("--enqueue-channel" "$INPUT_ENQUEUE_CHANNEL")
+          fi
+          if [ -n "$INPUT_BUFFER_TARGET" ]; then
+            ARGS+=("--buffer-target" "$INPUT_BUFFER_TARGET")
+          fi
+          if [ "$INPUT_MIX_REGIONS" = "true" ]; then
+            ARGS+=("--mix-regions")
+          fi
+          if [ -n "$INPUT_SUBSCRIBE_HANDLE" ]; then
+            ARGS+=("--subscribe-handle" "$INPUT_SUBSCRIBE_HANDLE")
+          fi
           python main.py "${ARGS[@]}"
 
       - name: Cleanup temporary YouTube cookies file
         if: ${{ always() }}
         run: rm -f "${{ runner.temp }}/youtube_cookies.txt"
 
-      - name: Save processed video history (auto_clipper only)
+      - name: Save processed history & channel4 queue.json
         if: ${{ !cancelled() && github.event.inputs.dry_run != 'true' }}
         run: |
+          set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -f auto_clipper/state/processed.json ] && ! git diff --quiet auto_clipper/state/processed.json; then
-            git add auto_clipper/state/processed.json
-            git commit -m "chore(auto_clipper): update processed video history"
-            git pull --rebase origin main || true
-            git push origin HEAD:main
+          [ -f auto_clipper/state/processed.json ] && git add auto_clipper/state/processed.json || true
+          [ -f queue.json ] && git add queue.json || true
+          if git diff --cached --quiet; then
+            echo "No state or queue changes to commit."
           else
-            echo "No processed.json changes to commit."
+            git commit -m "chore(auto_clipper): update processed history & channel4 queue"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              sleep $((attempt * 3))
+            done
           fi

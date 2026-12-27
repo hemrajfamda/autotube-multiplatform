@@ -1280,6 +1280,7 @@ def generate_ass_subtitles(
     clip_offset_sec: float = 0.0,
     style_id: str = "glow_podcast",
     text_roll_windows: list[tuple[float, float]] | None = None,
+    max_duration_sec: float | None = None,
 ) -> Path:
     """Create style-specific Hinglish/English .ass captions across all 12 visual styles."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1316,6 +1317,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             continue
         start = max(0.0, float(item.get("start") or 0.0) - clip_offset_sec)
         end = max(start + 0.06, float(item.get("end") or start + 0.14) - clip_offset_sec)
+        if max_duration_sec is not None:
+            if start >= max_duration_sec - 0.05:
+                continue
+            end = min(end, max(start + 0.04, max_duration_sec - 0.04))
         rel_words.append({"word": w, "start": start, "end": end})
 
     chunks = group_words_into_chunks(rel_words, words_per_line=3, pause_break_sec=0.42)
@@ -1345,6 +1350,30 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         events = _render_hud_tracker_shutter_events(chunks, pos_x, play_y, sans_font, echo_windows=text_roll_windows)
     else:
         events = _render_glow_podcast_events(chunks, pos_x, play_y, sans_font, serif_font)
+
+    # Ensure zero ASS Dialogue lines bleed into the 2.2s subscribe pop-up outro card
+    if max_duration_sec is not None:
+        cap_t = max(0.2, float(max_duration_sec) - 0.04)
+        cap_str = _format_ass_time(cap_t)
+        def _parse_ass_sec(ts: str) -> float:
+            hh, mm, ss = ts.split(":")
+            return int(hh) * 3600 + int(mm) * 60 + float(ss)
+        clamped: list[str] = []
+        for ev in events:
+            if not ev.startswith("Dialogue:"):
+                clamped.append(ev)
+                continue
+            parts = ev.split(",", 3)
+            if len(parts) >= 4:
+                s_sec = _parse_ass_sec(parts[1])
+                e_sec = _parse_ass_sec(parts[2])
+                if s_sec >= cap_t:
+                    continue
+                if e_sec > cap_t:
+                    parts[2] = cap_str
+                    ev = ",".join(parts)
+            clamped.append(ev)
+        events = clamped
 
     full_content = header + "\n".join(events) + "\n"
     output_path.write_text(full_content, encoding="utf-8-sig")

@@ -371,8 +371,9 @@ def render_clip(
     clip: ViralClip,
     settings: Settings,
     style_id: str = "auto",
+    subscribe_handle: str = "@RealMindsetWithMe",
 ) -> RenderResult:
-    """Render a vertical 9:16 captioned MP4 clip in one of the 4 visual styles."""
+    """Render a vertical 9:16 captioned MP4 clip in any visual style with optional subscribe pop-up outro."""
     from core.style_engine import (
         COMPOSITED_STYLES,
         compute_climax_window,
@@ -420,7 +421,7 @@ def render_clip(
             special_windows = compute_climax_window(clip.words, clip.start, clip.end)
             transition_times = [ws for ws, _ in special_windows if 0.3 < ws < clip.duration - 0.3]
 
-        # Use direct clip-relative word timestamps (exact sync with rawvideo compositor)
+        # Clamp ASS events strictly inside clip.duration so nothing overlaps the 2.2s subscribe pop-up outro
         generate_ass_subtitles(
             words=clip.words,
             output_path=ass_path,
@@ -428,6 +429,7 @@ def render_clip(
             clip_offset_sec=clip.start,
             style_id=resolved_style,
             text_roll_windows=special_windows,
+            max_duration_sec=clip.duration,
         )
         bed_path = None
         try:
@@ -453,6 +455,7 @@ def render_clip(
             crf=crf_used,
             text_roll_windows=special_windows,
             words=clip.words,
+            subscribe_handle=subscribe_handle,
         )
         if bed_path is not None and bed_path.exists():
             try:

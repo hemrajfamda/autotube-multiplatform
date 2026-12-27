@@ -61,6 +61,16 @@ CHANNEL_CONFIGS = [
         "client_secret_env": "YOUTUBE_CLIENT_SECRET_3",
         "refresh_token_env": "YOUTUBE_REFRESH_TOKEN_3",
     },
+    {
+        "key": "channel4",
+        "label": "Real Mindset With Me",
+        "handle": "@RealMindsetWithMe",
+        "channel_id": "",
+        "repo": "hemrajfamda/autotube-multiplatform",
+        "client_id_env": "YOUTUBE_CLIENT_ID_4",
+        "client_secret_env": "YOUTUBE_CLIENT_SECRET_4",
+        "refresh_token_env": "YOUTUBE_REFRESH_TOKEN_4",
+    },
 ]
 
 FLOW_CONFIG = {

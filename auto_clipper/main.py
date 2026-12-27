@@ -77,8 +77,10 @@ def process_single_video(
     record_state: bool = True,
     style_id: str = "auto",
     style_queue: list[str] | None = None,
+    enqueue_channel: str = "",
+    subscribe_handle: str = "@RealMindsetWithMe",
 ) -> dict[str, Any]:
-    """Run download -> transcribe -> viral score -> multi-style render -> Telegram delivery."""
+    """Run download -> transcribe -> viral score -> multi-style render -> Telegram delivery -> optional queue.json."""
     def notify(msg: str) -> None:
         logger.info(msg)
         if progress_callback is not None:
@@ -179,27 +181,48 @@ def process_single_video(
 
         notify(f"Found {len(clips)} viral clips for '{dl.title}'. Rendering & delivering to Telegram...")
 
-        # Step 5: Render each clip in its assigned style & deliver to Telegram
+        from core.queue_bridge import compute_next_slot_ist, enqueue_clip_for_youtube, load_root_queue
+        from core.viral_scorer import build_youtube_english_metadata
+
+        # Step 5: Render each clip in its assigned style, deliver to Telegram, and enqueue into queue.json
         clips_sent = 0
+        queued_jobs: list[dict[str, str]] = []
         for idx, clip in enumerate(clips):
             render_res = None
             assigned_style = style_queue[idx] if (style_queue and idx < len(style_queue)) else style_id
             try:
-                notify(f"Rendering clip {clip.rank}/{len(clips)} [style={assigned_style}]: {clip.title} ({clip.score:.0f}/100)")
+                yt_meta = build_youtube_english_metadata(
+                    clip=clip,
+                    video_title=dl.title,
+                    channel_name=dl.channel_name,
+                    source_url=dl.url,
+                    subscribe_handle=subscribe_handle or "@RealMindsetWithMe",
+                )
+                preview_slot = ""
+                if enqueue_channel:
+                    preview_slot = compute_next_slot_ist(load_root_queue(), channel_id=enqueue_channel)
+
+                notify(f"Rendering clip {clip.rank}/{len(clips)} [style={assigned_style}]: {yt_meta['title']} ({clip.score:.0f}/100)")
                 render_res = render_clip(
                     source_video=dl.video_path,
                     video_id=dl.video_id,
                     clip=clip,
                     settings=settings,
                     style_id=assigned_style,
+                    subscribe_handle=subscribe_handle,
                 )
                 caption = format_clip_caption(
                     clip,
                     dl.channel_name,
                     dl.url,
                     style_id=render_res.style_used,
+                    title_override=yt_meta["title"],
+                    description_override=yt_meta["description"],
+                    hashtags_override=yt_meta["hashtags"],
+                    channel_handle=subscribe_handle if enqueue_channel else None,
+                    scheduled_at_hint=preview_slot or None,
                 )
-                send_video_to_group(
+                tg_res = send_video_to_group(
                     video_path=render_res.output_path,
                     caption=caption,
                     duration=render_res.duration,
@@ -207,6 +230,30 @@ def process_single_video(
                     chat_id=target_chat_id,
                 )
                 clips_sent += 1
+
+                if enqueue_channel and isinstance(tg_res, dict) and tg_res.get("file_id"):
+                    job_id, sched_at = enqueue_clip_for_youtube(
+                        channel_id=enqueue_channel,
+                        chat_id=tg_res.get("chat_id") or str(target_chat_id or settings.telegram_chat_id),
+                        message_id=tg_res.get("message_id", ""),
+                        file_id=tg_res["file_id"],
+                        file_unique_id=tg_res.get("file_unique_id", ""),
+                        file_name=render_res.output_path.name,
+                        title=yt_meta["title"],
+                        description=yt_meta["description"],
+                        tags=yt_meta["tags"],
+                        visibility=yt_meta.get("visibility", "public"),
+                        source_video_id=dl.video_id,
+                        source_url=dl.url,
+                        style_used=render_res.style_used,
+                        hook_score=clip.score,
+                    )
+                    queued_jobs.append({
+                        "job_id": job_id,
+                        "scheduled_at": sched_at,
+                        "title": yt_meta["title"],
+                        "style": render_res.style_used,
+                    })
             except Exception as clip_exc:
                 logger.error("Failed clip #%d for %s: %s", clip.rank, dl.video_id, clip_exc, exc_info=True)
                 if notify_telegram:
@@ -251,6 +298,7 @@ def process_single_video(
             "url": dl.url,
             "clips_found": len(clips),
             "clips_sent": clips_sent,
+            "queued_jobs": queued_jobs,
             "dry_run": False,
         }
 
@@ -269,6 +317,7 @@ def process_single_video(
             "url": video_url,
             "clips_found": 0,
             "clips_sent": 0,
+            "queued_jobs": [],
             "error": str(exc),
         }
 
@@ -286,12 +335,49 @@ def run_discovery_pipeline(
     clips_per_style: int = 2,
     min_seconds: int | None = None,
     max_seconds: int | None = None,
+    enqueue_channel: str = "",
+    buffer_target: int = 0,
+    mix_regions: bool = False,
+    subscribe_handle: str = "@RealMindsetWithMe",
 ) -> list[dict[str, Any]]:
     """Discover trending niche videos via yt-dlp and process each end-to-end."""
-    from core.style_engine import SHOWCASE4_STYLES, SHOWCASE5_STYLES, STYLE_ORDER
+    from core.discover import discover_mixed_motivation_videos
+    from core.queue_bridge import count_ready_for_channel
+    from core.style_engine import CHANNEL4_ROTATION_STYLES, SHOWCASE4_STYLES, SHOWCASE5_STYLES, STYLE_ORDER
+
+    # Daily auto-buffer mode: e.g. keep 6 videos ready (Today 3 + Tomorrow 3)
+    if enqueue_channel and buffer_target > 0:
+        existing_ready = count_ready_for_channel(enqueue_channel)
+        needed = max(0, int(buffer_target) - existing_ready)
+        logger.info(
+            "Buffer check for %s: existing_ready=%d, target=%d -> needed=%d",
+            enqueue_channel,
+            existing_ready,
+            buffer_target,
+            needed,
+        )
+        if needed == 0:
+            msg = (
+                f"<b>{subscribe_handle} Queue Ready</b>\n"
+                f"Channel: <b>{enqueue_channel}</b>\n"
+                f"Already stocked: <b>{existing_ready}/{buffer_target}</b> scheduled videos (Today + Tomorrow). "
+                f"No new clips needed today!"
+            )
+            logger.info("Queue already full (%d/%d) for %s; skipping run.", existing_ready, buffer_target, enqueue_channel)
+            if not dry_run and notify_telegram:
+                send_message(msg, settings=settings, chat_id=target_chat_id)
+            return []
+        max_total_clips = needed
+        if mix_regions and video_count is None:
+            # 1 video per slot gives maximum creator variety (exact 2 Indian + 1 Foreign per 3 clips!)
+            video_count = needed
+            clip_count = 1
 
     target_videos = video_count if video_count is not None else settings.daily_video_count
-    discovered = discover_videos(settings, count=target_videos)
+    if mix_regions:
+        discovered = discover_mixed_motivation_videos(settings, count=target_videos)
+    else:
+        discovered = discover_videos(settings, count=target_videos)
 
     if not discovered:
         msg = "No new long-form videos found matching niche queries and duration filters."
@@ -308,15 +394,12 @@ def run_discovery_pipeline(
                 f"({v.duration // 60}m{v.duration % 60:02d}s | {v.view_count:,} views | rank={v.rank_score})"
             )
 
-    # Batch style queues: 'all_styles', 'showcase4', or 'showcase5'
+    # Batch style queues: 'all_styles', 'showcase4', 'showcase5', or 'channel4_auto'
     global_style_queue: list[str] | None = None
     style_norm = (style or "auto").strip().lower()
     if style_norm == "all_styles":
         per_style = max(1, int(clips_per_style))
-        global_style_queue = []
-        for _ in range(per_style):
-            for st in STYLE_ORDER:
-                global_style_queue.append(st)
+        global_style_queue = [st for _ in range(per_style) for st in STYLE_ORDER]
         max_total_clips = len(global_style_queue)
         logger.info("Multi-style batch mode enabled: %d total clips across 4 styles -> %s", len(global_style_queue), global_style_queue)
     elif style_norm == "showcase4":
@@ -327,21 +410,32 @@ def run_discovery_pipeline(
         global_style_queue = list(SHOWCASE5_STYLES)
         max_total_clips = len(global_style_queue)
         logger.info("Showcase5 batch mode enabled: %d total clips -> %s", len(global_style_queue), global_style_queue)
+    elif style_norm == "channel4_auto":
+        total_plan = max_total_clips or max(1, target_videos * (clip_count or settings.clips_per_video))
+        offset = count_ready_for_channel(enqueue_channel) if enqueue_channel else 0
+        global_style_queue = [
+            CHANNEL4_ROTATION_STYLES[(offset + i) % len(CHANNEL4_ROTATION_STYLES)]
+            for i in range(total_plan)
+        ]
+        logger.info("Channel4 rotation enabled: %d clips -> %s", len(global_style_queue), global_style_queue)
 
     results: list[dict[str, Any]] = []
+    all_queued_jobs: list[dict[str, str]] = []
     sent_so_far = 0
     for idx, video in enumerate(discovered, start=1):
         per_video_limit = clip_count if clip_count is not None else settings.clips_per_video
         video_style_queue: list[str] | None = None
 
+        if max_total_clips is not None and sent_so_far >= max_total_clips:
+            break
+
         if global_style_queue is not None:
             remaining_styles = global_style_queue[sent_so_far:]
             if not remaining_styles:
                 break
-            # Distribute styles evenly across remaining videos
             remaining_videos = max(1, len(discovered) - idx + 1)
             take = max(1, (len(remaining_styles) + remaining_videos - 1) // remaining_videos)
-            if clip_count is not None and clip_count > take:
+            if clip_count is not None:
                 take = min(clip_count, len(remaining_styles))
             video_style_queue = remaining_styles[:take]
             per_video_limit = len(video_style_queue)
@@ -375,9 +469,24 @@ def run_discovery_pipeline(
             record_state=not dry_run,
             style_id=style if global_style_queue is None else "auto",
             style_queue=video_style_queue,
+            enqueue_channel=enqueue_channel,
+            subscribe_handle=subscribe_handle,
         )
         results.append(res)
         sent_so_far += int(res.get("clips_sent", 0))
+        all_queued_jobs.extend(res.get("queued_jobs") or [])
+
+    if enqueue_channel and all_queued_jobs and not dry_run and notify_telegram:
+        total_now = count_ready_for_channel(enqueue_channel)
+        lines = [
+            f"<b>{subscribe_handle} Auto-Queue Updated ({enqueue_channel})</b>",
+            f"Added: <b>{len(all_queued_jobs)}</b> new video(s) | Total Ready Buffer: <b>{total_now}</b>",
+            "",
+        ]
+        for qj in all_queued_jobs:
+            lines.append(f"• <code>{qj['job_id']}</code> | {qj['scheduled_at'][:16]} IST | <i>{qj['style']}</i>")
+        lines.append("\nCheck full queue anytime with <b>/schedule</b> or <b>/status</b>.")
+        send_message("\n".join(lines), settings=settings, chat_id=target_chat_id)
 
     return results
 
@@ -441,15 +550,39 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "hud_tracker_shutter",
             "showcase4",
             "showcase5",
+            "channel4_auto",
             "all_styles",
         ],
-        help="Visual style preset ('showcase5' = Halation Blur + Shutter + Sandwich + Vanish + HUD; 'showcase4'; 'all_styles').",
+        help="Visual style preset ('channel4_auto' rotates all top styles for @RealMindsetWithMe).",
     )
     parser.add_argument(
         "--clips-per-style",
         type=int,
         default=2,
         help="Number of clips to render for each of the 4 styles when --style all_styles is used.",
+    )
+    parser.add_argument(
+        "--enqueue-channel",
+        type=str,
+        default="",
+        help="Enqueue delivered Telegram clips straight into root queue.json for this channel (e.g. channel4).",
+    )
+    parser.add_argument(
+        "--buffer-target",
+        type=int,
+        default=0,
+        help="Keep this many 'ready' videos stocked in queue.json (e.g. 6 = Today 3 + Tomorrow 3).",
+    )
+    parser.add_argument(
+        "--mix-regions",
+        action="store_true",
+        help="Discover latest motivation videos using a 2 Indian + 1 Foreign/English mix per 3 items.",
+    )
+    parser.add_argument(
+        "--subscribe-handle",
+        type=str,
+        default="@RealMindsetWithMe",
+        help="Handle displayed in the animated end-screen SUBSCRIBE pop-up card.",
     )
     return parser.parse_args(argv)
 
@@ -460,11 +593,12 @@ def main(argv: list[str] | None = None) -> int:
     setup_logging(settings.log_file)
 
     logger.info(
-        "Auto Clipper started (dry_run=%s, style=%s, use_ollama=%s, whisper_model=%s)",
+        "Auto Clipper started (dry_run=%s, style=%s, enqueue=%s, buffer=%d, mix=%s)",
         args.dry_run,
         args.style,
-        settings.use_ollama,
-        settings.whisper_model,
+        args.enqueue_channel or "none",
+        args.buffer_target,
+        args.mix_regions,
     )
     logger.info(
         "Reminder: Only repurpose videos you own or have permission to clip, and keep creator credit intact."
@@ -499,6 +633,11 @@ def main(argv: list[str] | None = None) -> int:
             from core.style_engine import SHOWCASE5_STYLES
             style_queue = list(SHOWCASE5_STYLES)
             clip_count = len(style_queue)
+        elif args.style == "channel4_auto":
+            from core.style_engine import CHANNEL4_ROTATION_STYLES
+            c_n = clip_count or settings.clips_per_video
+            style_queue = [CHANNEL4_ROTATION_STYLES[i % len(CHANNEL4_ROTATION_STYLES)] for i in range(c_n)]
+            clip_count = len(style_queue)
         res = process_single_video(
             video_url=args.url.strip(),
             settings=settings,
@@ -508,8 +647,10 @@ def main(argv: list[str] | None = None) -> int:
             max_seconds=max_sec,
             notify_telegram=not args.dry_run,
             record_state=not args.dry_run,
-            style_id=args.style if args.style not in ("all_styles", "showcase4", "showcase5") else "auto",
+            style_id=args.style if args.style not in ("all_styles", "showcase4", "showcase5", "channel4_auto") else "auto",
             style_queue=style_queue,
+            enqueue_channel=args.enqueue_channel.strip(),
+            subscribe_handle=args.subscribe_handle.strip(),
         )
         return 0 if not res.get("error") else 1
 
@@ -524,9 +665,19 @@ def main(argv: list[str] | None = None) -> int:
         clips_per_style=args.clips_per_style,
         min_seconds=min_sec,
         max_seconds=max_sec,
+        enqueue_channel=args.enqueue_channel.strip(),
+        buffer_target=max(0, int(args.buffer_target or 0)),
+        mix_regions=bool(args.mix_regions),
+        subscribe_handle=args.subscribe_handle.strip(),
     )
     total_sent = sum(int(r.get("clips_sent", 0)) for r in results)
-    logger.info("Pipeline run finished: %d videos handled, %d clips sent to Telegram.", len(results), total_sent)
+    total_queued = sum(len(r.get("queued_jobs") or []) for r in results)
+    logger.info(
+        "Pipeline run finished: %d videos handled, %d clips sent to Telegram, %d queued in queue.json.",
+        len(results),
+        total_sent,
+        total_queued,
+    )
     return 0
 
 

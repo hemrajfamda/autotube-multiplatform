@@ -61,6 +61,14 @@ SHOWCASE5_STYLES = (
     "vanish_text_cinema",
     "hud_tracker_shutter",
 )
+CHANNEL4_ROTATION_STYLES = (
+    "constant_pressure_blur",
+    "hud_tracker_shutter",
+    "vanish_text_cinema",
+    "shutter_dual_reveal",
+    "sandwich_top_bottom",
+)
+DEFAULT_SUBSCRIBE_HANDLE = "@RealMindsetWithMe"
 COMPOSITED_STYLES = (
     "hud_tracker",
     "stage_cutout_rgb",
@@ -814,6 +822,76 @@ def _apply_diagonal_wipe(canvas: Any, edge_dist: float, duration_w: float = 0.22
     return out
 
 
+def _build_subscribe_popup_card(width: int, height: int, handle: str) -> tuple[Any, Any]:
+    """Build RGBA (bgr, alpha) floating glass SUBSCRIBE pop-up card for @RealMindsetWithMe."""
+    card_w = min(840, int(width * 0.78))
+    card_h = 330
+    if Image is not None and ImageDraw is not None:
+        img = Image.new("RGBA", (card_w, card_h), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        # Outer dark glass card with crimson border
+        draw.rounded_rectangle(
+            (10, 10, card_w - 10, card_h - 10),
+            radius=36,
+            fill=(14, 14, 18, 240),
+            outline=(255, 30, 45, 225),
+            width=4,
+        )
+        # Bright crimson SUBSCRIBE pill button
+        btn_w, btn_h = 390, 92
+        bx0 = (card_w - btn_w) // 2
+        by0 = 46
+        draw.rounded_rectangle(
+            (bx0, by0, bx0 + btn_w, by0 + btn_h),
+            radius=46,
+            fill=(255, 30, 45, 255),
+        )
+        # Tiny white play triangle inside pill
+        tri_x = bx0 + 54
+        tri_y = by0 + btn_h // 2
+        draw.polygon([(tri_x, tri_y - 16), (tri_x, tri_y + 16), (tri_x + 26, tri_y)], fill=(255, 255, 255, 255))
+
+        btn_font = _find_display_font(44)
+        handle_font = _find_display_font(48)
+        sub_font = _find_display_font(24)
+
+        sub_txt = "SUBSCRIBE"
+        if btn_font is not None:
+            bb = draw.textbbox((0, 0), sub_txt, font=btn_font)
+            tw = bb[2] - bb[0]
+            th = bb[3] - bb[1]
+            draw.text((bx0 + 96 + (btn_w - 118 - tw) // 2, by0 + (btn_h - th) // 2 - 4), sub_txt, fill=(255, 255, 255, 255), font=btn_font)
+
+        h_txt = (handle or DEFAULT_SUBSCRIBE_HANDLE).strip()
+        if handle_font is not None:
+            h_size = 48 if len(h_txt) <= 18 else 38
+            hf = _find_display_font(h_size)
+            bb = draw.textbbox((0, 0), h_txt, font=hf)
+            tw = bb[2] - bb[0]
+            draw.text(((card_w - tw) // 2, 168), h_txt, fill=(255, 255, 255, 255), font=hf)
+
+        tag_txt = "DAILY MINDSET & MOTIVATION"
+        if sub_font is not None:
+            bb = draw.textbbox((0, 0), tag_txt, font=sub_font)
+            tw = bb[2] - bb[0]
+            draw.text(((card_w - tw) // 2, 244), tag_txt, fill=(215, 215, 225, 235), font=sub_font)
+
+        arr = np.asarray(img, dtype=np.uint8)
+        bgr = arr[:, :, [2, 1, 0]].copy()
+        alpha = (arr[:, :, 3].astype(np.float32) / 255.0)[:, :, None]
+        return bgr, alpha
+
+    # OpenCV fallback if Pillow is unavailable
+    bgr = np.full((card_h, card_w, 3), 16, dtype=np.uint8)
+    cv2.rectangle(bgr, (8, 8), (card_w - 8, card_h - 8), (45, 30, 255), 4)
+    cv2.rectangle(bgr, (card_w // 2 - 180, 48), (card_w // 2 + 180, 134), (45, 30, 255), -1)
+    cv2.putText(bgr, "SUBSCRIBE", (card_w // 2 - 125, 108), cv2.FONT_HERSHEY_SIMPLEX, 1.4, (255, 255, 255), 3, cv2.LINE_AA)
+    cv2.putText(bgr, (handle or DEFAULT_SUBSCRIBE_HANDLE), (card_w // 2 - 220, 210), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (255, 255, 255), 3, cv2.LINE_AA)
+    cv2.putText(bgr, "DAILY MINDSET & MOTIVATION", (card_w // 2 - 210, 272), cv2.FONT_HERSHEY_SIMPLEX, 0.85, (215, 215, 225), 2, cv2.LINE_AA)
+    alpha = np.ones((card_h, card_w, 1), dtype=np.float32) * 0.94
+    return bgr, alpha
+
+
 def render_composited_style_mp4(
     source_video: Path,
     output_mp4: Path,
@@ -826,6 +904,7 @@ def render_composited_style_mp4(
     crf: int = 23,
     text_roll_windows: list[tuple[float, float]] | None = None,
     words: list[dict[str, Any]] | None = None,
+    subscribe_handle: str = DEFAULT_SUBSCRIBE_HANDLE,
 ) -> Path:
     """Composite visual styles frame-by-frame via OpenCV + MediaPipe + Pillow straight into FFmpeg."""
     if cv2 is None or np is None:
@@ -835,8 +914,12 @@ def render_composited_style_mp4(
     out_h = int(settings.output_height)
     out_fps = int(settings.output_fps)
     duration = max(1.0, clip_end - clip_start)
+    clean_handle = (subscribe_handle or "").strip()
+    popup_sec = 2.2 if clean_handle else 0.0
+    total_out_duration = duration + popup_sec
     outro_sec = 1.2 if style_id in ("hud_tracker", "hud_tracker_shutter") else (0.75 if style_id in ("editorial_broll", "text_roll_broll", "vanish_text_cinema", "constant_pressure_blur") else 0.55)
     total_frames = int(round(duration * out_fps))
+    popup_frames = int(round(popup_sec * out_fps))
     windows = text_roll_windows or []
     phrase_spans = _build_phrase_spans(words, clip_start, clip_end) if style_id == "constant_pressure_blur" else []
     halation_cache: dict[tuple[str, ...], tuple[Any, Any, Any]] = {}
@@ -876,18 +959,19 @@ def render_composited_style_mp4(
         "-ss", f"{clip_start:.3f}", "-t", f"{duration:.3f}",
         "-i", str(source_video),
     ]
+    pad_filter = f",apad=pad_dur={popup_sec:.2f},atrim=0:{total_out_duration:.3f}" if popup_sec > 0 else ""
     if sfx_wav is not None and sfx_wav.exists():
         cmd.extend(["-i", str(sfx_wav)])
         audio_filter = (
             f"[1:a]aresample=48000,loudnorm=I={settings.target_lufs:.1f}:TP=-1.5:LRA=11[voice];"
             f"[2:a]aresample=48000,volume=0.58[sfx];"
             f"[voice][sfx]amix=inputs=2:duration=first:dropout_transition=1,"
-            f"afade=t=in:st=0:d=0.14,afade=t=out:st={max(0.0, duration - 0.35):.3f}:d=0.35[a_out]"
+            f"afade=t=in:st=0:d=0.14,afade=t=out:st={max(0.0, duration - 0.35):.3f}:d=0.35{pad_filter}[a_out]"
         )
     else:
         audio_filter = (
             f"[1:a]aresample=48000,loudnorm=I={settings.target_lufs:.1f}:TP=-1.5:LRA=11,"
-            f"afade=t=in:st=0:d=0.14,afade=t=out:st={max(0.0, duration - 0.35):.3f}:d=0.35[a_out]"
+            f"afade=t=in:st=0:d=0.14,afade=t=out:st={max(0.0, duration - 0.35):.3f}:d=0.35{pad_filter}[a_out]"
         )
 
     cmd.extend([
@@ -901,7 +985,7 @@ def render_composited_style_mp4(
         str(output_mp4),
     ])
 
-    logger.info("Compositing %s (%dx%d @ %dfps, %.1fs)...", style_id, out_w, out_h, out_fps, duration)
+    logger.info("Compositing %s (%dx%d @ %dfps, %.1fs + %.1fs outro)...", style_id, out_w, out_h, out_fps, duration, popup_sec)
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
 
     # Smooth tracking state
@@ -1346,6 +1430,57 @@ def render_composited_style_mp4(
 
             if proc.stdin is not None:
                 proc.stdin.write(canvas.tobytes())
+
+        # Animated 2.2s center pop-up SUBSCRIBE outro card (@RealMindsetWithMe)
+        if popup_frames > 0 and proc.stdin is not None:
+            card_bgr, card_alpha = _build_subscribe_popup_card(out_w, out_h, clean_handle)
+            ch, cw = card_bgr.shape[:2]
+            # Soft moody blurred dark backdrop using final speaker frame if available
+            if last_frame is not None:
+                tail_crop = _crop_to_aspect(last_frame, smooth_cx, out_w, out_h)
+                small_t = cv2.resize(tail_crop, (max(2, out_w // 4), max(2, out_h // 4)), interpolation=cv2.INTER_AREA)
+                blur_t = cv2.GaussianBlur(small_t, (27, 27), 0)
+                base_bg = (cv2.resize(blur_t, (out_w, out_h)).astype(np.float32) * 0.28).astype(np.uint8)
+            else:
+                base_bg = np.zeros((out_h, out_w, 3), dtype=np.uint8)
+
+            for p_idx in range(popup_frames):
+                pt = p_idx / max(out_fps, 1)
+                # Spring overshoot pop-in (0.72 -> 1.05 -> 1.00) over first 0.36s
+                if pt < 0.18:
+                    scale = 0.72 + (1.05 - 0.72) * (pt / 0.18)
+                elif pt < 0.36:
+                    scale = 1.05 - 0.05 * ((pt - 0.18) / 0.18)
+                else:
+                    scale = 1.0 + 0.012 * math.sin((pt - 0.36) * 3.0)
+
+                fade = 1.0
+                if pt < 0.16:
+                    fade = pt / 0.16
+                elif pt > popup_sec - 0.38:
+                    fade = max(0.0, (popup_sec - pt) / 0.38)
+
+                nw = max(4, int(round(cw * scale)))
+                nh = max(4, int(round(ch * scale)))
+                rc = cv2.resize(card_bgr, (nw, nh), interpolation=cv2.INTER_LINEAR)
+                ra = cv2.resize(card_alpha[:, :, 0], (nw, nh), interpolation=cv2.INTER_LINEAR)[:, :, None] * fade
+                x0 = (out_w - nw) // 2
+                y0 = (out_h - nh) // 2
+                x1, y1 = min(out_w, x0 + nw), min(out_h, y0 + nh)
+                sx0, sy0 = max(0, -x0), max(0, -y0)
+                dx0, dy0 = max(0, x0), max(0, y0)
+                rw, rh = x1 - dx0, y1 - dy0
+
+                frame_out = base_bg.copy()
+                if pt > popup_sec - 0.38:
+                    frame_out = (frame_out.astype(np.float32) * fade).astype(np.uint8)
+                if rw > 0 and rh > 0:
+                    roi = frame_out[dy0:y1, dx0:x1].astype(np.float32)
+                    c_roi = rc[sy0 : sy0 + rh, sx0 : sx0 + rw].astype(np.float32)
+                    a_roi = ra[sy0 : sy0 + rh, sx0 : sx0 + rw]
+                    frame_out[dy0:y1, dx0:x1] = np.clip(roi * (1.0 - a_roi) + c_roi * a_roi, 0, 255).astype(np.uint8)
+
+                proc.stdin.write(frame_out.tobytes())
     finally:
         cap.release()
         if face_det is not None:

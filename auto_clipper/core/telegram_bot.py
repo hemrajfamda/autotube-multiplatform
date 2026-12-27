@@ -23,19 +23,25 @@ def format_clip_caption(
     channel_name: str,
     source_url: str,
     style_id: str | None = None,
+    title_override: str | None = None,
+    description_override: str | None = None,
+    hashtags_override: list[str] | None = None,
+    channel_handle: str | None = None,
+    scheduled_at_hint: str | None = None,
 ) -> str:
-    """Format a rich Telegram HTML caption (title, style, description, score, hashtags, credit)."""
+    """Format a rich Telegram HTML caption (English title, style, description, hashtags, credit, slot)."""
     from core.captions import transliterate_to_hinglish
 
-    title_clean = transliterate_to_hinglish(clip.title.strip())
-    desc_clean = transliterate_to_hinglish((clip.description or clip.hook_line or "").strip())
-    if len(desc_clean) > 190:
-        desc_clean = desc_clean[:187].rsplit(" ", 1)[0] + "..."
+    title_clean = transliterate_to_hinglish((title_override or clip.title).strip())
+    desc_clean = transliterate_to_hinglish((description_override or clip.description or clip.hook_line or "").strip())
+    if len(desc_clean) > 220:
+        desc_clean = desc_clean[:217].rsplit(" ", 1)[0] + "..."
 
     title_html = html.escape(title_clean)
     desc_html = html.escape(desc_clean)
     score_int = int(round(clip.score))
-    hashtags_str = html.escape(" ".join(clip.hashtags[:7]))
+    tags_list = hashtags_override if hashtags_override is not None else clip.hashtags
+    hashtags_str = html.escape(" ".join(tags_list[:9]))
     channel_html = html.escape(channel_name.strip())
     url_html = html.escape(source_url.strip(), quote=True)
 
@@ -43,10 +49,15 @@ def format_clip_caption(
     if style_id:
         from core.style_engine import get_style_info
         s_info = get_style_info(style_id)
-        style_badge = f"{s_info.get('code', '')} — {style_id} ({s_info.get('label', '')})".strip(" —")
-        parts.append(f"Style: <b>{html.escape(style_badge)}</b> | Score: <b>{score_int}/100</b>")
+        style_badge = f"{s_info.get('code', '')} — {style_id}".strip(" —")
+        meta_line = f"Style: <b>{html.escape(style_badge)}</b> | Score: <b>{score_int}/100</b>"
     else:
-        parts.append(f"Hook Score: <b>{score_int}/100</b>")
+        meta_line = f"Hook Score: <b>{score_int}/100</b>"
+    if channel_handle:
+        meta_line += f" | Channel: <b>{html.escape(channel_handle)}</b>"
+    parts.append(meta_line)
+    if scheduled_at_hint:
+        parts.append(f"Queue Slot: <b>{html.escape(scheduled_at_hint[:16])} IST</b>")
     if desc_html:
         parts.append(f"<i>{desc_html}</i>")
     if hashtags_str:
@@ -55,11 +66,7 @@ def format_clip_caption(
 
     caption = "\n\n".join(parts)
     if len(caption) > TELEGRAM_CAPTION_LIMIT:
-        overflow = len(caption) - TELEGRAM_CAPTION_LIMIT + 3
-        trimmed_desc = html.escape(desc_clean[: max(20, len(desc_clean) - overflow)]) + "..."
-        if len(parts) >= 3:
-            parts[2] = f"<i>{trimmed_desc}</i>"
-        caption = "\n\n".join(parts)[:TELEGRAM_CAPTION_LIMIT]
+        caption = caption[: TELEGRAM_CAPTION_LIMIT - 3] + "..."
     return caption
 
 
@@ -163,8 +170,8 @@ def send_video_to_group(
     duration: float,
     settings: Settings,
     chat_id: str | None = None,
-) -> bool:
-    """Upload a finished vertical MP4 clip straight to the Telegram Group."""
+) -> dict[str, Any]:
+    """Upload a finished vertical MP4 clip straight to the Telegram Group and return file metadata."""
     if not video_path.exists():
         raise FileNotFoundError(f"Clip file does not exist: {video_path}")
 
@@ -191,7 +198,7 @@ def send_video_to_group(
     logger.info("Sending %s (%.2f MB, %ds) to Telegram Group %s...", video_path.name, size_mb, int(round(duration)), target_chat)
 
     try:
-        _post_with_retries(
+        resp = _post_with_retries(
             url,
             data=data,
             files_factory=lambda: {"video": open(video_path, "rb")},
@@ -200,7 +207,7 @@ def send_video_to_group(
         )
     except ValueError:
         data.pop("parse_mode", None)
-        _post_with_retries(
+        resp = _post_with_retries(
             url,
             data=data,
             files_factory=lambda: {"video": open(video_path, "rb")},
@@ -208,8 +215,16 @@ def send_video_to_group(
             max_retries=2,
         )
 
+    result_msg = (resp or {}).get("result") or {}
+    video_obj = result_msg.get("video") or result_msg.get("document") or {}
     logger.info("Delivered %s to Telegram Group %s.", video_path.name, target_chat)
-    return True
+    return {
+        "ok": True,
+        "chat_id": str((result_msg.get("chat") or {}).get("id") or target_chat),
+        "message_id": str(result_msg.get("message_id") or ""),
+        "file_id": str(video_obj.get("file_id") or ""),
+        "file_unique_id": str(video_obj.get("file_unique_id") or ""),
+    }
 
 
 def send_completion_summary(
