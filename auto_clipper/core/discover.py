@@ -658,7 +658,9 @@ def _discover_youtube(
         "extract_flat": False,
         "skip_download": True,
         "ignoreerrors": True,
+        "ignore_no_formats_error": True,
         "noplaylist": True,
+        "remote_components": ["ejs:github"],
     }
     if cookie_path:
         full_opts["cookiefile"] = cookie_path

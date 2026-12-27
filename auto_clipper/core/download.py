@@ -119,6 +119,7 @@ def download_video(
         "subtitleslangs": ["hi", "hi-orig", "en", "en-orig"],
         "subtitlesformat": "json3/vtt/best",
         "socket_timeout": 30,
+        "remote_components": ["ejs:github"],
     }
     cookie_path = settings.get_valid_cookies_path()
     if cookie_path:
@@ -128,12 +129,8 @@ def download_video(
     if subtitles_only:
         ydl_opts["skip_download"] = True
     else:
-        ydl_opts["format"] = (
-            "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/"
-            "bestvideo[height<=1080]+bestaudio/"
-            "best[height<=1080][ext=mp4]/"
-            "best[height<=1080]/best"
-        )
+        ydl_opts["format"] = "bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b"
+        ydl_opts["format_sort"] = ["res:1080", "vcodec:h264", "acodec:aac", "fps"]
         ydl_opts["merge_output_format"] = "mp4"
 
     last_error: Exception | None = None

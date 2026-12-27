@@ -58,6 +58,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core
 
+      - name: Setup Deno (JavaScript runtime required by yt-dlp)
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
       - name: Install auto_clipper dependencies
         working-directory: auto_clipper
         run: |
