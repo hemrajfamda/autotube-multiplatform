@@ -71,8 +71,24 @@
       "clips_sent": 2,
       "status": "completed",
       "processed_at": "2026-12-27T16:47:54.448817+00:00"
+    },
+    "YVvAI08Gmpc": {
+      "title": "Nothing is Impossible | Sonu Sharma Motivation Video | Best Motivational Speech(2026) | Sonu Sharma",
+      "channel_name": "SONU SHARMA",
+      "url": "https://www.youtube.com/watch?v=YVvAI08Gmpc",
+      "clips_sent": 3,
+      "status": "completed",
+      "processed_at": "2026-12-27T17:19:45.532306+00:00"
+    },
+    "bE2NUEKq_KE": {
+      "title": "Mentally Strong Kaise Bane? The Best Motivational Speech By Suhani Shah || PART 01",
+      "channel_name": "Tv6pro",
+      "url": "https://www.youtube.com/watch?v=bE2NUEKq_KE",
+      "clips_sent": 2,
+      "status": "completed",
+      "processed_at": "2026-12-27T17:21:33.821303+00:00"
     }
   },
-  "total_clips_sent": 21,
-  "last_run_at": "2026-12-27T16:47:54.448817+00:00"
+  "total_clips_sent": 26,
+  "last_run_at": "2026-12-27T17:21:33.821303+00:00"
 }
