@@ -610,13 +610,22 @@ def build_youtube_english_metadata(
     full_text = " ".join(str(w.get("word", "")) for w in clip.words)
     eng_hook = _pick_english_hook_phrase(full_text, video_title)
 
-    # Clean 100% English title (<98 chars)
-    title = re.sub(r"[^\x20-\x7E]+", " ", transliterate_to_hinglish(clip.title)).strip()
+    # Build UNIQUE punchy English title per clip (using clip theme hook + speaker + source topic)
+    speaker_disp = speaker if speaker else (topic if len(topic) <= 24 else "Mindset")
+    if clip.rank <= 1 and topic and len(topic) >= 6:
+        base_title = f"{topic} | {speaker}" if speaker and speaker.lower() not in topic.lower() else f"{eng_hook} | {topic}"
+    else:
+        # Rotate unique hook templates per clip rank so multi-clip batches never duplicate titles
+        alt_hook = _pick_english_hook_phrase(full_text, f"{video_title}:{clip.rank}:{int(clip.start)}")
+        if alt_hook == eng_hook and clip.rank > 1:
+            alt_hook = _ENGLISH_HOOK_TEMPLATES[(clip.rank + int(clip.start)) % len(_ENGLISH_HOOK_TEMPLATES)]
+        base_title = f"{alt_hook} | {speaker_disp}"
+
+    title = re.sub(r"[^\x20-\x7E]+", " ", transliterate_to_hinglish(base_title)).strip()
     title = _scrub_clean_text(title)
-    if "#shorts" not in title.lower():
-        if len(title) > 76:
-            title = title[:73].rsplit(" ", 1)[0].rstrip(" |—-,")
-        title = f"{title} #shorts #motivation"
+    if len(title) > 74:
+        title = title[:71].rsplit(" ", 1)[0].rstrip(" |—-,")
+    title = f"{title} #shorts #motivation"
     if len(title) > 98:
         title = title[:95].rsplit(" ", 1)[0]
 

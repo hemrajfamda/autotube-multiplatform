@@ -12,13 +12,13 @@ on:
         required: false
         default: ""
       videos:
-        description: "Number of videos to discover (when video_url is blank)"
+        description: "Optional override for number of videos to discover (leave blank for automatic 2 Indian + 1 Foreign mix)"
         required: false
-        default: "1"
+        default: ""
       clips:
-        description: "Number of viral clips per video"
+        description: "Optional override for clips per video (leave blank for 1 unique clip per discovered video)"
         required: false
-        default: "3"
+        default: ""
       dry_run:
         description: "Dry run only (score plan without rendering/sending)"
         required: false
