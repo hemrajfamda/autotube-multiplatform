@@ -129,6 +129,9 @@ def download_video(
     if subtitles_only:
         ydl_opts["skip_download"] = True
     else:
+        # Download MP4 first without failing on optional subtitle HTTP 429 errors
+        ydl_opts["writesubtitles"] = False
+        ydl_opts["writeautomaticsub"] = False
         ydl_opts["format"] = "bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b"
         ydl_opts["format_sort"] = ["res:1080", "vcodec:h264", "acodec:aac", "fps"]
         ydl_opts["merge_output_format"] = "mp4"
@@ -177,6 +180,24 @@ def download_video(
 
     if not info:
         raise RuntimeError(f"Failed to download {url} after {settings.max_retries} attempts: {last_error}")
+
+    # Best-effort separate subtitle fetch (tries hi/hi-orig first, then en; ignores 429 cleanly)
+    if not subtitles_only:
+        for lang_group in (["hi", "hi-orig"], ["en", "en-orig"]):
+            sub_opts = dict(ydl_opts)
+            sub_opts.pop("format", None)
+            sub_opts.pop("format_sort", None)
+            sub_opts.pop("merge_output_format", None)
+            sub_opts["skip_download"] = True
+            sub_opts["writesubtitles"] = True
+            sub_opts["writeautomaticsub"] = True
+            sub_opts["subtitleslangs"] = lang_group
+            sub_opts["ignoreerrors"] = True
+            try:
+                with yt_dlp.YoutubeDL(sub_opts) as ydl:
+                    ydl.extract_info(url, download=True)
+            except Exception as sub_exc:
+                logger.warning("Optional subtitle fetch (%s) skipped: %s", lang_group, sub_exc)
 
     video_id = str(video_id_hint or info.get("id") or "video").strip()
     raw_info_id = str(info.get("id") or video_id).strip()
