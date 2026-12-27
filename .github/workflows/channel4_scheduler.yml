@@ -57,6 +57,44 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests google-api-python-client google-auth telethon
 
+      - name: Verify Channel 4 OAuth Token (no secrets printed)
+        if: steps.check_creds.outputs.ready == 'true'
+        env:
+          YOUTUBE_CLIENT_ID_4: ${{ secrets.YOUTUBE_CLIENT_ID_4 }}
+          YOUTUBE_CLIENT_SECRET_4: ${{ secrets.YOUTUBE_CLIENT_SECRET_4 }}
+          YOUTUBE_REFRESH_TOKEN_4: ${{ secrets.YOUTUBE_REFRESH_TOKEN_4 }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.error, urllib.parse, urllib.request
+          cid = os.environ.get("YOUTUBE_CLIENT_ID_4", "").strip()
+          csec = os.environ.get("YOUTUBE_CLIENT_SECRET_4", "").strip()
+          rtok = os.environ.get("YOUTUBE_REFRESH_TOKEN_4", "").strip()
+          print(f"Secret lengths: client_id={len(cid)}, client_secret={len(csec)}, refresh_token={len(rtok)}")
+          body = urllib.parse.urlencode({
+              "client_id": cid,
+              "client_secret": csec,
+              "refresh_token": rtok,
+              "grant_type": "refresh_token",
+          }).encode("utf-8")
+          req = urllib.request.Request(
+              "https://oauth2.googleapis.com/token",
+              data=body,
+              method="POST",
+              headers={"Content-Type": "application/x-www-form-urlencoded"},
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  data = json.loads(resp.read().decode("utf-8"))
+              print(f"OAUTH_STATUS: VALID | token_type={data.get('token_type')} | expires_in={data.get('expires_in')} | scope={data.get('scope')}")
+          except urllib.error.HTTPError as exc:
+              err_body = exc.read().decode("utf-8", errors="ignore")
+              try:
+                  ej = json.loads(err_body)
+                  print(f"OAUTH_STATUS: INVALID HTTP {exc.code} | error={ej.get('error')} | description={ej.get('error_description')}")
+              except Exception:
+                  print(f"OAUTH_STATUS: INVALID HTTP {exc.code}")
+          PY
+
       - name: Prepare & Upload Next Due Channel 4 Short
         if: steps.check_creds.outputs.ready == 'true'
         env:
@@ -67,6 +105,7 @@ jobs:
           YOUTUBE_CLIENT_SECRET_4: ${{ secrets.YOUTUBE_CLIENT_SECRET_4 }}
           YOUTUBE_REFRESH_TOKEN_4: ${{ secrets.YOUTUBE_REFRESH_TOKEN_4 }}
           YOUTUBE_VISIBILITY: public
+          TARGET_CHANNEL_ID: channel4
           SCHEDULE_SLOTS_IST: ${{ vars.SCHEDULE_SLOTS_IST || '09:00,15:00,18:00' }}
         run: |
           echo '{"inputs":{"channel_id":"channel4"}}' > "${{ runner.temp }}/ch4_event.json"

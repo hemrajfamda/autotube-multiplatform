@@ -451,7 +451,8 @@ def load_event_payload():
     github_event = clean_str(os.environ.get("GITHUB_EVENT_NAME"))
 
     if github_event == "schedule":
-        return "schedule", {}
+        sched_channel = clean_str(os.environ.get("TARGET_CHANNEL_ID")) or clean_str((event.get("inputs") or {}).get("channel_id"))
+        return "schedule", ({"channel_id": sched_channel} if sched_channel else {})
 
     action = clean_str(event.get("action"))
     payload = event.get("client_payload") or {}
