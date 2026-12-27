@@ -75,8 +75,10 @@ def process_single_video(
     target_chat_id: str | None = None,
     video_meta: DiscoveredVideo | None = None,
     record_state: bool = True,
+    style_id: str = "auto",
+    style_queue: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Run download -> transcribe -> viral score -> reframe -> render -> Telegram delivery."""
+    """Run download -> transcribe -> viral score -> multi-style render -> Telegram delivery."""
     def notify(msg: str) -> None:
         logger.info(msg)
         if progress_callback is not None:
@@ -177,19 +179,26 @@ def process_single_video(
 
         notify(f"Found {len(clips)} viral clips for '{dl.title}'. Rendering & delivering to Telegram...")
 
-        # Step 5: Render each clip (9:16 face-tracking crop, ASS captions, -14 LUFS, <48 MB) & send
+        # Step 5: Render each clip in its assigned style & deliver to Telegram
         clips_sent = 0
-        for clip in clips:
+        for idx, clip in enumerate(clips):
             render_res = None
+            assigned_style = style_queue[idx] if (style_queue and idx < len(style_queue)) else style_id
             try:
-                notify(f"Rendering clip {clip.rank}/{len(clips)}: {clip.title} ({clip.score:.0f}/100)")
+                notify(f"Rendering clip {clip.rank}/{len(clips)} [style={assigned_style}]: {clip.title} ({clip.score:.0f}/100)")
                 render_res = render_clip(
                     source_video=dl.video_path,
                     video_id=dl.video_id,
                     clip=clip,
                     settings=settings,
+                    style_id=assigned_style,
                 )
-                caption = format_clip_caption(clip, dl.channel_name, dl.url)
+                caption = format_clip_caption(
+                    clip,
+                    dl.channel_name,
+                    dl.url,
+                    style_id=render_res.style_used,
+                )
                 send_video_to_group(
                     video_path=render_res.output_path,
                     caption=caption,
@@ -202,7 +211,7 @@ def process_single_video(
                 logger.error("Failed clip #%d for %s: %s", clip.rank, dl.video_id, clip_exc, exc_info=True)
                 if notify_telegram:
                     send_error_alert(
-                        context=f"{dl.title} — Clip #{clip.rank}",
+                        context=f"{dl.title} — Clip #{clip.rank} ({assigned_style})",
                         error_message=str(clip_exc),
                         settings=settings,
                         chat_id=target_chat_id,
@@ -273,8 +282,14 @@ def run_discovery_pipeline(
     notify_telegram: bool = True,
     target_chat_id: str | None = None,
     max_total_clips: int | None = None,
+    style: str = "auto",
+    clips_per_style: int = 2,
+    min_seconds: int | None = None,
+    max_seconds: int | None = None,
 ) -> list[dict[str, Any]]:
     """Discover trending niche videos via yt-dlp and process each end-to-end."""
+    from core.style_engine import STYLE_ORDER
+
     target_videos = video_count if video_count is not None else settings.daily_video_count
     discovered = discover_videos(settings, count=target_videos)
 
@@ -293,16 +308,49 @@ def run_discovery_pipeline(
                 f"({v.duration // 60}m{v.duration % 60:02d}s | {v.view_count:,} views | rank={v.rank_score})"
             )
 
+    # When style == "all_styles", build an exact balanced queue (e.g. 2 clips for each of the 4 styles = 8 total)
+    global_style_queue: list[str] | None = None
+    if (style or "auto").strip().lower() == "all_styles":
+        per_style = max(1, int(clips_per_style))
+        # Interleave nicely across discovered videos so every video shows variety!
+        global_style_queue = []
+        for _ in range(per_style):
+            for st in STYLE_ORDER:
+                global_style_queue.append(st)
+        max_total_clips = len(global_style_queue)
+        logger.info("Multi-style batch mode enabled: %d total clips across 4 styles -> %s", len(global_style_queue), global_style_queue)
+
     results: list[dict[str, Any]] = []
     sent_so_far = 0
     for idx, video in enumerate(discovered, start=1):
         per_video_limit = clip_count if clip_count is not None else settings.clips_per_video
-        if max_total_clips is not None:
+        video_style_queue: list[str] | None = None
+
+        if global_style_queue is not None:
+            remaining_styles = global_style_queue[sent_so_far:]
+            if not remaining_styles:
+                break
+            # Distribute styles evenly across remaining videos
+            remaining_videos = max(1, len(discovered) - idx + 1)
+            take = max(1, (len(remaining_styles) + remaining_videos - 1) // remaining_videos)
+            if clip_count is not None and clip_count > take:
+                take = min(clip_count, len(remaining_styles))
+            video_style_queue = remaining_styles[:take]
+            per_video_limit = len(video_style_queue)
+        elif max_total_clips is not None:
             remaining = max_total_clips - sent_so_far
             if remaining <= 0:
                 break
             per_video_limit = min(per_video_limit, remaining)
-        logger.info("Processing discovered video %d/%d: %s (target clips=%d)", idx, len(discovered), video.title, per_video_limit)
+
+        logger.info(
+            "Processing discovered video %d/%d: %s (target clips=%d, styles=%s)",
+            idx,
+            len(discovered),
+            video.title,
+            per_video_limit,
+            video_style_queue or style,
+        )
         if progress_callback is not None:
             progress_callback(f"Processing video {idx}/{len(discovered)}: {video.title}")
         res = process_single_video(
@@ -310,11 +358,15 @@ def run_discovery_pipeline(
             settings=settings,
             dry_run=dry_run,
             clip_count=per_video_limit,
+            min_seconds=min_seconds,
+            max_seconds=max_seconds,
             progress_callback=progress_callback,
             notify_telegram=notify_telegram,
             target_chat_id=target_chat_id,
             video_meta=video,
             record_state=not dry_run,
+            style_id=style if global_style_queue is None else "auto",
+            style_queue=video_style_queue,
         )
         results.append(res)
         sent_so_far += int(res.get("clips_sent", 0))
@@ -324,7 +376,7 @@ def run_discovery_pipeline(
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Zero-API-Key Autonomous Video Discovery & Clipping Pipeline (Telegram Delivery Only)",
+        description="Zero-API-Key Autonomous Multi-Style Video Clipping Pipeline (Telegram Delivery Only)",
     )
     parser.add_argument(
         "--dry-run",
@@ -361,6 +413,19 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         help="Stop after delivering this many total clips across all videos in the run.",
     )
+    parser.add_argument(
+        "--style",
+        type=str,
+        default="auto",
+        choices=["auto", "hud_tracker", "stage_cutout_rgb", "glow_podcast", "editorial_broll", "all_styles"],
+        help="Visual style preset (or 'all_styles' to render clips across all 4 styles).",
+    )
+    parser.add_argument(
+        "--clips-per-style",
+        type=int,
+        default=2,
+        help="Number of clips to render for each of the 4 styles when --style all_styles is used.",
+    )
     return parser.parse_args(argv)
 
 
@@ -370,8 +435,9 @@ def main(argv: list[str] | None = None) -> int:
     setup_logging(settings.log_file)
 
     logger.info(
-        "Auto Clipper started (dry_run=%s, use_ollama=%s, whisper_model=%s)",
+        "Auto Clipper started (dry_run=%s, style=%s, use_ollama=%s, whisper_model=%s)",
         args.dry_run,
+        args.style,
         settings.use_ollama,
         settings.whisper_model,
     )
@@ -391,18 +457,26 @@ def main(argv: list[str] | None = None) -> int:
     min_sec = None
     if max_sec is not None:
         max_sec = max(15, min(180, max_sec))
-        min_sec = max(10, min(settings.clip_min_seconds, max_sec - 10))
+        min_sec = max(12, min(settings.clip_min_seconds, max_sec - 10))
 
     if args.url:
+        style_queue = None
+        clip_count = args.clips
+        if args.style == "all_styles":
+            from core.style_engine import STYLE_ORDER
+            style_queue = [st for _ in range(max(1, args.clips_per_style)) for st in STYLE_ORDER]
+            clip_count = len(style_queue)
         res = process_single_video(
             video_url=args.url.strip(),
             settings=settings,
             dry_run=args.dry_run,
-            clip_count=args.clips,
+            clip_count=clip_count,
             min_seconds=min_sec,
             max_seconds=max_sec,
             notify_telegram=not args.dry_run,
             record_state=not args.dry_run,
+            style_id=args.style if args.style != "all_styles" else "auto",
+            style_queue=style_queue,
         )
         return 0 if not res.get("error") else 1
 
@@ -413,6 +487,10 @@ def main(argv: list[str] | None = None) -> int:
         clip_count=args.clips,
         notify_telegram=not args.dry_run,
         max_total_clips=args.max_total_clips,
+        style=args.style,
+        clips_per_style=args.clips_per_style,
+        min_seconds=min_sec,
+        max_seconds=max_sec,
     )
     total_sent = sum(int(r.get("clips_sent", 0)) for r in results)
     logger.info("Pipeline run finished: %d videos handled, %d clips sent to Telegram.", len(results), total_sent)

@@ -28,6 +28,8 @@ class RenderResult:
     crf_used: int
     pauses_trimmed: int
     reframe_tracker: str
+    style_used: str = "glow_podcast"
+    metadata_path: Path | None = None
 
 
 def escape_ffmpeg_filter_path(path: Path) -> str:
@@ -368,94 +370,132 @@ def render_clip(
     video_id: str,
     clip: ViralClip,
     settings: Settings,
+    style_id: str = "auto",
 ) -> RenderResult:
-    """Render a vertical 9:16 captioned MP4 clip ready for Telegram Group delivery."""
+    """Render a vertical 9:16 captioned MP4 clip in one of the 4 visual styles."""
+    from core.style_engine import (
+        get_style_info,
+        render_composited_style_mp4,
+        select_style_for_clip,
+        synthesize_style_audio_bed,
+    )
+
     settings.outputs_dir.mkdir(parents=True, exist_ok=True)
-    stem = f"{video_id}_clip{clip.rank:02d}_s{int(round(clip.score))}"
+    clip_text = " ".join(str(w.get("word", "")) for w in clip.words)
+    resolved_style = (style_id or "auto").strip().lower()
+    if resolved_style == "auto":
+        resolved_style = select_style_for_clip(clip_text, clip.duration)
+
+    stem = f"{video_id}_clip{clip.rank:02d}_{resolved_style}_s{int(round(clip.score))}"
     output_mp4 = settings.outputs_dir / f"{stem}.mp4"
     ass_path = settings.outputs_dir / f"{stem}.ass"
+    sfx_wav = settings.outputs_dir / f"{stem}.sfx.wav"
+    meta_path = settings.outputs_dir / f"{stem}.meta.json"
 
-    # 1. Trim internal dead-air pauses > DEAD_AIR_PAUSE_SECONDS aligned with word boundaries
-    keep_segments, remapped_words, pauses_trimmed = compute_pause_trimmed_segments(
-        words=clip.words,
-        clip_start=clip.start,
-        clip_end=clip.end,
-        pause_threshold_sec=settings.dead_air_pause_seconds,
-    )
-    trimmed_duration = sum(seg_e - seg_s for seg_s, seg_e in keep_segments)
-
-    # Ensure every clip gets engaging punch-in zoom transitions even when there are 0 long pauses
-    if len(keep_segments) == 1 and trimmed_duration >= 22.0 and len(remapped_words) >= 12:
-        seg_s, seg_e = keep_segments[0]
-        cut_targets = [seg_s + (seg_e - seg_s) * 0.35, seg_s + (seg_e - seg_s) * 0.68]
-        cut_points: list[float] = []
-        for target in cut_targets:
-            # Snap strictly to a clean word start boundary
-            nearest = min(
-                (float(w["start"]) for w in remapped_words if seg_s + 4.0 <= float(w["start"]) <= seg_e - 4.0),
-                key=lambda t: abs(t - target),
-                default=None,
-            )
-            if nearest is not None and (not cut_points or nearest - cut_points[-1] >= 5.0):
-                cut_points.append(round(nearest, 3))
-        if cut_points:
-            new_segs: list[tuple[float, float]] = []
-            cursor = seg_s
-            for cp in cut_points:
-                new_segs.append((round(cursor, 3), round(cp, 3)))
-                cursor = cp
-            new_segs.append((round(cursor, 3), round(seg_e, 3)))
-            keep_segments = new_segs
-
-    logger.info(
-        "Clip #%d (%s): %.1fs -> %.1fs (%d dead-air pauses trimmed, %d transition segments)",
-        clip.rank,
-        clip.title,
-        clip.duration,
-        trimmed_duration,
-        pauses_trimmed,
-        len(keep_segments),
-    )
-
-    # 2. Build animated word-by-word ASS captions on the trimmed timeline
-    generate_ass_subtitles(
-        words=remapped_words,
-        output_path=ass_path,
-        settings=settings,
-        clip_offset_sec=0.0,
-    )
-
-    # 3. Compute smart 9:16 speaker face-tracking crop plan
-    reframe_plan = create_reframe_plan(
-        video_path=source_video,
-        clip_start=clip.start,
-        clip_end=clip.end,
-        target_w=settings.output_width,
-        target_h=settings.output_height,
-    )
-
-    # 4. Run FFmpeg render
     crf_used = settings.video_crf
-    cmd = build_ffmpeg_render_command(
-        source_video=source_video,
-        output_mp4=output_mp4,
-        ass_path=ass_path,
-        clip_start=clip.start,
-        clip_end=clip.end,
-        keep_segments=keep_segments,
-        reframe_plan=reframe_plan,
-        settings=settings,
-        crf=crf_used,
-    )
-    logger.info("Rendering %s with FFmpeg (crf=%d)...", output_mp4.name, crf_used)
-    _run_ffmpeg(cmd, f"render clip #{clip.rank}")
+    pauses_trimmed = 0
+    tracker_label = resolved_style
+
+    if resolved_style in ("hud_tracker", "stage_cutout_rgb", "editorial_broll"):
+        # Use direct clip-relative word timestamps (exact sync with rawvideo compositor)
+        generate_ass_subtitles(
+            words=clip.words,
+            output_path=ass_path,
+            settings=settings,
+            clip_offset_sec=clip.start,
+            style_id=resolved_style,
+        )
+        bed_path = None
+        try:
+            bed_path = synthesize_style_audio_bed(resolved_style, clip.duration, sfx_wav)
+        except Exception as sfx_exc:
+            logger.warning("Local SFX synthesis skipped (%s); continuing with clean voice.", sfx_exc)
+            bed_path = None
+
+        render_composited_style_mp4(
+            source_video=source_video,
+            output_mp4=output_mp4,
+            ass_path=ass_path,
+            clip_start=clip.start,
+            clip_end=clip.end,
+            style_id=resolved_style,
+            settings=settings,
+            sfx_wav=bed_path,
+            crf=crf_used,
+        )
+        if bed_path is not None and bed_path.exists():
+            try:
+                bed_path.unlink()
+            except OSError:
+                pass
+        actual_duration = probe_media_duration(output_mp4, clip.duration)
+        tracker_label = f"mediapipe+{resolved_style}"
+    else:
+        # STYLE_3 (glow_podcast): full-bleed dark reframed podcast + heavy vignette + neon red glow captions
+        keep_segments, remapped_words, pauses_trimmed = compute_pause_trimmed_segments(
+            words=clip.words,
+            clip_start=clip.start,
+            clip_end=clip.end,
+            pause_threshold_sec=settings.dead_air_pause_seconds,
+        )
+        trimmed_duration = sum(seg_e - seg_s for seg_s, seg_e in keep_segments)
+
+        # Dynamic beat cuts for smooth punch-zoom transitions even when there are no long pauses
+        if len(keep_segments) == 1 and trimmed_duration >= 22.0 and len(remapped_words) >= 12:
+            seg_s, seg_e = keep_segments[0]
+            cut_targets = [seg_s + (seg_e - seg_s) * 0.35, seg_s + (seg_e - seg_s) * 0.68]
+            cut_points: list[float] = []
+            for target in cut_targets:
+                nearest = min(
+                    (float(w["start"]) for w in remapped_words if seg_s + 4.0 <= float(w["start"]) <= seg_e - 4.0),
+                    key=lambda t: abs(t - target),
+                    default=None,
+                )
+                if nearest is not None and (not cut_points or nearest - cut_points[-1] >= 5.0):
+                    cut_points.append(round(nearest, 3))
+            if cut_points:
+                new_segs: list[tuple[float, float]] = []
+                cursor = seg_s
+                for cp in cut_points:
+                    new_segs.append((round(cursor, 3), round(cp, 3)))
+                    cursor = cp
+                new_segs.append((round(cursor, 3), round(seg_e, 3)))
+                keep_segments = new_segs
+
+        generate_ass_subtitles(
+            words=remapped_words,
+            output_path=ass_path,
+            settings=settings,
+            clip_offset_sec=0.0,
+            style_id="glow_podcast",
+        )
+        reframe_plan = create_reframe_plan(
+            video_path=source_video,
+            clip_start=clip.start,
+            clip_end=clip.end,
+            target_w=settings.output_width,
+            target_h=settings.output_height,
+        )
+        cmd = build_ffmpeg_render_command(
+            source_video=source_video,
+            output_mp4=output_mp4,
+            ass_path=ass_path,
+            clip_start=clip.start,
+            clip_end=clip.end,
+            keep_segments=keep_segments,
+            reframe_plan=reframe_plan,
+            settings=settings,
+            crf=crf_used,
+        )
+        logger.info("Rendering %s (%s, crf=%d)...", output_mp4.name, resolved_style, crf_used)
+        _run_ffmpeg(cmd, f"render clip #{clip.rank}")
+        actual_duration = probe_media_duration(output_mp4, trimmed_duration)
+        tracker_label = f"{reframe_plan.tracker_used}+glow_podcast"
 
     if not output_mp4.exists() or output_mp4.stat().st_size == 0:
-        raise RuntimeError(f"FFmpeg finished but output file is missing or empty: {output_mp4}")
+        raise RuntimeError(f"Render finished but output file is missing or empty: {output_mp4}")
 
-    # 5. Enforce Telegram Bot API <48 MB limit
     size_mb = output_mp4.stat().st_size / (1024 * 1024)
-    actual_duration = probe_media_duration(output_mp4, trimmed_duration)
     if size_mb > settings.max_file_size_mb:
         logger.warning(
             "Clip %s is %.2f MB (> %.1f MB limit). Re-encoding once with higher CRF...",
@@ -471,7 +511,24 @@ def render_clip(
             audio_bitrate=settings.audio_bitrate,
         )
         size_mb = output_mp4.stat().st_size / (1024 * 1024)
-        logger.info("Compressed %s down to %.2f MB", output_mp4.name, size_mb)
+
+    # Save structured metadata JSON (zero API keys, zero Apps Script)
+    import json
+    style_meta = get_style_info(resolved_style)
+    meta_payload = {
+        "selected_style": resolved_style,
+        "style_code": style_meta.get("code", ""),
+        "style_label": style_meta.get("label", ""),
+        "title": clip.title,
+        "hook": clip.hook_line,
+        "quote": clip.description,
+        "score": clip.score,
+        "duration": actual_duration,
+        "size_mb": round(size_mb, 2),
+        "hashtags": clip.hashtags,
+        "credit": clip.credit,
+    }
+    meta_path.write_text(json.dumps(meta_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     return RenderResult(
         output_path=output_mp4,
@@ -480,15 +537,20 @@ def render_clip(
         size_mb=round(size_mb, 2),
         crf_used=crf_used,
         pauses_trimmed=pauses_trimmed,
-        reframe_tracker=reframe_plan.tracker_used,
+        reframe_tracker=tracker_label,
+        style_used=resolved_style,
+        metadata_path=meta_path,
     )
 
 
 def cleanup_clip_files(render_result: RenderResult, settings: Settings) -> None:
-    """Remove rendered .mp4 and .ass files after successful Telegram delivery."""
+    """Remove rendered .mp4, .ass, and temp metadata files after successful Telegram delivery."""
     if not settings.cleanup_after_send:
         return
-    for path in (render_result.output_path, render_result.ass_path):
+    paths = [render_result.output_path, render_result.ass_path]
+    if render_result.metadata_path is not None:
+        paths.append(render_result.metadata_path)
+    for path in paths:
         try:
             if path.exists():
                 path.unlink()

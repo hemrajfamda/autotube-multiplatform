@@ -1,0 +1,93 @@
+{
+  "version": "2.0",
+  "engine": "auto_clipper_zero_api_key",
+  "delivery": "telegram_only",
+  "notes": "100% free, local multi-style clipping registry. No Apps Script, no Gemini/OpenAI/Claude API keys, no paid stock APIs.",
+  "styles": {
+    "hud_tracker": {
+      "id": "hud_tracker",
+      "code": "STYLE_1",
+      "label": "Tech HUD + Face Tracking",
+      "canvas": "#000000",
+      "accent_color": "#FF1E2D",
+      "box_color": "#E11D2E",
+      "caption_position": "center_strip",
+      "fonts": {
+        "display": "Anton",
+        "script": "Pinyon Script",
+        "sans": "Montserrat",
+        "mono": "JetBrains Mono"
+      },
+      "triggers": [
+        "advice", "nobody", "bad", "stop", "never", "mistake", "wrong", "truth",
+        "why", "should", "rule", "lie", "trap", "galti", "galat", "mat", "ruko", "sach"
+      ],
+      "audio": "dark_synth_ducked_plus_lock_sfx",
+      "outro_seconds": 1.2,
+      "description": "Pure black canvas, centered feathered speaker strip, live MediaPipe #E11D2E face-tracking boxes with dotted connectors & monospace coordinates, giant condensed red power word or white script accent."
+    },
+    "stage_cutout_rgb": {
+      "id": "stage_cutout_rgb",
+      "code": "STYLE_2",
+      "label": "Minimal Stage Cutout + RGB Rim",
+      "canvas": "#000000",
+      "accent_color": "#E50914",
+      "rim_colors": ["#FF1E2D", "#00E5FF"],
+      "caption_position": "above_head",
+      "fonts": {
+        "lead": "Playfair Display",
+        "hero": "Anton",
+        "sans": "Montserrat"
+      },
+      "triggers": [
+        "aaj", "jeena", "kharab", "padega", "reality", "accept", "face", "today",
+        "now", "time", "waqt", "samay", "zindagi", "life", "pain", "dard", "hard", "brave"
+      ],
+      "audio": "clean_dialogue_plus_climax_thump",
+      "outro_seconds": 0.6,
+      "description": "Pure black canvas, speaker cutout centered around 52-66% Y with subtle red/cyan chromatic rim glow, 2-line stacked kinetic subtitle directly ABOVE the speaker's head."
+    },
+    "glow_podcast": {
+      "id": "glow_podcast",
+      "code": "STYLE_3",
+      "label": "Full-Bleed Dark Podcast + Neon Red Glow",
+      "canvas": "full_bleed_dark",
+      "accent_color": "#FF1E2D",
+      "text_color": "#F5F5F5",
+      "caption_position": "bottom_center",
+      "fonts": {
+        "sans": "Montserrat",
+        "serif": "Playfair Display"
+      },
+      "triggers": [
+        "story", "kahani", "baarish", "rain", "insaan", "darta", "fear", "dar",
+        "feel", "heart", "dil", "alone", "akela", "night", "raat", "journey", "safar"
+      ],
+      "audio": "natural_voice_with_warm_fades",
+      "outro_seconds": 0.5,
+      "description": "Full-bleed dark reframed podcast shot with heavy edge vignette, slow Ken Burns push-in (3%), bottom-center editorial phrases with crimson red outer-glow power words."
+    },
+    "editorial_broll": {
+      "id": "editorial_broll",
+      "code": "STYLE_4",
+      "label": "Documentary B-Roll + Editorial Serif/Script Mix",
+      "canvas": "full_bleed_moody",
+      "accent_color": "#D90429",
+      "text_color": "#FFFFFF",
+      "caption_position": "center_chest",
+      "fonts": {
+        "script": "Pinyon Script",
+        "serif": "Playfair Display",
+        "sans": "Montserrat"
+      },
+      "triggers": [
+        "billionaire", "brain", "dimag", "mind", "mindset", "discipline", "focus",
+        "wall", "door", "system", "habit", "aadat", "science", "money", "paisa",
+        "success", "safalta", "company", "build", "create", "future", "think", "soch"
+      ],
+      "audio": "clean_voice_plus_cinematic_riser",
+      "outro_seconds": 0.8,
+      "description": "Moody dark full-bleed speaker intercut with local procedural editorial cutaway overlays (glass grid, architectural door/light motif, geometric blueprint), sweeping white script + tucked sans lockup, crimson italic serif takeaways."
+    }
+  }
+}

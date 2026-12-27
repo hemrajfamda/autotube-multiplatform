@@ -18,29 +18,47 @@ TELEGRAM_CAPTION_LIMIT = 1024
 TELEGRAM_MESSAGE_LIMIT = 4096
 
 
-def format_clip_caption(clip: ViralClip, channel_name: str, source_url: str) -> str:
-    """Format a clean Telegram HTML caption staying strictly under 1024 chars."""
-    title_html = html.escape(clip.title.strip())
+def format_clip_caption(
+    clip: ViralClip,
+    channel_name: str,
+    source_url: str,
+    style_id: str | None = None,
+) -> str:
+    """Format a rich Telegram HTML caption (title, style, description, score, hashtags, credit)."""
+    from core.captions import transliterate_to_hinglish
+
+    title_clean = transliterate_to_hinglish(clip.title.strip())
+    desc_clean = transliterate_to_hinglish((clip.description or clip.hook_line or "").strip())
+    if len(desc_clean) > 190:
+        desc_clean = desc_clean[:187].rsplit(" ", 1)[0] + "..."
+
+    title_html = html.escape(title_clean)
+    desc_html = html.escape(desc_clean)
     score_int = int(round(clip.score))
     hashtags_str = html.escape(" ".join(clip.hashtags[:7]))
     channel_html = html.escape(channel_name.strip())
-    url_clean = source_url.strip()
-    url_html = html.escape(url_clean, quote=True)
+    url_html = html.escape(source_url.strip(), quote=True)
 
-    parts = [
-        f"<b>{title_html}</b>",
-        f"Hook Score: <b>{score_int}/100</b>",
-    ]
+    parts = [f"<b>{title_html}</b>"]
+    if style_id:
+        from core.style_engine import get_style_info
+        s_info = get_style_info(style_id)
+        style_badge = f"{s_info.get('code', '')} — {style_id} ({s_info.get('label', '')})".strip(" —")
+        parts.append(f"Style: <b>{html.escape(style_badge)}</b> | Score: <b>{score_int}/100</b>")
+    else:
+        parts.append(f"Hook Score: <b>{score_int}/100</b>")
+    if desc_html:
+        parts.append(f"<i>{desc_html}</i>")
     if hashtags_str:
         parts.append(hashtags_str)
     parts.append(f"Credit: {channel_html} — {url_html}")
 
     caption = "\n\n".join(parts)
     if len(caption) > TELEGRAM_CAPTION_LIMIT:
-        # Trim title first to guarantee full credit & score remain intact
         overflow = len(caption) - TELEGRAM_CAPTION_LIMIT + 3
-        trimmed_title = html.escape(clip.title.strip()[: max(15, len(clip.title) - overflow)]) + "..."
-        parts[0] = f"<b>{trimmed_title}</b>"
+        trimmed_desc = html.escape(desc_clean[: max(20, len(desc_clean) - overflow)]) + "..."
+        if len(parts) >= 3:
+            parts[2] = f"<i>{trimmed_desc}</i>"
         caption = "\n\n".join(parts)[:TELEGRAM_CAPTION_LIMIT]
     return caption
 

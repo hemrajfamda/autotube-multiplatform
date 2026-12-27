@@ -25,7 +25,19 @@ on:
         type: boolean
         default: false
       max_total_clips:
-        description: "Optional max total clips across all videos in this run (e.g. 5)"
+        description: "Optional max total clips across all videos in this run (e.g. 8)"
+        required: false
+        default: ""
+      style:
+        description: "Visual style preset (auto, hud_tracker, stage_cutout_rgb, glow_podcast, editorial_broll, all_styles)"
+        required: false
+        default: "auto"
+      clips_per_style:
+        description: "Clips per style when style=all_styles (e.g. 2 -> 8 total reels)"
+        required: false
+        default: "2"
+      seconds:
+        description: "Optional max clip duration in seconds (e.g. 34)"
         required: false
         default: ""
 
@@ -57,12 +69,12 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install FFmpeg & Editorial Fonts (Montserrat + Playfair Display)
+      - name: Install FFmpeg & Multi-Style Editorial Fonts
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg fontconfig fonts-liberation fonts-dejavu-core
           sudo mkdir -p /usr/local/share/fonts/editorial
-          # Download exact Google Fonts static/variable TTFs matching reference caption aesthetic
+          # Montserrat (Bold/ExtraBold/Italic) + Playfair Display (Bold/Italic)
           curl -fsSL "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf" \
             -o /tmp/Montserrat.ttf && sudo mv /tmp/Montserrat.ttf /usr/local/share/fonts/editorial/ || true
           curl -fsSL "https://github.com/google/fonts/raw/main/ofl/montserrat/Montserrat-Italic%5Bwght%5D.ttf" \
@@ -71,15 +83,23 @@ jobs:
             -o /tmp/PlayfairDisplay-Italic.ttf && sudo mv /tmp/PlayfairDisplay-Italic.ttf /usr/local/share/fonts/editorial/ || true
           curl -fsSL "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf" \
             -o /tmp/PlayfairDisplay.ttf && sudo mv /tmp/PlayfairDisplay.ttf /usr/local/share/fonts/editorial/ || true
-          # Also grab static bold Montserrat & bold-italic Playfair Display for reliable libass weight matching
           curl -fsSL "https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-ExtraBold.ttf" \
             -o /tmp/Montserrat-ExtraBold.ttf && sudo mv /tmp/Montserrat-ExtraBold.ttf /usr/local/share/fonts/editorial/ || true
           curl -fsSL "https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-Bold.ttf" \
             -o /tmp/Montserrat-Bold.ttf && sudo mv /tmp/Montserrat-Bold.ttf /usr/local/share/fonts/editorial/ || true
           curl -fsSL "https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-BoldItalic.ttf" \
             -o /tmp/Montserrat-BoldItalic.ttf && sudo mv /tmp/Montserrat-BoldItalic.ttf /usr/local/share/fonts/editorial/ || true
+          # Anton (ultra-bold condensed uppercase impact for HUD/stage styles)
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf" \
+            -o /tmp/Anton.ttf && sudo mv /tmp/Anton.ttf /usr/local/share/fonts/editorial/ || true
+          # Pinyon Script (sweeping white calligraphic script for One / Brain hooks)
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/pinyonscript/PinyonScript-Regular.ttf" \
+            -o /tmp/PinyonScript.ttf && sudo mv /tmp/PinyonScript.ttf /usr/local/share/fonts/editorial/ || true
+          # JetBrains Mono (clean monospace coordinates)
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf" \
+            -o /tmp/JetBrainsMono.ttf && sudo mv /tmp/JetBrainsMono.ttf /usr/local/share/fonts/editorial/ || true
           sudo fc-cache -fv | tail -n 10
-          fc-list | grep -iE "montserrat|playfair" | head -n 20 || true
+          fc-list | grep -iE "montserrat|playfair|anton|pinyon|jetbrains" | head -n 30 || true
 
       - name: Setup Deno (JavaScript runtime required by yt-dlp)
         uses: denoland/setup-deno@v2
@@ -103,7 +123,7 @@ jobs:
           # Optional: Full Netscape cookies.txt exported for youtube.com (secondary account recommended)
           YOUTUBE_COOKIES_TXT: ${{ secrets.YOUTUBE_COOKIES_TXT }}
           CUSTOM_VIDEO_PROVIDERS: ${{ vars.CLIPPER_VIDEO_PROVIDERS }}
-          NICHE_QUERIES: ${{ vars.CLIPPER_NICHE_QUERIES || 'raj shamani podcast celebrity motivation 2026,ranveer show hindi celebrity motivation 2026,celebrity motivational speech hindi 2026,virat kohli srk ms dhoni motivation speech' }}
+          NICHE_QUERIES: ${{ vars.CLIPPER_NICHE_QUERIES || 'raj shamani podcast celebrity motivation 2026,ranveer show hindi celebrity motivation 2026,celebrity motivational speech hindi 2026,elon musk srk virat kohli motivation speech' }}
           WHISPER_MODEL: ${{ vars.CLIPPER_WHISPER_MODEL || 'base' }}
           USE_OLLAMA: "false"
           CLEANUP_AFTER_SEND: "true"
@@ -112,6 +132,9 @@ jobs:
           INPUT_VIDEOS: ${{ github.event.inputs.videos || '1' }}
           INPUT_CLIPS: ${{ github.event.inputs.clips || '3' }}
           INPUT_MAX_TOTAL: ${{ github.event.inputs.max_total_clips }}
+          INPUT_STYLE: ${{ github.event.inputs.style || 'auto' }}
+          INPUT_CLIPS_PER_STYLE: ${{ github.event.inputs.clips_per_style || '2' }}
+          INPUT_SECONDS: ${{ github.event.inputs.seconds }}
         run: |
           if [ -n "$YOUTUBE_COOKIES_TXT" ]; then
             COOKIES_PATH="${{ runner.temp }}/youtube_cookies.txt"
@@ -145,8 +168,13 @@ jobs:
             ARGS+=("--videos" "$INPUT_VIDEOS")
           fi
           ARGS+=("--clips" "$INPUT_CLIPS")
+          ARGS+=("--style" "$INPUT_STYLE")
+          ARGS+=("--clips-per-style" "$INPUT_CLIPS_PER_STYLE")
           if [ -n "$INPUT_MAX_TOTAL" ]; then
             ARGS+=("--max-total-clips" "$INPUT_MAX_TOTAL")
+          fi
+          if [ -n "$INPUT_SECONDS" ]; then
+            ARGS+=("--seconds" "$INPUT_SECONDS")
           fi
           python main.py "${ARGS[@]}"
 
