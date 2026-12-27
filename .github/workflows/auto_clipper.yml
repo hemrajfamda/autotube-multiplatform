@@ -86,13 +86,10 @@ jobs:
         run: |
           if [ -n "$YOUTUBE_COOKIES_TXT" ]; then
             COOKIES_PATH="${{ runner.temp }}/youtube_cookies.txt"
-            printf '%s\n' "$YOUTUBE_COOKIES_TXT" > "$COOKIES_PATH"
-            chmod 600 "$COOKIES_PATH"
+            LINE_COUNT=$(COOKIES_OUT="$COOKIES_PATH" python3 -c 'import os,sys; sys.path.insert(0,"."); from config import normalize_cookies_to_netscape; txt,fmt,cnt = normalize_cookies_to_netscape(os.environ.get("YOUTUBE_COOKIES_TXT","")); p=os.environ["COOKIES_OUT"]; open(p,"w",encoding="utf-8").write(txt); os.chmod(p,0o600); print(f"Prepared YouTube cookies (format={fmt}, count={cnt}; contents hidden).", file=sys.stderr); print(cnt)')
             export YOUTUBE_COOKIES_FILE="$COOKIES_PATH"
-            LINE_COUNT=$(grep -vcE '^\s*(#|$)' "$COOKIES_PATH" || true)
-            echo "Loaded YOUTUBE_COOKIES_TXT secret (${LINE_COUNT} non-comment cookie lines; contents hidden)."
-            if [ "$LINE_COUNT" -lt 3 ]; then
-              echo "::warning::YOUTUBE_COOKIES_TXT has fewer than 3 cookie lines — export full Netscape cookies.txt for youtube.com if YouTube still blocks downloads."
+            if [ "${LINE_COUNT:-0}" -lt 3 ]; then
+              echo "::warning::YOUTUBE_COOKIES_TXT has fewer than 3 valid cookies — make sure you exported logged-in youtube.com cookies (JSON, Header String, or Netscape)."
             fi
             if [ -n "$CUSTOM_VIDEO_PROVIDERS" ]; then
               export VIDEO_PROVIDERS="$CUSTOM_VIDEO_PROVIDERS"

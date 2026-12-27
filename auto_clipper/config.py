@@ -229,6 +229,112 @@ class Settings:
         return None
 
 
+def normalize_cookies_to_netscape(raw_text: str) -> tuple[str, str, int]:
+    """Convert Netscape, JSON array (Cookie-Editor), or Cookie header text to Netscape format.
+
+    Returns:
+        (netscape_text, detected_format, cookie_count)
+    """
+    text = (raw_text or "").strip().lstrip("\ufeff")
+    if not text:
+        return "", "empty", 0
+
+    def _netscape_line(
+        domain: str,
+        path: str,
+        secure: bool,
+        expiry: int,
+        name: str,
+        value: str,
+    ) -> str:
+        dom = (domain or ".youtube.com").strip()
+        if not dom:
+            dom = ".youtube.com"
+        include_sub = "TRUE" if dom.startswith(".") else "FALSE"
+        p = (path or "/").strip() or "/"
+        sec = "TRUE" if secure else "FALSE"
+        exp = str(max(0, int(expiry)))
+        return f"{dom}\t{include_sub}\t{p}\t{sec}\t{exp}\t{name}\t{value}"
+
+    # 1. JSON format (Cookie-Editor / EditThisCookie exports)
+    if text.startswith("[") or text.startswith("{"):
+        try:
+            parsed = json.loads(text)
+            cookie_list: list[Any]
+            if isinstance(parsed, list):
+                cookie_list = parsed
+            elif isinstance(parsed, dict) and isinstance(parsed.get("cookies"), list):
+                cookie_list = parsed["cookies"]
+            else:
+                cookie_list = []
+
+            lines: list[str] = []
+            for item in cookie_list:
+                if not isinstance(item, dict):
+                    continue
+                name = str(item.get("name") or "").strip()
+                value = str(item.get("value") if item.get("value") is not None else "")
+                if not name:
+                    continue
+                domain = str(item.get("domain") or ".youtube.com").strip()
+                if item.get("hostOnly") is True and domain.startswith("."):
+                    domain = domain.lstrip(".")
+                path = str(item.get("path") or "/")
+                secure = bool(item.get("secure", name.startswith(("__Secure-", "__Host-"))))
+                raw_exp = item.get("expirationDate") or item.get("expires") or 0
+                try:
+                    expiry = int(float(raw_exp))
+                except (TypeError, ValueError):
+                    expiry = 0
+                lines.append(_netscape_line(domain, path, secure, expiry, name, value))
+
+            if lines:
+                return "# Netscape HTTP Cookie File\n" + "\n".join(lines) + "\n", "json", len(lines)
+        except json.JSONDecodeError:
+            pass
+
+    # 2. Existing Netscape tab-separated format
+    tab_lines: list[str] = []
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("#HttpOnly_"):
+            tab_lines.append(line)
+            continue
+        if line.startswith("#"):
+            continue
+        parts = raw_line.split("\t")
+        if len(parts) >= 7:
+            tab_lines.append(raw_line.rstrip("\r\n"))
+    if tab_lines:
+        return "# Netscape HTTP Cookie File\n" + "\n".join(tab_lines) + "\n", "netscape", len(tab_lines)
+
+    # 3. Single-line Cookie header format: "Cookie: SID=...; HSID=...; ..."
+    header = text
+    if header.lower().startswith("cookie:"):
+        header = header.split(":", 1)[1].strip()
+    if "=" in header:
+        # Support semicolon-separated pairs or newline-separated key=value pairs
+        sep_text = header.replace("\n", ";")
+        lines = []
+        for pair in sep_text.split(";"):
+            pair = pair.strip()
+            if not pair or "=" not in pair:
+                continue
+            name, value = pair.split("=", 1)
+            name = name.strip()
+            value = value.strip()
+            if not name or " " in name:
+                continue
+            secure = name.startswith(("__Secure-", "__Host-", "SAPISID", "SSID"))
+            lines.append(_netscape_line(".youtube.com", "/", secure, 0, name, value))
+        if lines:
+            return "# Netscape HTTP Cookie File\n" + "\n".join(lines) + "\n", "header", len(lines)
+
+    return text + "\n", "unknown", 0
+
+
 def load_settings() -> Settings:
     """Load and normalize Settings from .env and process environment."""
     _load_dotenv_file()
