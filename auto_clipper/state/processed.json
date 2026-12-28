@@ -119,8 +119,16 @@
       "clips_sent": 1,
       "status": "completed",
       "processed_at": "2026-12-28T03:40:49.791499+00:00"
+    },
+    "rSpNMgYYIgw": {
+      "title": "Restart Your Life Today | Life Changing Motivational Video | Sonu Sharma",
+      "channel_name": "SONU SHARMA",
+      "url": "https://www.youtube.com/watch?v=rSpNMgYYIgw",
+      "clips_sent": 1,
+      "status": "completed",
+      "processed_at": "2026-12-28T04:50:16.942689+00:00"
     }
   },
-  "total_clips_sent": 32,
-  "last_run_at": "2026-12-28T03:40:49.791499+00:00"
+  "total_clips_sent": 33,
+  "last_run_at": "2026-12-28T04:50:16.942689+00:00"
 }
