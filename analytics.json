@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-27T19:41:04Z",
+  "updated_at": "2026-12-28T00:59:39Z",
   "source": "youtube_public_live",
   "totals": {
     "subscribers": 7397,
-    "channel_views": 16001,
+    "channel_views": 17339,
     "youtube_videos": 181,
     "tracked_videos": 93,
-    "total_likes": 53,
+    "total_likes": 70,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 2515,
+      "view_count": 2546,
       "video_count": 18,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 2515,
-      "tracked_likes": 3
+      "tracked_views": 2546,
+      "tracked_likes": 0
     },
     "channel2": {
       "key": "channel2",
@@ -42,15 +42,15 @@
       "subscriber_count": 0,
       "subscriber_text": "0",
       "hidden_subscribers": false,
-      "view_count": 1853,
+      "view_count": 1892,
       "video_count": 1,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 1853,
-      "tracked_likes": 3
+      "tracked_views": 1892,
+      "tracked_likes": 11
     },
     "channel3": {
       "key": "channel3",
@@ -63,15 +63,15 @@
       "subscriber_count": 261,
       "subscriber_text": "261",
       "hidden_subscribers": false,
-      "view_count": 994,
+      "view_count": 1018,
       "video_count": 106,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 994,
-      "tracked_likes": 2
+      "tracked_views": 1018,
+      "tracked_likes": 0
     },
     "channel4": {
       "key": "channel4",
@@ -105,15 +105,15 @@
       "subscriber_count": 40,
       "subscriber_text": "40",
       "hidden_subscribers": false,
-      "view_count": 10639,
+      "view_count": 11883,
       "video_count": 55,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP Error 403: Forbidden",
-      "tracked_views": 10639,
-      "tracked_likes": 45
+      "tracked_views": 11883,
+      "tracked_likes": 59
     }
   },
   "videos": {
@@ -160,11 +160,11 @@
     "RDfCkC9AmjI": {
       "video_id": "RDfCkC9AmjI",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Artificial Waterfall: चीन की इमारत से गिरता 108m झरना! #shorts #china #engineering",
-      "published_at": "2026-12-21T03:02:33",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/RDfCkC9AmjI/mqdefault.jpg",
       "views": 201,
-      "likes": 3,
+      "likes": 0,
       "comments": 0
     },
     "p9uDy0fwORk": {
@@ -313,7 +313,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/7Vdz8eG44DI/mqdefault.jpg",
-      "views": 160,
+      "views": 161,
       "likes": 0,
       "comments": 0
     },
@@ -323,28 +323,28 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/-PAn4ZR0TwE/mqdefault.jpg",
-      "views": 56,
+      "views": 60,
       "likes": 0,
       "comments": 0
     },
     "f6BxBSv4aB4": {
       "video_id": "f6BxBSv4aB4",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Mumbai Underground Metro | मुंबई की ज़मीन के नीचे दौड़ती एक्वा लाइन 3! #shorts #mumbaimetro #india",
-      "published_at": "2026-12-26T01:31:29",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/f6BxBSv4aB4/mqdefault.jpg",
-      "views": 212,
+      "views": 216,
       "likes": 0,
       "comments": 0
     },
     "9OKsuQa7Czk": {
       "video_id": "9OKsuQa7Czk",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "World&#39;s Longest Immersed Tunnel | समुद्र के नीचे रखी जा रही 18 km सुरंग! #shorts #engineering #tunne",
+      "published_at": "2026-12-23T20:50:58",
       "thumbnail": "https://i.ytimg.com/vi/9OKsuQa7Czk/mqdefault.jpg",
       "views": 174,
-      "likes": 0,
+      "likes": 5,
       "comments": 0
     },
     "2wI2oPjB-yM": {
@@ -360,11 +360,11 @@
     "rtS2TiSY_PM": {
       "video_id": "rtS2TiSY_PM",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "India&#39;s First Vertical-Lift Sea Bridge | हवा में उठने वाला रेलवे ब्रिज! #shorts #indianrailways #pam",
-      "published_at": "2026-12-24T04:31:44",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/rtS2TiSY_PM/mqdefault.jpg",
       "views": 213,
-      "likes": 3,
+      "likes": 0,
       "comments": 0
     },
     "DiY6rzOy_K4": {
@@ -373,7 +373,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/DiY6rzOy_K4/mqdefault.jpg",
-      "views": 21,
+      "views": 23,
       "likes": 0,
       "comments": 0
     },
@@ -390,11 +390,11 @@
     "QcOUFC4nN8w": {
       "video_id": "QcOUFC4nN8w",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "India&#39;s Craziest Train Heist | चलती ट्रेन की छत काटकर RBI के ₹5.78 करोड़ चोरी! #shorts #history",
-      "published_at": "2026-12-23T04:32:38",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/QcOUFC4nN8w/mqdefault.jpg",
       "views": 19,
-      "likes": 1,
+      "likes": 0,
       "comments": 0
     },
     "27yX7cJf-JI": {
@@ -430,11 +430,11 @@
     "P7yh2jGHq20": {
       "video_id": "P7yh2jGHq20",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "Why Chenab Bridge Won&#39;t Collapse | बम और भूकंप में भी क्यों नहीं गिरेगा चेनाब ब्रिज? #shorts #chenab",
-      "published_at": "2026-12-24T19:32:53",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/P7yh2jGHq20/mqdefault.jpg",
       "views": 9,
-      "likes": 1,
+      "likes": 0,
       "comments": 0
     },
     "UdUmWRRNPSA": {
@@ -463,7 +463,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/JI4A9irjKEY/mqdefault.jpg",
-      "views": 29,
+      "views": 31,
       "likes": 0,
       "comments": 0
     },
@@ -523,18 +523,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/wYN8jmAKki0/mqdefault.jpg",
-      "views": 24,
+      "views": 25,
       "likes": 0,
       "comments": 0
     },
     "_p3OGbKWWYI": {
       "video_id": "_p3OGbKWWYI",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "Secret Meaning Of Airport Runway Numbers 09, 18, 27! #shorts #aviation #facts",
+      "published_at": "2026-12-27T01:31:42",
       "thumbnail": "https://i.ytimg.com/vi/_p3OGbKWWYI/mqdefault.jpg",
-      "views": 371,
-      "likes": 0,
+      "views": 405,
+      "likes": 6,
       "comments": 0
     },
     "AejNx-7rSEA": {
@@ -553,7 +553,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/a7Y144gFGvE/mqdefault.jpg",
-      "views": 15,
+      "views": 17,
       "likes": 0,
       "comments": 0
     },
@@ -583,7 +583,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
-      "views": 652,
+      "views": 674,
       "likes": 0,
       "comments": 0
     },
@@ -593,7 +593,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/CzFX_FhRRvg/mqdefault.jpg",
-      "views": 567,
+      "views": 589,
       "likes": 0,
       "comments": 0
     },
@@ -613,18 +613,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/T3XgTY5T0l8/mqdefault.jpg",
-      "views": 402,
+      "views": 429,
       "likes": 0,
       "comments": 0
     },
     "qNEVgEGqSAo": {
       "video_id": "qNEVgEGqSAo",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Leave Yesterday Behind | Fresh Start 2027 #NewYear2027 #FreshStart #Motivation",
-      "published_at": "2026-12-26T02:32:34",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/qNEVgEGqSAo/mqdefault.jpg",
-      "views": 270,
-      "likes": 4,
+      "views": 273,
+      "likes": 0,
       "comments": 0
     },
     "0wjYv_1M-Tw": {
@@ -633,18 +633,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
-      "views": 542,
+      "views": 563,
       "likes": 0,
       "comments": 0
     },
     "FB4SZzsV1pw": {
       "video_id": "FB4SZzsV1pw",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Design Your 2027 Life | Vision To Reality #Vision2027 #NewYear2027 #Productivity",
-      "published_at": "2026-12-26T21:22:25",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/FB4SZzsV1pw/mqdefault.jpg",
-      "views": 187,
-      "likes": 3,
+      "views": 192,
+      "likes": 0,
       "comments": 0
     },
     "RRgbo-WfhOk": {
@@ -653,7 +653,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/RRgbo-WfhOk/mqdefault.jpg",
-      "views": 174,
+      "views": 184,
       "likes": 0,
       "comments": 0
     },
@@ -670,11 +670,11 @@
     "Qj5OVARwL_U": {
       "video_id": "Qj5OVARwL_U",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "It Was Every Strike Before It — Never Quit On Your Grind 🔥🔨 #shorts #motivation",
+      "published_at": "2026-12-12T06:12:43",
       "thumbnail": "https://i.ytimg.com/vi/Qj5OVARwL_U/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1189,
+      "likes": 29,
       "comments": 0
     },
     "f312-FmkzT0": {
@@ -690,11 +690,11 @@
     "VkoV48MZdCA": {
       "video_id": "VkoV48MZdCA",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Close The Door On Distraction — Discipline Builds Your Empire 🚪⚡ #shorts #motivation",
-      "published_at": "2026-12-13T01:01:38",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/VkoV48MZdCA/mqdefault.jpg",
-      "views": 1218,
-      "likes": 28,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "LATHbBj0cDE": {
@@ -750,11 +750,11 @@
     "e8wwDV4BodI": {
       "video_id": "e8wwDV4BodI",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why 1 Hour Of Deep Focus Beats 5 Hours Of Distraction 🔒⚡ #shorts #focus",
+      "published_at": "2026-12-15T01:33:30",
       "thumbnail": "https://i.ytimg.com/vi/e8wwDV4BodI/mqdefault.jpg",
       "views": 225,
-      "likes": 0,
+      "likes": 5,
       "comments": 0
     },
     "CzwRW7HKtpQ": {
@@ -840,21 +840,21 @@
     "hB11r0Pwo00": {
       "video_id": "hB11r0Pwo00",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "the chess grandmaster #shorts #motivation",
-      "published_at": "2026-12-17T19:33:31",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/hB11r0Pwo00/mqdefault.jpg",
       "views": 424,
-      "likes": 2,
+      "likes": 0,
       "comments": 0
     },
     "-6QAaBBExJ0": {
       "video_id": "-6QAaBBExJ0",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "stadium motivation short #shorts",
+      "published_at": "2026-12-18T01:34:45",
       "thumbnail": "https://i.ytimg.com/vi/-6QAaBBExJ0/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1206,
+      "likes": 24,
       "comments": 0
     },
     "7XBRP0bITkc": {
@@ -890,11 +890,11 @@
     "AzPzWpm82NQ": {
       "video_id": "AzPzWpm82NQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The Cracked Hourglass | Make Every Second Count #Motivation #Shorts #Animation",
-      "published_at": "2026-12-19T20:51:31",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/AzPzWpm82NQ/mqdefault.jpg",
       "views": 207,
-      "likes": 7,
+      "likes": 0,
       "comments": 0
     },
     "WKsoHwAnxno": {
@@ -970,11 +970,11 @@
     "7yVpMPtyvsk": {
       "video_id": "7yVpMPtyvsk",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Own The 5 AM Streets | Outrun Yesterday #Motivation #Shorts #Animation",
+      "published_at": "2026-12-22T05:54:50",
       "thumbnail": "https://i.ytimg.com/vi/7yVpMPtyvsk/mqdefault.jpg",
       "views": 64,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "oaZbteyDNRc": {
@@ -1000,11 +1000,11 @@
     "7v4FKCJgHtM": {
       "video_id": "7v4FKCJgHtM",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Feed Your Mind | Quiet Growth #Motivation #Shorts #Animation",
-      "published_at": "2026-12-23T05:33:29",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/7v4FKCJgHtM/mqdefault.jpg",
       "views": 83,
-      "likes": 1,
+      "likes": 0,
       "comments": 0
     },
     "P3BkdaA6DRE": {
@@ -1033,7 +1033,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
-      "views": 728,
+      "views": 729,
       "likes": 0,
       "comments": 0
     },
@@ -1050,13 +1050,23 @@
   },
   "top_videos": [
     {
-      "video_id": "VkoV48MZdCA",
+      "video_id": "-6QAaBBExJ0",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Close The Door On Distraction — Discipline Builds Your Empire 🚪⚡ #shorts #motivation",
-      "published_at": "2026-12-13T01:01:38",
-      "thumbnail": "https://i.ytimg.com/vi/VkoV48MZdCA/mqdefault.jpg",
-      "views": 1218,
-      "likes": 28,
+      "title": "stadium motivation short #shorts",
+      "published_at": "2026-12-18T01:34:45",
+      "thumbnail": "https://i.ytimg.com/vi/-6QAaBBExJ0/mqdefault.jpg",
+      "views": 1206,
+      "likes": 24,
+      "comments": 0
+    },
+    {
+      "video_id": "Qj5OVARwL_U",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "It Was Every Strike Before It — Never Quit On Your Grind 🔥🔨 #shorts #motivation",
+      "published_at": "2026-12-12T06:12:43",
+      "thumbnail": "https://i.ytimg.com/vi/Qj5OVARwL_U/mqdefault.jpg",
+      "views": 1189,
+      "likes": 29,
       "comments": 0
     },
     {
@@ -1085,7 +1095,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
-      "views": 728,
+      "views": 729,
       "likes": 0,
       "comments": 0
     },
@@ -1105,7 +1115,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
-      "views": 652,
+      "views": 674,
       "likes": 0,
       "comments": 0
     },
@@ -1125,7 +1135,17 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/CzFX_FhRRvg/mqdefault.jpg",
-      "views": 567,
+      "views": 589,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "0wjYv_1M-Tw",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
+      "views": 563,
       "likes": 0,
       "comments": 0
     },
@@ -1140,32 +1160,12 @@
       "comments": 0
     },
     {
-      "video_id": "0wjYv_1M-Tw",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
-      "views": 542,
-      "likes": 0,
-      "comments": 0
-    },
-    {
       "video_id": "igkQSzlXZsQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/igkQSzlXZsQ/mqdefault.jpg",
       "views": 497,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "RFhwS0xfq0M",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/RFhwS0xfq0M/mqdefault.jpg",
-      "views": 478,
       "likes": 0,
       "comments": 0
     }
