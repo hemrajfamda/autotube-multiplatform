@@ -43,6 +43,60 @@ def get_channel_suffix(channel_id):
     return ""
 
 
+def _resolve_fb_page_from_token(token, version, ig_user_id="", app_secret=""):
+    """Auto-discover (page_id, page_token) from a User or Page Access Token via Graph API."""
+    if requests is None or not token:
+        return "", ""
+
+    # Case 1: User Access Token -> query /me/accounts (matches IG Business Account if available)
+    try:
+        resp = requests.get(
+            f"https://graph.facebook.com/{version}/me/accounts",
+            params={
+                "fields": "id,name,access_token,instagram_business_account{id}",
+                **_auth_params(token, app_secret),
+            },
+            timeout=20,
+        )
+        if resp.ok:
+            pages = resp.json().get("data") or []
+            if pages:
+                chosen = None
+                if ig_user_id:
+                    for p in pages:
+                        ig_acc = p.get("instagram_business_account") or {}
+                        if _clean(ig_acc.get("id")) == _clean(ig_user_id):
+                            chosen = p
+                            break
+                if chosen is None:
+                    chosen = pages[0]
+                pid = _clean(chosen.get("id"))
+                ptok = _clean(chosen.get("access_token")) or token
+                if pid:
+                    print(f"Auto-discovered Facebook Page via /me/accounts: {chosen.get('name', 'Page')} (id={pid})")
+                    return pid, ptok
+    except Exception as exc:
+        print(f"FB /me/accounts lookup skipped: {exc}")
+
+    # Case 2: Token is already a Page Access Token -> /me returns the Page directly (with 'category')
+    try:
+        me_resp = requests.get(
+            f"https://graph.facebook.com/{version}/me",
+            params={"fields": "id,name,category", **_auth_params(token, app_secret)},
+            timeout=20,
+        )
+        if me_resp.ok:
+            me = me_resp.json()
+            if me.get("category") and _clean(me.get("id")):
+                pid = _clean(me.get("id"))
+                print(f"Auto-discovered Facebook Page via /me: {me.get('name', 'Page')} (id={pid})")
+                return pid, token
+    except Exception as exc:
+        print(f"FB /me lookup skipped: {exc}")
+
+    return "", ""
+
+
 def get_meta_config(channel_id="channel1"):
     """Load per-channel Meta (Facebook Page + Instagram Business) config from env secrets."""
     suffix = get_channel_suffix(channel_id)
@@ -66,7 +120,7 @@ def get_meta_config(channel_id="channel1"):
         "fb_page_token": fb_page_token,
         "ig_user_id": ig_user_id,
         "ig_token": ig_token,
-        "fb_configured": bool(fb_page_id and fb_page_token),
+        "fb_configured": bool(fb_page_token),
         "ig_configured": bool(ig_user_id and ig_token),
     }
 
