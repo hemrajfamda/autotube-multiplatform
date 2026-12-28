@@ -357,11 +357,13 @@ def synthesize_style_audio_bed(
             _add_whoosh(bed, float(tt), sample_rate, amp=0.15, dur=0.38)
             _add_sub_hit(bed, float(tt), sample_rate, amp=0.18, dur=0.72, f_start=132.0, f_end=32.0)
 
-    # Gentle fade in/out to avoid clicks
-    fade_len = min(int(0.35 * sample_rate), n_samples // 4)
-    if fade_len > 0:
-        bed[:fade_len] *= np.linspace(0.0, 1.0, fade_len, dtype=np.float32)
-        bed[-fade_len:] *= np.linspace(1.0, 0.0, fade_len, dtype=np.float32)
+    # Gentle fade in/out to avoid clicks without silencing the ending beat early
+    fade_in_len = min(int(0.18 * sample_rate), n_samples // 4)
+    fade_out_len = min(int(0.15 * sample_rate), n_samples // 4)
+    if fade_in_len > 0:
+        bed[:fade_in_len] *= np.linspace(0.0, 1.0, fade_in_len, dtype=np.float32)
+    if fade_out_len > 0:
+        bed[-fade_out_len:] *= np.linspace(1.0, 0.0, fade_out_len, dtype=np.float32)
 
     pcm = np.clip(bed * 32767.0, -32767, 32767).astype(np.int16)
     with wave.open(str(output_wav), "wb") as wf:
@@ -892,6 +894,117 @@ def _build_subscribe_popup_card(width: int, height: int, handle: str) -> tuple[A
     return bgr, alpha
 
 
+def _probe_source_video_info(source_video: Path) -> tuple[int, int, float, float]:
+    """Probe (width, height, fps, duration_sec) from source video via ffprobe."""
+    cmd = [
+        "ffprobe", "-v", "error",
+        "-select_streams", "v:0",
+        "-show_entries", "stream=width,height,r_frame_rate:format=duration",
+        "-of", "json",
+        str(source_video),
+    ]
+    try:
+        raw = subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
+        data = json.loads(raw)
+        stream = (data.get("streams") or [{}])[0]
+        w = int(stream.get("width") or 1920)
+        h = int(stream.get("height") or 1080)
+        rate = str(stream.get("r_frame_rate") or "30/1")
+        if "/" in rate:
+            num, den = rate.split("/", 1)
+            fps = float(num) / max(float(den), 1.0)
+        else:
+            fps = float(rate)
+        dur = float((data.get("format") or {}).get("duration") or 0.0)
+        if not math.isfinite(fps) or fps <= 1.0:
+            fps = 30.0
+        return w, h, fps, max(0.0, dur)
+    except Exception:
+        return 0, 0, 0.0, 0.0
+
+
+def _prepare_exact_voice_wav(
+    source_video: Path,
+    output_wav: Path,
+    clip_start: float,
+    exact_dur: float,
+    target_lufs: float,
+    sample_rate: int = 48000,
+) -> Path:
+    """Extract & normalize clip voice to an exact-length 48kHz stereo PCM WAV without loudnorm truncation.
+
+    Key fixes over inline single-pass loudnorm+amix:
+      1. Reads +1.5s extra lookahead headroom so loudnorm never drops trailing spoken words at EOF.
+      2. Places aresample=48000:async=1:first_pts=0 AFTER loudnorm (loudnorm outputs 192 kHz internally!).
+      3. Uses asetpts=PTS-STARTPTS to eliminate YouTube AAC/Opus start-offset drift.
+      4. Fades out gently over only the last 0.12s so every spoken syllable stays loud & clear.
+    """
+    output_wav.parent.mkdir(parents=True, exist_ok=True)
+    input_dur = max(exact_dur + 1.5, exact_dur)
+    fade_out_st = max(0.0, exact_dur - 0.12)
+
+    filter_candidates = [
+        (
+            "loudnorm",
+            f"aresample={sample_rate}:async=1:first_pts=0,asetpts=PTS-STARTPTS,"
+            f"loudnorm=I={target_lufs:.1f}:TP=-1.5:LRA=11,"
+            f"aresample={sample_rate}:async=1:first_pts=0,"
+            f"apad=whole_dur={exact_dur:.3f},atrim=0:{exact_dur:.3f},asetpts=PTS-STARTPTS,"
+            f"afade=t=in:st=0:d=0.08,afade=t=out:st={fade_out_st:.3f}:d=0.12",
+        ),
+        (
+            "dynaudnorm",
+            f"aresample={sample_rate}:async=1:first_pts=0,asetpts=PTS-STARTPTS,"
+            f"dynaudnorm=f=150:g=15:p=0.92:m=10:s=12,alimiter=limit=0.92,"
+            f"aresample={sample_rate}:async=1:first_pts=0,"
+            f"apad=whole_dur={exact_dur:.3f},atrim=0:{exact_dur:.3f},asetpts=PTS-STARTPTS,"
+            f"afade=t=in:st=0:d=0.08,afade=t=out:st={fade_out_st:.3f}:d=0.12",
+        ),
+    ]
+
+    last_err = ""
+    for label, af_chain in filter_candidates:
+        cmd = [
+            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+            "-ss", f"{clip_start:.3f}",
+            "-i", str(source_video),
+            "-t", f"{input_dur:.3f}",
+            "-vn", "-map", "0:a:0",
+            "-af", af_chain,
+            "-ar", str(sample_rate),
+            "-ac", "2",
+            "-c:a", "pcm_s16le",
+            str(output_wav),
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode == 0 and output_wav.exists() and output_wav.stat().st_size > 2048:
+            try:
+                with wave.open(str(output_wav), "rb") as wf:
+                    wav_dur = wf.getnframes() / max(float(wf.getframerate()), 1.0)
+                if wav_dur >= exact_dur - 0.15:
+                    logger.info("Prepared exact voice WAV (%s): %.2fs (target=%.2fs)", label, wav_dur, exact_dur)
+                    return output_wav
+                logger.warning("Voice WAV (%s) short (%.2fs < %.2fs); trying fallback.", label, wav_dur, exact_dur)
+            except Exception:
+                return output_wav
+        else:
+            last_err = (res.stderr or "").strip()[-400:]
+            logger.warning("Voice WAV extraction (%s) failed: %s", label, last_err)
+
+    raise RuntimeError(f"Failed to extract full clip audio track ({last_err})")
+
+
+def _read_exact_bytes(stream: Any, n_bytes: int) -> bytes:
+    """Read exactly n_bytes from a binary pipe (handles partial reads safely)."""
+    buf = bytearray()
+    while len(buf) < n_bytes:
+        chunk = stream.read(n_bytes - len(buf))
+        if not chunk:
+            break
+        buf.extend(chunk)
+    return bytes(buf)
+
+
 def render_composited_style_mp4(
     source_video: Path,
     output_mp4: Path,
@@ -906,7 +1019,7 @@ def render_composited_style_mp4(
     words: list[dict[str, Any]] | None = None,
     subscribe_handle: str = DEFAULT_SUBSCRIBE_HANDLE,
 ) -> Path:
-    """Composite visual styles frame-by-frame via OpenCV + MediaPipe + Pillow straight into FFmpeg."""
+    """Composite visual styles frame-by-frame via FFmpeg/OpenCV + MediaPipe + Pillow with locked A/V sync."""
     if cv2 is None or np is None:
         raise RuntimeError("OpenCV and NumPy are required for multi-style compositing.")
 
@@ -916,22 +1029,79 @@ def render_composited_style_mp4(
     duration = max(1.0, clip_end - clip_start)
     clean_handle = (subscribe_handle or "").strip()
     popup_sec = 2.2 if clean_handle else 0.0
-    total_out_duration = duration + popup_sec
     outro_sec = 1.2 if style_id in ("hud_tracker", "hud_tracker_shutter") else (0.75 if style_id in ("editorial_broll", "text_roll_broll", "vanish_text_cinema", "constant_pressure_blur") else 0.55)
-    total_frames = int(round(duration * out_fps))
-    popup_frames = int(round(popup_sec * out_fps))
     windows = text_roll_windows or []
     phrase_spans = _build_phrase_spans(words, clip_start, clip_end) if style_id == "constant_pressure_blur" else []
     halation_cache: dict[tuple[str, ...], tuple[Any, Any, Any]] = {}
 
-    cap = cv2.VideoCapture(str(source_video))
-    if not cap.isOpened():
-        raise RuntimeError(f"Could not open source video: {source_video}")
+    # Probe exact source geometry & duration via ffprobe (fallback to OpenCV)
+    src_w, src_h, src_fps, src_dur = _probe_source_video_info(source_video)
+    if src_dur > 0 and clip_start + duration > src_dur:
+        clamped = max(1.0, src_dur - clip_start)
+        logger.warning("Clamping clip duration %.2fs -> %.2fs to match source video end (%.2fs).", duration, clamped, src_dur)
+        duration = clamped
+        clip_end = clip_start + duration
 
-    src_fps = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
-    src_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 1920)
-    src_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 1080)
-    cap.set(cv2.CAP_PROP_POS_MSEC, clip_start * 1000.0)
+    total_frames = max(1, int(round(duration * out_fps)))
+    exact_content_dur = total_frames / max(float(out_fps), 1.0)
+    popup_frames = int(round(popup_sec * out_fps))
+    total_out_duration = (total_frames + popup_frames) / max(float(out_fps), 1.0)
+
+    # Pre-extract exact-length, loudnorm-normalized 48kHz stereo voice WAV (zero cutoff / drift!)
+    voice_wav = output_mp4.with_suffix(".voice.wav")
+    _prepare_exact_voice_wav(
+        source_video=source_video,
+        output_wav=voice_wav,
+        clip_start=clip_start,
+        exact_dur=exact_content_dur,
+        target_lufs=settings.target_lufs,
+        sample_rate=48000,
+    )
+
+    # Prefer frame-accurate FFmpeg rawvideo decoder so lips/captions never drift from keyframe snap
+    dec_proc: subprocess.Popen[bytes] | None = None
+    cap = None
+    if src_w <= 0 or src_h <= 0:
+        cap = cv2.VideoCapture(str(source_video))
+        if not cap.isOpened():
+            if voice_wav.exists():
+                voice_wav.unlink(missing_ok=True)
+            raise RuntimeError(f"Could not open source video: {source_video}")
+        src_fps = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
+        src_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 1920)
+        src_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 1080)
+        cap.set(cv2.CAP_PROP_POS_MSEC, clip_start * 1000.0)
+        dec_w, dec_h = src_w, src_h
+    else:
+        dec_h = min(720, src_h)
+        dec_h = max(2, (dec_h // 2) * 2)
+        dec_w = max(2, (int(round(src_w * (dec_h / max(src_h, 1)))) // 2) * 2)
+        dec_cmd = [
+            "ffmpeg", "-hide_banner", "-loglevel", "error",
+            "-ss", f"{clip_start:.3f}",
+            "-i", str(source_video),
+            "-t", f"{exact_content_dur + 0.5:.3f}",
+            "-vf", f"scale={dec_w}:{dec_h}",
+            "-r", str(out_fps),
+            "-an",
+            "-f", "rawvideo", "-pix_fmt", "bgr24",
+            "-",
+        ]
+        try:
+            dec_proc = subprocess.Popen(dec_cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        except Exception as dec_exc:
+            logger.warning("FFmpeg frame decoder unavailable (%s); falling back to OpenCV seek.", dec_exc)
+            dec_proc = None
+            cap = cv2.VideoCapture(str(source_video))
+            if not cap.isOpened():
+                if voice_wav.exists():
+                    voice_wav.unlink(missing_ok=True)
+                raise RuntimeError(f"Could not open source video: {source_video}")
+            cap.set(cv2.CAP_PROP_POS_MSEC, clip_start * 1000.0)
+            dec_w, dec_h = src_w, src_h
+
+    # Frame coordinates used by face detection / cropping match decoded frame dimensions
+    frame_w, frame_h = dec_w, dec_h
 
     # Initialize MediaPipe Face Detection & optional Selfie Segmentation
     face_det = None
@@ -950,28 +1120,28 @@ def render_composited_style_mp4(
     from core.render import escape_ffmpeg_filter_path
     ass_escaped = escape_ffmpeg_filter_path(ass_path)
 
-    # Build single-pass FFmpeg encoder receiving raw BGR24 frames on stdin
+    # Single-pass FFmpeg encoder receiving raw BGR24 frames + exact-length 48kHz stereo voice (+ optional SFX)
     cmd: list[str] = [
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "bgr24",
         "-s", f"{out_w}x{out_h}", "-r", str(out_fps),
         "-i", "-",
-        "-ss", f"{clip_start:.3f}", "-t", f"{duration:.3f}",
-        "-i", str(source_video),
+        "-i", str(voice_wav),
     ]
-    pad_filter = f",apad=pad_dur={popup_sec:.2f},atrim=0:{total_out_duration:.3f}" if popup_sec > 0 else ""
     if sfx_wav is not None and sfx_wav.exists():
         cmd.extend(["-i", str(sfx_wav)])
         audio_filter = (
-            f"[1:a]aresample=48000,loudnorm=I={settings.target_lufs:.1f}:TP=-1.5:LRA=11[voice];"
-            f"[2:a]aresample=48000,volume=0.58[sfx];"
-            f"[voice][sfx]amix=inputs=2:duration=first:dropout_transition=1,"
-            f"afade=t=in:st=0:d=0.14,afade=t=out:st={max(0.0, duration - 0.35):.3f}:d=0.35{pad_filter}[a_out]"
+            f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,asetpts=PTS-STARTPTS[voice];"
+            f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.28,"
+            f"apad=whole_dur={exact_content_dur:.3f},atrim=0:{exact_content_dur:.3f},asetpts=PTS-STARTPTS[sfx];"
+            f"[voice][sfx]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
+            f"alimiter=limit=0.95,"
+            f"apad=whole_dur={total_out_duration:.3f},atrim=0:{total_out_duration:.3f},asetpts=PTS-STARTPTS[a_out]"
         )
     else:
         audio_filter = (
-            f"[1:a]aresample=48000,loudnorm=I={settings.target_lufs:.1f}:TP=-1.5:LRA=11,"
-            f"afade=t=in:st=0:d=0.14,afade=t=out:st={max(0.0, duration - 0.35):.3f}:d=0.35{pad_filter}[a_out]"
+            f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+            f"apad=whole_dur={total_out_duration:.3f},atrim=0:{total_out_duration:.3f},asetpts=PTS-STARTPTS[a_out]"
         )
 
     cmd.extend([
@@ -980,15 +1150,21 @@ def render_composited_style_mp4(
         "-map", "[v_out]", "-map", "[a_out]",
         "-c:v", "libx264", "-preset", "fast", "-crf", str(crf),
         "-pix_fmt", "yuv420p", "-r", str(out_fps),
-        "-c:a", "aac", "-b:a", settings.audio_bitrate, "-ac", "2",
+        "-c:a", "aac", "-b:a", settings.audio_bitrate, "-ar", "48000", "-ac", "2",
         "-movflags", "+faststart",
         str(output_mp4),
     ])
 
-    logger.info("Compositing %s (%dx%d @ %dfps, %.1fs + %.1fs outro)...", style_id, out_w, out_h, out_fps, duration, popup_sec)
+    logger.info(
+        "Compositing %s (%dx%d @ %dfps, %.2fs + %.2fs outro, decoder=%s)...",
+        style_id, out_w, out_h, out_fps, exact_content_dur, popup_sec,
+        "ffmpeg-exact" if dec_proc is not None else "opencv-seek",
+    )
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
 
-    # Smooth tracking state
+    # Smooth tracking state (in decoded frame coordinates)
+    src_w, src_h = frame_w, frame_h
+    frame_bytes = frame_w * frame_h * 3
     smooth_cx = src_w / 2.0
     smooth_face_box: tuple[float, float, float, float] | None = None
     last_frame = None
@@ -1004,7 +1180,7 @@ def render_composited_style_mp4(
     strip_feather[-vf_px:, :, 0] = np.linspace(1.0, 0.0, vf_px, dtype=np.float32)[:, None]
     hf_px = 70
     strip_feather[:, :hf_px, 0] *= np.linspace(0.0, 1.0, hf_px, dtype=np.float32)[None, :]
-    strip_feather[:, -hf_px:, 0] *= np.linspace(1.0, 0.0, hf_px, dtype=np.float32)[None, :]
+    strip_feather[:, -hf_px:, 0] *= np.linspace(0.0, 1.0, hf_px, dtype=np.float32)[None, :]
 
     cutout_w, cutout_h = 840, 660
     cutout_x0 = (out_w - cutout_w) // 2
@@ -1022,21 +1198,27 @@ def render_composited_style_mp4(
     scanlines[::4, 0, 0] = 0.90
 
     # Precompute transition edge times for whip-dip SFX/blackout sync
-    window_edges = [t_edge for ws, we in windows for t_edge in (ws, we) if t_edge < duration - 0.1]
+    window_edges = [t_edge for ws, we in windows for t_edge in (ws, we) if t_edge < exact_content_dur - 0.1]
 
     try:
         for out_idx in range(total_frames):
             rel_t = out_idx / max(out_fps, 1)
-            target_src_idx = int(round(rel_t * src_fps))
-            while src_frame_idx < target_src_idx:
-                ok, frame = cap.read()
-                if not ok or frame is None:
-                    break
-                last_frame = frame
-                src_frame_idx += 1
+            if dec_proc is not None and dec_proc.stdout is not None:
+                raw_buf = _read_exact_bytes(dec_proc.stdout, frame_bytes)
+                if len(raw_buf) == frame_bytes:
+                    last_frame = np.frombuffer(raw_buf, dtype=np.uint8).reshape((frame_h, frame_w, 3)).copy()
+                # If source ended a frame or two early, hold last_frame so video matches exact audio length
+            elif cap is not None:
+                target_src_idx = int(round(rel_t * src_fps))
+                while src_frame_idx < target_src_idx:
+                    ok, frame = cap.read()
+                    if not ok or frame is None:
+                        break
+                    last_frame = frame
+                    src_frame_idx += 1
 
             if last_frame is None:
-                break
+                last_frame = np.zeros((frame_h, frame_w, 3), dtype=np.uint8)
 
             # Detect face every 3rd frame for speed + smooth tracking
             if face_det is not None and (out_idx % 3 == 0 or smooth_face_box is None):
@@ -1482,7 +1664,20 @@ def render_composited_style_mp4(
 
                 proc.stdin.write(frame_out.tobytes())
     finally:
-        cap.release()
+        if dec_proc is not None:
+            try:
+                if dec_proc.stdout is not None:
+                    dec_proc.stdout.close()
+                if dec_proc.poll() is None:
+                    dec_proc.terminate()
+                    dec_proc.wait(timeout=5)
+            except Exception:
+                try:
+                    dec_proc.kill()
+                except Exception:
+                    pass
+        if cap is not None:
+            cap.release()
         if face_det is not None:
             face_det.close()
         if seg_model is not None:
@@ -1492,6 +1687,11 @@ def render_composited_style_mp4(
 
     stderr_out = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
     ret = proc.wait()
+    if voice_wav.exists():
+        try:
+            voice_wav.unlink()
+        except OSError:
+            pass
     if ret != 0 or not output_mp4.exists() or output_mp4.stat().st_size == 0:
         raise RuntimeError(f"FFmpeg composite encode failed for {style_id} (code={ret}): {stderr_out[-1000:]}")
 

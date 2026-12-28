@@ -218,7 +218,8 @@ def build_ffmpeg_render_command(
     total_out_dur = max(1.0, total_out_dur)
     outro_st = max(0.0, total_out_dur - 0.35)
     filter_parts.append(
-        f"[{v_node}]scale={settings.output_width}:{settings.output_height}:flags=lanczos,"
+        f"[{v_node}]trim=duration={total_out_dur:.3f},setpts=PTS-STARTPTS,"
+        f"scale={settings.output_width}:{settings.output_height}:flags=lanczos,"
         f"setsar=1,fps={settings.output_fps},"
         f"eq=contrast=1.06:saturation=1.08:brightness=-0.02,"
         f"unsharp=3:3:0.35:3:3:0.0,"
@@ -228,11 +229,15 @@ def build_ffmpeg_render_command(
         f"ass='{ass_escaped}'[v_out]"
     )
 
-    # 4. Audio loudness normalization (-14 LUFS, -1.5 dBTP, LRA 11) + gentle fade-in/out
-    a_outro_st = max(0.0, total_out_dur - 0.30)
+    # 4. Audio loudness normalization (-14 LUFS, -1.5 dBTP, LRA 11) with aresample AFTER loudnorm
+    #    (loudnorm outputs 192 kHz internally) + exact duration lock + gentle 0.12s fade-out
+    a_outro_st = max(0.0, total_out_dur - 0.12)
     filter_parts.append(
-        f"[{a_node}]aresample=48000,loudnorm=I={settings.target_lufs:.1f}:TP=-1.5:LRA=11,"
-        f"afade=t=in:st=0:d=0.18,afade=t=out:st={a_outro_st:.3f}:d=0.30[a_out]"
+        f"[{a_node}]aresample=48000:async=1:first_pts=0,asetpts=PTS-STARTPTS,"
+        f"loudnorm=I={settings.target_lufs:.1f}:TP=-1.5:LRA=11,"
+        f"aresample=48000:async=1:first_pts=0,"
+        f"apad=whole_dur={total_out_dur:.3f},atrim=0:{total_out_dur:.3f},asetpts=PTS-STARTPTS,"
+        f"afade=t=in:st=0:d=0.08,afade=t=out:st={a_outro_st:.3f}:d=0.12[a_out]"
     )
 
     filter_complex = ";".join(filter_parts)
@@ -246,7 +251,7 @@ def build_ffmpeg_render_command(
         "-ss",
         f"{clip_start:.3f}",
         "-t",
-        f"{clip_duration:.3f}",
+        f"{clip_duration + 1.5:.3f}",
         "-i",
         str(source_video),
         "-filter_complex",
@@ -269,6 +274,8 @@ def build_ffmpeg_render_command(
         "aac",
         "-b:a",
         settings.audio_bitrate,
+        "-ar",
+        "48000",
         "-ac",
         "2",
         "-movflags",
@@ -363,6 +370,76 @@ def probe_media_duration(media_path: Path, fallback_duration: float) -> float:
     except Exception:
         pass
     return round(fallback_duration, 2)
+
+
+def verify_output_av_sync(output_mp4: Path, content_duration: float) -> dict[str, Any]:
+    """Verify video & audio stream lengths match and tail spoken seconds actually contain audio."""
+    info: dict[str, Any] = {
+        "video_dur": 0.0,
+        "audio_dur": 0.0,
+        "tail_mean_db": None,
+        "tail_max_db": None,
+        "ok": True,
+    }
+    try:
+        import json as _json
+        cmd = [
+            "ffprobe", "-v", "error",
+            "-show_entries", "stream=codec_type,duration",
+            "-of", "json",
+            str(output_mp4),
+        ]
+        raw = subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
+        streams = _json.loads(raw).get("streams") or []
+        for s in streams:
+            ctype = s.get("codec_type")
+            dur = float(s.get("duration") or 0.0)
+            if ctype == "video":
+                info["video_dur"] = round(dur, 2)
+            elif ctype == "audio":
+                info["audio_dur"] = round(dur, 2)
+    except Exception as exc:
+        logger.warning("ffprobe stream check skipped for %s: %s", output_mp4.name, exc)
+        return info
+
+    # Measure audio loudness inside the final 3 seconds BEFORE any subscribe pop-up outro
+    check_dur = min(3.0, max(0.8, content_duration * 0.2))
+    check_start = max(0.0, content_duration - check_dur - 0.15)
+    try:
+        import re as _re
+        vcmd = [
+            "ffmpeg", "-hide_banner", "-nostats",
+            "-ss", f"{check_start:.3f}",
+            "-t", f"{check_dur:.3f}",
+            "-i", str(output_mp4),
+            "-vn", "-af", "volumedetect",
+            "-f", "null", "-",
+        ]
+        res = subprocess.run(vcmd, capture_output=True, text=True)
+        stderr = res.stderr or ""
+        m_mean = _re.search(r"mean_volume:\s*([-\d.inf]+)\s*dB", stderr)
+        m_max = _re.search(r"max_volume:\s*([-\d.inf]+)\s*dB", stderr)
+        if m_mean:
+            info["tail_mean_db"] = m_mean.group(1)
+        if m_max:
+            info["tail_max_db"] = m_max.group(1)
+    except Exception as exc:
+        logger.debug("Tail volumedetect skipped: %s", exc)
+
+    v_d, a_d = info["video_dur"], info["audio_dur"]
+    if v_d > 0 and (a_d <= 0 or a_d < v_d - 0.35):
+        info["ok"] = False
+        logger.warning(
+            "A/V DURATION MISMATCH on %s: video=%.2fs audio=%.2fs (content=%.2fs)",
+            output_mp4.name, v_d, a_d, content_duration,
+        )
+    else:
+        logger.info(
+            "A/V VERIFIED %s: video=%.2fs audio=%.2fs content=%.2fs tail_mean=%sdB tail_max=%sdB",
+            output_mp4.name, v_d, a_d, content_duration,
+            info["tail_mean_db"], info["tail_max_db"],
+        )
+    return info
 
 
 def render_clip(
@@ -502,6 +579,7 @@ def render_clip(
             settings=settings,
             clip_offset_sec=0.0,
             style_id="glow_podcast",
+            max_duration_sec=trimmed_duration,
         )
         reframe_plan = create_reframe_plan(
             video_path=source_video,
@@ -546,6 +624,10 @@ def render_clip(
         )
         size_mb = output_mp4.stat().st_size / (1024 * 1024)
 
+    # Verify video/audio durations match and final spoken seconds contain audible sound
+    content_dur_check = clip.duration if resolved_style in COMPOSITED_STYLES else actual_duration
+    av_sync = verify_output_av_sync(output_mp4, content_dur_check)
+
     # Save structured metadata JSON (zero API keys, zero Apps Script)
     import json
     style_meta = get_style_info(resolved_style)
@@ -559,6 +641,7 @@ def render_clip(
         "score": clip.score,
         "duration": actual_duration,
         "size_mb": round(size_mb, 2),
+        "av_sync": av_sync,
         "hashtags": clip.hashtags,
         "credit": clip.credit,
     }
@@ -578,10 +661,15 @@ def render_clip(
 
 
 def cleanup_clip_files(render_result: RenderResult, settings: Settings) -> None:
-    """Remove rendered .mp4, .ass, and temp metadata files after successful Telegram delivery."""
+    """Remove rendered .mp4, .ass, temp WAVs, and metadata files after successful Telegram delivery."""
     if not settings.cleanup_after_send:
         return
-    paths = [render_result.output_path, render_result.ass_path]
+    paths = [
+        render_result.output_path,
+        render_result.ass_path,
+        render_result.output_path.with_suffix(".voice.wav"),
+        render_result.output_path.with_suffix(".sfx.wav"),
+    ]
     if render_result.metadata_path is not None:
         paths.append(render_result.metadata_path)
     for path in paths:

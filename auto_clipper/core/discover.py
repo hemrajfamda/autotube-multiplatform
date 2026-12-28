@@ -112,38 +112,44 @@ def compute_rank_score(
     like_count: int,
     upload_date: str | None,
 ) -> float:
-    """Rank candidates favoring latest trending hits: recency (0-42) + views (0-35) + like ratio (0-23)."""
+    """Rank candidates for CURRENTLY TRENDING hits: velocity (0-42) + recency (0-43) + like ratio (0-15)."""
     views = max(int(view_count or 0), 0)
     likes = max(int(like_count or 0), 0)
+    age_days = _parse_upload_age_days(upload_date)
 
-    # Views component: log10 scale
+    # Views-per-day velocity: rewards videos actively blowing up RIGHT NOW instead of old cumulative totals
     if views > 0:
-        views_score = min(35.0, max(0.0, (math.log10(views) / 7.0) * 35.0))
+        vpd = views / max(age_days, 1.0)
+        velocity_score = min(42.0, max(0.0, (math.log10(max(vpd, 1.0)) / 5.5) * 42.0))
     else:
-        views_score = 0.0
+        velocity_score = 0.0
 
-    # Like ratio component
+    # Like ratio component (0-15)
     if views >= 100 and likes > 0:
         like_ratio = min(likes / views, 0.12)
-        like_score = min(23.0, (like_ratio / 0.06) * 23.0)
+        like_score = min(15.0, (like_ratio / 0.06) * 15.0)
     elif likes > 0:
-        like_score = 8.0
-    else:
         like_score = 6.0
+    else:
+        like_score = 4.0
 
-    # Strong recency boost: last 30d ~40+, last 90d ~32+, last 180d ~23+, >2yr drops low
-    age_days = _parse_upload_age_days(upload_date)
-    recency_score = 42.0 * math.exp(-age_days / 150.0)
+    # Strong recency decay: <=7d ~38-43, <=30d ~22-37, <=90d ~6-22, >180d ~0-1
+    if upload_date and len(upload_date) == 8:
+        recency_score = 43.0 * math.exp(-age_days / 45.0)
+    else:
+        # Penalize unknown upload dates so dated fresh uploads always win
+        recency_score = 0.0
 
-    return round(views_score + like_score + recency_score, 2)
+    return round(velocity_score + like_score + recency_score, 2)
 
 
 _CELEBRITY_MOTIVATION_BOOST_WORDS = (
     "ranveer", "shamani", "sandeep", "maheshwari", "srk", "shah rukh", "virat", "kohli",
     "dhoni", "hrithik", "roshan", "salman", "aamir", "akshay", "ranbir", "kapoor",
     "amitabh", "bachchan", "nawazuddin", "pankaj tripathi", "vicky kaushal", "rajkummar",
-    "sonu sood", "anil kapoor", "suniel shetty", "rohit sharma", "neeraj chopra",
-    "rattan tata", "ratan tata", "apj", "kalam", "vivek bindra", "gopal das", "sadguru",
+    "sonu sood", "sonu sharma", "anil kapoor", "suniel shetty", "rohit sharma", "neeraj chopra",
+    "ratan tata", "apj", "kalam", "vivek bindra", "gopal das", "sadguru", "sadhguru",
+    "mel robbins", "hormozi", "goggins", "huberman", "denzel", "arnold", "chris williamson",
     "celebrity", "actor", "superstar", "motivation", "motivational", "discipline", "mindset",
     "consistency", "success", "speech", "podcast", "interview", "life lesson", "advice", "focus",
 )
@@ -156,9 +162,9 @@ def filter_and_rank_candidates(
     max_duration_sec: int,
     limit: int,
 ) -> list[DiscoveredVideo]:
-    """Filter raw metadata entries, score them, and ensure one video per channel."""
+    """Filter raw metadata entries with strict tiered recency (30d -> 90d -> 180d -> max 365d) and 1 video/channel."""
     seen_ids: set[str] = set()
-    scored: list[DiscoveredVideo] = []
+    scored_with_age: list[tuple[DiscoveredVideo, float, bool]] = []
 
     for entry in candidates:
         if not entry:
@@ -184,13 +190,13 @@ def filter_and_rank_candidates(
         views = int(entry.get("view_count") or 0)
         likes = int(entry.get("like_count") or 0)
         upload_date = str(entry.get("upload_date") or "").strip()
-        age_days = _parse_upload_age_days(upload_date)
+        has_date = len(upload_date) == 8 and upload_date.isdigit()
+        age_days = _parse_upload_age_days(upload_date) if has_date else 9999.0
         title_l = title.lower()
-        has_celeb_or_motivation = any(kw in title_l for kw in _CELEBRITY_MOTIVATION_BOOST_WORDS)
 
-        # Skip old videos (>18 months) unless they are mega-viral celebrity motivation talks (>=2M views)
-        if upload_date and age_days > 540 and not (views >= 2_000_000 and has_celeb_or_motivation):
-            logger.debug("Skipping older video %s (age=%dd, views=%d)", vid, int(age_days), views)
+        # Hard cap: NEVER pick videos older than 1 year (365 days), no lifetime-views loophole!
+        if has_date and age_days > 365.0:
+            logger.debug("Skipping old video %s (upload_date=%s, age=%dd, views=%d)", vid, upload_date, int(age_days), views)
             continue
 
         channel_name = str(
@@ -207,40 +213,66 @@ def filter_and_rank_candidates(
             url = f"https://www.youtube.com/watch?v={vid}"
 
         query = str(entry.get("_source_query") or "").strip()
-        rank_score = compute_rank_score(views, likes, upload_date)
+        rank_score = compute_rank_score(views, likes, upload_date if has_date else None)
         # Boost trending celebrity motivation / podcast titles
         matched_boosts = sum(1 for kw in _CELEBRITY_MOTIVATION_BOOST_WORDS if kw in title_l)
         if matched_boosts:
-            rank_score = round(rank_score + min(18.0, 5.0 * matched_boosts), 2)
+            rank_score = round(rank_score + min(14.0, 3.5 * matched_boosts), 2)
 
-        scored.append(
-            DiscoveredVideo(
-                video_id=vid,
-                url=url,
-                title=title,
-                channel_name=channel_name,
-                duration=duration,
-                view_count=views,
-                like_count=likes,
-                upload_date=upload_date,
-                query=query,
-                rank_score=rank_score,
-                provider=provider,
+        scored_with_age.append(
+            (
+                DiscoveredVideo(
+                    video_id=vid,
+                    url=url,
+                    title=title,
+                    channel_name=channel_name,
+                    duration=duration,
+                    view_count=views,
+                    like_count=likes,
+                    upload_date=upload_date if has_date else "",
+                    query=query,
+                    rank_score=rank_score,
+                    provider=provider,
+                ),
+                age_days,
+                has_date,
             )
         )
 
-    scored.sort(key=lambda item: (item.rank_score, item.view_count), reverse=True)
+    # Strict tiered recency buckets: always pick freshest trending hits first!
+    def _pick_from_pool(pool: list[DiscoveredVideo], selected: list[DiscoveredVideo], used_channels: set[str]) -> None:
+        pool.sort(key=lambda item: (item.rank_score, item.view_count), reverse=True)
+        for item in pool:
+            if len(selected) >= limit:
+                break
+            channel_key = item.channel_name.lower()
+            if channel_key in used_channels or any(s.video_id == item.video_id for s in selected):
+                continue
+            used_channels.add(channel_key)
+            selected.append(item)
+
+    tier_30 = [v for v, age, hd in scored_with_age if hd and age <= 30.0]
+    tier_90 = [v for v, age, hd in scored_with_age if hd and 30.0 < age <= 90.0]
+    tier_180 = [v for v, age, hd in scored_with_age if hd and 90.0 < age <= 180.0]
+    tier_365 = [v for v, age, hd in scored_with_age if hd and 180.0 < age <= 365.0]
+    tier_undated = [v for v, _, hd in scored_with_age if not hd]
 
     selected: list[DiscoveredVideo] = []
     used_channels: set[str] = set()
-    for item in scored:
-        channel_key = item.channel_name.lower()
-        if channel_key in used_channels:
-            continue
-        used_channels.add(channel_key)
-        selected.append(item)
+    for bucket_name, bucket in (
+        ("<=30d", tier_30),
+        ("<=90d", tier_90),
+        ("<=180d", tier_180),
+        ("<=365d", tier_365),
+        ("undated", tier_undated),
+    ):
         if len(selected) >= limit:
             break
+        if bucket:
+            before = len(selected)
+            _pick_from_pool(bucket, selected, used_channels)
+            if len(selected) > before:
+                logger.info("Picked %d trending candidate(s) from freshness tier %s (pool=%d).", len(selected) - before, bucket_name, len(bucket))
 
     return selected
 
@@ -639,40 +671,87 @@ def _discover_youtube(
         flat_opts["cookiefile"] = cookie_path
 
     flat_candidates: dict[str, dict[str, Any]] = {}
-    with yt_dlp.YoutubeDL(flat_opts) as ydl:
-        for query in settings.niche_queries:
-            search_spec = f"ytsearch{settings.discover_search_limit}:{query}"
-            try:
-                info = ydl.extract_info(search_spec, download=False)
-            except Exception as exc:
-                logger.warning("YouTube search failed for '%s': %s", query, exc)
+    per_query_buckets: dict[str, list[dict[str, Any]]] = {}
+    from urllib.parse import quote_plus
+
+    def _collect_search(search_spec: str, query_label: str, tag: str) -> int:
+        added = 0
+        try:
+            info = ydl.extract_info(search_spec, download=False)
+        except Exception as exc:
+            logger.warning("YouTube search failed for '%s' (%s): %s", query_label, tag, exc)
+            return 0
+        for entry in (info or {}).get("entries") or []:
+            if not entry:
                 continue
-            for entry in (info or {}).get("entries") or []:
-                if not entry:
+            vid = str(entry.get("id") or "").strip()
+            if not vid or len(vid) < 6 or vid in processed_ids or vid in flat_candidates:
+                continue
+            duration = entry.get("duration")
+            if duration is not None:
+                try:
+                    dur_int = int(duration)
+                except (TypeError, ValueError):
+                    dur_int = 0
+                if dur_int and (dur_int < min_sec or dur_int > max_sec):
                     continue
-                vid = str(entry.get("id") or "").strip()
-                if not vid or vid in processed_ids or vid in flat_candidates:
-                    continue
-                duration = entry.get("duration")
-                if duration is not None:
-                    try:
-                        dur_int = int(duration)
-                    except (TypeError, ValueError):
-                        dur_int = 0
-                    if dur_int and (dur_int < min_sec or dur_int > max_sec):
-                        continue
-                entry["_source_query"] = query
-                entry["_provider"] = "youtube"
-                flat_candidates[vid] = entry
+            entry["_source_query"] = query_label
+            entry["_provider"] = "youtube"
+            entry["_fresh_tag"] = tag
+            flat_candidates[vid] = entry
+            per_query_buckets.setdefault(f"{tag}:{query_label}", []).append(entry)
+            added += 1
+        return added
+
+    with yt_dlp.YoutubeDL(flat_opts) as ydl:
+        # Pass 1: YouTube "This Month" (sp=EgIIBA%3D%3D) — surfaces videos trending RIGHT NOW!
+        month_added = 0
+        for query in settings.niche_queries:
+            q_enc = quote_plus(query)
+            # sp=EgIIBA%3D%3D = Upload date: This month
+            month_url = f"https://www.youtube.com/results?search_query={q_enc}&sp=EgIIBA%3D%3D"
+            month_added += _collect_search(month_url, query, "month")
+
+        # Pass 2: YouTube "This Year" (sp=EgIIBQ%3D%3D) if we want more diversity
+        year_added = 0
+        if month_added < max(target_count * 6, 12):
+            for query in settings.niche_queries:
+                q_enc = quote_plus(query)
+                # sp=EgIIBQ%3D%3D = Upload date: This year
+                year_url = f"https://www.youtube.com/results?search_query={q_enc}&sp=EgIIBQ%3D%3D"
+                year_added += _collect_search(year_url, query, "year")
+
+        # Pass 3: Fallback regular ytsearch only if both filtered passes returned too little
+        if len(flat_candidates) < max(target_count * 3, 6):
+            for query in settings.niche_queries:
+                _collect_search(f"ytsearch{settings.discover_search_limit}:{query}", query, "search")
+
+        logger.info(
+            "YouTube flat discovery: month=%d, year=%d, total_unique=%d",
+            month_added, year_added, len(flat_candidates),
+        )
 
     if not flat_candidates:
         return []
 
-    shortlist = sorted(
-        flat_candidates.values(),
-        key=lambda e: int(e.get("view_count") or 0),
-        reverse=True,
-    )[: max(target_count * 6, 12)]
+    # Round-robin interleave across queries (month first, then year, then search) so fresh videos aren't drowned by old 10M+ hits
+    max_shortlist = max(target_count * 8, 18)
+    shortlist: list[dict[str, Any]] = []
+    for tag_prefix in ("month:", "year:", "search:"):
+        keys = [k for k in per_query_buckets if k.startswith(tag_prefix)]
+        depth = 0
+        while keys and len(shortlist) < max_shortlist:
+            progressed = False
+            for k in keys:
+                bucket = per_query_buckets[k]
+                if depth < len(bucket):
+                    shortlist.append(bucket[depth])
+                    progressed = True
+                    if len(shortlist) >= max_shortlist:
+                        break
+            if not progressed:
+                break
+            depth += 1
 
     full_opts: dict[str, Any] = {
         "quiet": True,
@@ -777,8 +856,10 @@ def discover_videos(settings: Settings, count: int | None = None) -> list[Discov
             logger.info("Provider '%s' returned 0 usable candidates; trying next provider.", provider_name)
 
     for idx, video in enumerate(selected, start=1):
+        age_d = _parse_upload_age_days(video.upload_date) if video.upload_date else -1
+        vpd = int(video.view_count / max(age_d, 1.0)) if age_d > 0 else 0
         logger.info(
-            "Selected #%d [%s]: [%s] %s | %s | %dm%02ds | views=%s | score=%.1f",
+            "Selected #%d [%s]: [%s] %s | %s | %dm%02ds | date=%s (age=%dd) | views=%s (%s/d) | score=%.1f",
             idx,
             video.provider,
             video.video_id,
@@ -786,37 +867,51 @@ def discover_videos(settings: Settings, count: int | None = None) -> list[Discov
             video.channel_name,
             video.duration // 60,
             video.duration % 60,
+            video.upload_date or "unknown",
+            int(age_d) if age_d > 0 else -1,
             f"{video.view_count:,}",
+            f"{vpd:,}",
             video.rank_score,
         )
 
     return selected
 
 
-INDIAN_MOTIVATION_QUERIES: tuple[str, ...] = (
-    "raj shamani podcast motivation 2026",
-    "ranveer show hindi motivation 2026",
-    "sonu sharma latest motivational speech 2026",
-    "sandeep maheshwari latest motivation 2026",
-    "indian celebrity motivational speech hindi 2026",
-    "gaur gopal das suhani shah motivation 2026",
-)
+def get_indian_motivation_queries(year: int | None = None) -> tuple[str, ...]:
+    """Return fresh trending Indian motivation/podcast search queries for the current year."""
+    y = int(year or datetime.now(timezone.utc).year)
+    return (
+        f"raj shamani podcast motivation {y}",
+        f"ranveer show hindi motivation {y}",
+        f"sonu sharma latest motivational speech {y}",
+        f"sandeep maheshwari latest motivation {y}",
+        f"indian celebrity motivational speech hindi {y}",
+        f"gaur gopal das motivation latest {y}",
+    )
 
-FOREIGN_MOTIVATION_QUERIES: tuple[str, ...] = (
-    "denzel washington motivational speech 2026",
-    "arnold schwarzenegger discipline speech motivation",
-    "david goggins mindset discipline motivation 2026",
-    "alex hormozi chris williamson mindset podcast 2026",
-    "mel robbins andrew huberman motivation 2026",
-    "simon sinek tony robbins powerful speech 2026",
-)
+
+def get_foreign_motivation_queries(year: int | None = None) -> tuple[str, ...]:
+    """Return fresh trending English/foreign motivation/podcast search queries for the current year."""
+    y = int(year or datetime.now(timezone.utc).year)
+    return (
+        f"mel robbins podcast motivation {y}",
+        f"chris williamson modern wisdom mindset {y}",
+        f"alex hormozi discipline motivation {y}",
+        f"andrew huberman mindset focus {y}",
+        f"david goggins mindset speech {y}",
+        f"denzel washington motivational speech {y}",
+    )
+
+
+INDIAN_MOTIVATION_QUERIES: tuple[str, ...] = get_indian_motivation_queries()
+FOREIGN_MOTIVATION_QUERIES: tuple[str, ...] = get_foreign_motivation_queries()
 
 
 def discover_mixed_motivation_videos(
     settings: Settings,
     count: int = 3,
 ) -> list[DiscoveredVideo]:
-    """Discover latest motivation videos with a strict ~2 Indian + 1 Foreign/English mix per 3 items."""
+    """Discover latest trending motivation videos with a strict ~2 Indian + 1 Foreign/English mix per 3 items."""
     from dataclasses import replace
 
     target_total = max(1, int(count))
@@ -828,11 +923,11 @@ def discover_mixed_motivation_videos(
     processed_ids = get_processed_ids(settings.processed_state_file)
     used_ids: set[str] = set(processed_ids)
 
-    ind_settings = replace(settings, niche_queries=list(INDIAN_MOTIVATION_QUERIES))
-    for_settings = replace(settings, niche_queries=list(FOREIGN_MOTIVATION_QUERIES))
+    ind_settings = replace(settings, niche_queries=list(get_indian_motivation_queries()))
+    for_settings = replace(settings, niche_queries=list(get_foreign_motivation_queries()))
 
     logger.info(
-        "Mixed motivation discovery: target=%d (Indian=%d, Foreign/English=%d, providers=%s)",
+        "Mixed trending motivation discovery: target=%d (Indian=%d, Foreign/English=%d, providers=%s)",
         target_total,
         indian_target,
         foreign_target,
@@ -889,8 +984,10 @@ def discover_mixed_motivation_videos(
         fi += 1
 
     for idx, video in enumerate(mixed, start=1):
+        age_d = _parse_upload_age_days(video.upload_date) if video.upload_date else -1
+        vpd = int(video.view_count / max(age_d, 1.0)) if age_d > 0 else 0
         logger.info(
-            "Mixed Selected #%d %s [%s]: %s | %s | %dm%02ds | views=%s",
+            "Mixed Selected #%d %s [%s]: %s | %s | %dm%02ds | date=%s (age=%dd) | views=%s (%s/d) | score=%.1f",
             idx,
             video.query[:4],
             video.video_id,
@@ -898,6 +995,10 @@ def discover_mixed_motivation_videos(
             video.channel_name,
             video.duration // 60,
             video.duration % 60,
+            video.upload_date or "unknown",
+            int(age_d) if age_d > 0 else -1,
             f"{video.view_count:,}",
+            f"{vpd:,}",
+            video.rank_score,
         )
     return mixed

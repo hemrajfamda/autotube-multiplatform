@@ -472,12 +472,34 @@ def _scrub_clean_text(text: str) -> str:
     return cleaned
 
 
+_DANGLING_END_WORDS = {
+    "a", "an", "the", "and", "or", "but", "to", "of", "in", "on", "at", "by", "for", "with",
+    "from", "as", "is", "are", "was", "were", "be", "get", "got", "how", "why", "what", "when",
+    "never", "always", "your", "my", "our", "his", "her", "their", "this", "that", "very", "just", "not",
+}
+
+
+def _clean_smart_title_case(text: str) -> str:
+    """Title-case text while preserving natural apostrophe contractions/possessives ('s, 't, 're)."""
+    titled = text.title()
+    return re.sub(r"'([A-Z])\b", lambda m: f"'{m.group(1).lower()}", titled)
+
+
+def _strip_dangling_tail(text: str) -> str:
+    """Remove trailing prepositions/verbs left behind after character-limit truncation."""
+    words = (text or "").split()
+    while len(words) > 3 and words[-1].lower().strip(".,;:|&") in _DANGLING_END_WORDS:
+        words.pop()
+    return " ".join(words).rstrip(" |—-,&")
+
+
 def _extract_speaker_and_topic(video_title: str, channel_name: str = "") -> tuple[str, str]:
     """Extract clean English speaker name and core topic from a source video title."""
     from core.captions import transliterate_to_hinglish
 
-    vt = _scrub_clean_text(transliterate_to_hinglish(video_title or ""))
-    # Drop trailing noise phrases & emojis
+    raw_vt = (video_title or "").replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    vt = _scrub_clean_text(transliterate_to_hinglish(raw_vt))
+    # Drop trailing noise phrases & emojis while preserving straight apostrophes
     vt = re.sub(r"[^\x20-\x7E]+", " ", vt)
     vt = _NOISE_TITLE_RE.sub(" ", vt)
     parts = [p.strip(" |—-:") for p in re.split(r"[|—\-:]+", vt) if len(p.strip(" |—-:")) >= 3]
@@ -489,14 +511,19 @@ def _extract_speaker_and_topic(video_title: str, channel_name: str = "") -> tupl
                 speaker = p
                 break
     if not speaker and channel_name:
-        ch = re.sub(r"[^\x20-\x7E]+", " ", transliterate_to_hinglish(channel_name)).strip()
+        ch_raw = (channel_name or "").replace("’", "'").replace("‘", "'")
+        ch = re.sub(r"[^\x20-\x7E]+", " ", transliterate_to_hinglish(ch_raw)).strip()
         ch = re.sub(r"\b(official|clips|motivation|podcast|shows|channel|tv|hindi)\b", "", ch, flags=re.IGNORECASE).strip(" |—-:")
         if 1 <= len(ch.split()) <= 4:
             speaker = ch
     topic = re.sub(r"\s+", " ", topic).strip()
     if len(topic) > 48:
         topic = topic[:45].rsplit(" ", 1)[0].strip()
-    return speaker.title() if speaker else "", topic.title() if topic else "Daily Mindset"
+    topic = _strip_dangling_tail(topic)
+    return (
+        _clean_smart_title_case(speaker) if speaker else "",
+        _clean_smart_title_case(topic) if topic else "Daily Mindset",
+    )
 
 
 _ENGLISH_HOOK_TEMPLATES = (
@@ -621,10 +648,16 @@ def build_youtube_english_metadata(
             alt_hook = _ENGLISH_HOOK_TEMPLATES[(clip.rank + int(clip.start)) % len(_ENGLISH_HOOK_TEMPLATES)]
         base_title = f"{alt_hook} | {speaker_disp}"
 
-    title = re.sub(r"[^\x20-\x7E]+", " ", transliterate_to_hinglish(base_title)).strip()
+    title = base_title.replace("’", "'").replace("‘", "'")
+    title = re.sub(r"[^\x20-\x7E]+", " ", transliterate_to_hinglish(title)).strip()
     title = _scrub_clean_text(title)
     if len(title) > 74:
-        title = title[:71].rsplit(" ", 1)[0].rstrip(" |—-,")
+        left, sep, right = title.partition(" | ")
+        max_left = max(20, 71 - len(sep) - len(right)) if sep else 71
+        if len(left) > max_left:
+            left = left[:max_left].rsplit(" ", 1)[0]
+        left = _strip_dangling_tail(left)
+        title = f"{left}{sep}{right}" if sep and right else left
     title = f"{title} #shorts #motivation"
     if len(title) > 98:
         title = title[:95].rsplit(" ", 1)[0]
