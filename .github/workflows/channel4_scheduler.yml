@@ -67,10 +67,27 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, urllib.error, urllib.parse, urllib.request
+          raw_rtok = os.environ.get("YOUTUBE_REFRESH_TOKEN_4", "")
           cid = os.environ.get("YOUTUBE_CLIENT_ID_4", "").strip()
           csec = os.environ.get("YOUTUBE_CLIENT_SECRET_4", "").strip()
-          rtok = os.environ.get("YOUTUBE_REFRESH_TOKEN_4", "").strip()
-          print(f"Secret lengths: client_id={len(cid)}, client_secret={len(csec)}, refresh_token={len(rtok)}")
+          rtok = raw_rtok.strip()
+          kind = "refresh(1//)" if rtok.startswith("1//") else (
+              "url_encoded(1%2F%2F)" if rtok.startswith("1%2F%2F") else (
+                  "auth_code(4/)" if rtok.startswith("4/") else (
+                      "access_token(ya29.)" if rtok.startswith("ya29.") else "other"
+                  )
+              )
+          )
+          print(
+              f"Secret lengths: client_id={len(cid)}, client_secret={len(csec)}, "
+              f"refresh_token_raw={len(raw_rtok)}, stripped={len(rtok)} | "
+              f"kind={kind} | has_quotes={('\"' in rtok or chr(39) in rtok)} | "
+              f"has_pct={('%' in rtok)} | has_space={(' ' in rtok)} | "
+              f"has_newline={('\\n' in raw_rtok or '\\r' in raw_rtok)} | "
+              f"has_colon={(':' in rtok)}"
+          )
+          # Also check if client_id looks like a real OAuth Client ID (ends with .apps.googleusercontent.com)
+          print(f"client_id_suffix_ok={cid.endswith('.apps.googleusercontent.com')} | client_secret_prefix_ok={csec.startswith('GOCSPX-')}")
           body = urllib.parse.urlencode({
               "client_id": cid,
               "client_secret": csec,
