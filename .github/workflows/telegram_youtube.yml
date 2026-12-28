@@ -71,6 +71,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: telegram-youtube-pipeline-${{ github.event.inputs.channel_id || github.event.client_payload.channel_id || 'default' }}
@@ -262,4 +263,154 @@ jobs:
             python scripts/parse_and_upload.py notify
           else
             echo "No notification context found."
+          fi
+
+  # Exact-time piggyback for channel4 (@RealMindsetWithMe):
+  # Runs ONLY on external scheduled upload dispatches for channel1 (09:00, 15:00, 18:00 IST).
+  # Completely isolated from channel1/2/3 (continue-on-error: true, runs after pipeline to avoid queue.json races).
+  upload-due-channel4:
+    needs: pipeline
+    if: >-
+      always() &&
+      github.event_name == 'workflow_dispatch' &&
+      github.event.inputs.channel_id == 'channel1' &&
+      github.event.inputs.mode == 'upload' &&
+      !github.event.inputs.file_id &&
+      !github.event.inputs.caption &&
+      !github.event.inputs.command
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    concurrency:
+      group: telegram-youtube-pipeline-channel4
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check Channel 4 Secrets
+        id: check_creds
+        env:
+          CID: ${{ secrets.YOUTUBE_CLIENT_ID_4 }}
+          CSEC: ${{ secrets.YOUTUBE_CLIENT_SECRET_4 }}
+          RTOK: ${{ secrets.YOUTUBE_REFRESH_TOKEN_4 }}
+        run: |
+          if [ -n "$CID" ] && [ -n "$CSEC" ] && [ -n "$RTOK" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Channel 4 secrets missing; skipping."
+          fi
+
+      - name: Install Requirements
+        if: steps.check_creds.outputs.ready == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests google-api-python-client google-auth telethon
+
+      - name: Verify Channel 4 OAuth Token (no secrets printed)
+        id: verify_oauth
+        if: steps.check_creds.outputs.ready == 'true'
+        env:
+          YOUTUBE_CLIENT_ID_4: ${{ secrets.YOUTUBE_CLIENT_ID_4 }}
+          YOUTUBE_CLIENT_SECRET_4: ${{ secrets.YOUTUBE_CLIENT_SECRET_4 }}
+          YOUTUBE_REFRESH_TOKEN_4: ${{ secrets.YOUTUBE_REFRESH_TOKEN_4 }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.error, urllib.parse, urllib.request
+          cid = os.environ.get("YOUTUBE_CLIENT_ID_4", "").strip()
+          csec = os.environ.get("YOUTUBE_CLIENT_SECRET_4", "").strip()
+          rtok = os.environ.get("YOUTUBE_REFRESH_TOKEN_4", "").strip()
+          body = urllib.parse.urlencode({
+              "client_id": cid, "client_secret": csec,
+              "refresh_token": rtok, "grant_type": "refresh_token",
+          }).encode("utf-8")
+          req = urllib.request.Request(
+              "https://oauth2.googleapis.com/token", data=body, method="POST",
+              headers={"Content-Type": "application/x-www-form-urlencoded"},
+          )
+          out_file = os.environ.get("GITHUB_OUTPUT", "")
+          try:
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  data = json.loads(resp.read().decode("utf-8"))
+              print(f"OAUTH_STATUS: VALID | expires_in={data.get('expires_in')} | scope={data.get('scope')}")
+              if out_file:
+                  with open(out_file, "a", encoding="utf-8") as f:
+                      f.write("oauth_valid=true\n")
+          except urllib.error.HTTPError as exc:
+              print(f"OAUTH_STATUS: INVALID HTTP {exc.code}")
+              if out_file:
+                  with open(out_file, "a", encoding="utf-8") as f:
+                      f.write("oauth_valid=false\n")
+          PY
+
+      - name: Upload Next Due Channel 4 Short
+        if: steps.check_creds.outputs.ready == 'true' && steps.verify_oauth.outputs.oauth_valid == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          YOUTUBE_CLIENT_ID_4: ${{ secrets.YOUTUBE_CLIENT_ID_4 }}
+          YOUTUBE_CLIENT_SECRET_4: ${{ secrets.YOUTUBE_CLIENT_SECRET_4 }}
+          YOUTUBE_REFRESH_TOKEN_4: ${{ secrets.YOUTUBE_REFRESH_TOKEN_4 }}
+          YOUTUBE_VISIBILITY: public
+          TARGET_CHANNEL_ID: channel4
+          SCHEDULE_SLOTS_IST: ${{ vars.SCHEDULE_SLOTS_IST || '09:00,15:00,18:00' }}
+        run: |
+          echo '{"inputs":{"channel_id":"channel4"}}' > "${{ runner.temp }}/ch4_event.json"
+          export GITHUB_EVENT_NAME="schedule"
+          export GITHUB_EVENT_PATH="${{ runner.temp }}/ch4_event.json"
+          python scripts/parse_and_upload.py prepare
+          python scripts/parse_and_upload.py process
+
+      - name: Commit Updated queue.json (channel4)
+        if: steps.check_creds.outputs.ready == 'true'
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f queue.json ] && ! git diff --quiet queue.json; then
+            git add queue.json
+            git commit -m "chore(channel4): update YouTube upload status"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              sleep $((attempt * 3))
+            done
+          else
+            echo "No channel4 queue.json changes."
+          fi
+
+      - name: Send Channel 4 Telegram Result
+        if: always() && steps.check_creds.outputs.ready == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          if [ -f .autotube_run.json ]; then
+            python scripts/parse_and_upload.py notify
+          fi
+
+      - name: Emergency Buffer Refill Guard (<3 ready videos)
+        if: always() && steps.check_creds.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          READY=$(python3 -c "import json; q=json.load(open('queue.json')); print(sum(1 for v in q.get('videos',[]) if v.get('channel_id')=='channel4' and str(v.get('status','')).lower()=='ready'))" 2>/dev/null || echo 6)
+          echo "Channel 4 remaining ready videos: $READY"
+          if [ "${READY:-6}" -lt 3 ]; then
+            echo "Emergency refill: fewer than 3 ready videos left — dispatching auto_clipper.yml (target 6/6)..."
+            gh workflow run auto_clipper.yml -R "${{ github.repository }}" --ref main || true
           fi
