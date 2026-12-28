@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-28T03:56:14Z",
+  "updated_at": "2026-12-28T04:31:00Z",
   "source": "youtube_public_live",
   "totals": {
     "subscribers": 7397,
-    "channel_views": 16329,
+    "channel_views": 19776,
     "youtube_videos": 184,
     "tracked_videos": 97,
-    "total_likes": 42,
+    "total_likes": 97,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 3884,
+      "view_count": 5091,
       "video_count": 19,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 3884,
-      "tracked_likes": 14
+      "tracked_views": 5091,
+      "tracked_likes": 17
     },
     "channel2": {
       "key": "channel2",
@@ -42,15 +42,15 @@
       "subscriber_count": 0,
       "subscriber_text": "0",
       "hidden_subscribers": false,
-      "view_count": 1922,
+      "view_count": 1928,
       "video_count": 1,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 1922,
-      "tracked_likes": 3
+      "tracked_views": 1928,
+      "tracked_likes": 0
     },
     "channel3": {
       "key": "channel3",
@@ -71,7 +71,7 @@
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
       "tracked_views": 1020,
-      "tracked_likes": 0
+      "tracked_likes": 3
     },
     "channel4": {
       "key": "channel4",
@@ -90,7 +90,7 @@
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
-      "api_note": "HTTP 400",
+      "api_note": "HTTP 403: Request had insufficient authentication scopes.",
       "tracked_views": 0,
       "tracked_likes": 0
     },
@@ -105,15 +105,15 @@
       "subscriber_count": 40,
       "subscriber_text": "40",
       "hidden_subscribers": false,
-      "view_count": 9503,
+      "view_count": 11737,
       "video_count": 56,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP Error 403: Forbidden",
-      "tracked_views": 9503,
-      "tracked_likes": 25
+      "tracked_views": 11737,
+      "tracked_likes": 77
     }
   },
   "videos": {
@@ -140,11 +140,11 @@
     "EbXp68Pj6vY": {
       "video_id": "EbXp68Pj6vY",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Antonov An-225 Mriya: दुनिया का सबसे बड़ा कार्गो विमान! #shorts #aviation #history",
-      "published_at": "2026-12-21T03:02:28",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/EbXp68Pj6vY/mqdefault.jpg",
       "views": 604,
-      "likes": 4,
+      "likes": 0,
       "comments": 0
     },
     "jdrKQhlM4Zc": {
@@ -230,11 +230,11 @@
     "YyNydZDo9Fg": {
       "video_id": "YyNydZDo9Fg",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
+      "published_at": "2026-12-23T01:30:58",
       "thumbnail": "https://i.ytimg.com/vi/YyNydZDo9Fg/mqdefault.jpg",
       "views": 7,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "nSHOR0yl3n4": {
@@ -250,11 +250,11 @@
     "pahMBIryEE8": {
       "video_id": "pahMBIryEE8",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ? #shorts #facts #science",
+      "published_at": "2026-12-23T19:31:43",
       "thumbnail": "https://i.ytimg.com/vi/pahMBIryEE8/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1181,
+      "likes": 8,
       "comments": 0
     },
     "UZV0vrQgVmI": {
@@ -273,7 +273,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/pis_swbo8uo/mqdefault.jpg",
-      "views": 3,
+      "views": 4,
       "likes": 0,
       "comments": 0
     },
@@ -320,10 +320,10 @@
     "-PAn4ZR0TwE": {
       "video_id": "-PAn4ZR0TwE",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "How Panama Canal Lifts Ships | बिना पंप के जहाज़ों को ऊपर उठाता सिस्टम! #shorts #panamacanal #engine",
-      "published_at": "2026-12-25T19:31:35",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/-PAn4ZR0TwE/mqdefault.jpg",
-      "views": 60,
+      "views": 61,
       "likes": 0,
       "comments": 0
     },
@@ -333,7 +333,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/f6BxBSv4aB4/mqdefault.jpg",
-      "views": 218,
+      "views": 221,
       "likes": 0,
       "comments": 0
     },
@@ -350,8 +350,8 @@
     "2wI2oPjB-yM": {
       "video_id": "2wI2oPjB-yM",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "World&#39;s Fastest 400 km/h Train | 453 km/h की रफ़्तार वाली नई बुलेट ट्रेन! #shorts #train #bullettrai",
-      "published_at": "2026-12-24T01:31:46",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/2wI2oPjB-yM/mqdefault.jpg",
       "views": 1,
       "likes": 0,
@@ -360,11 +360,11 @@
     "rtS2TiSY_PM": {
       "video_id": "rtS2TiSY_PM",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "India&#39;s First Vertical-Lift Sea Bridge | हवा में उठने वाला रेलवे ब्रिज! #shorts #indianrailways #pam",
-      "published_at": "2026-12-24T04:31:44",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/rtS2TiSY_PM/mqdefault.jpg",
       "views": 213,
-      "likes": 3,
+      "likes": 0,
       "comments": 0
     },
     "DiY6rzOy_K4": {
@@ -430,11 +430,11 @@
     "P7yh2jGHq20": {
       "video_id": "P7yh2jGHq20",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why Chenab Bridge Won&#39;t Collapse | बम और भूकंप में भी क्यों नहीं गिरेगा चेनाब ब्रिज? #shorts #chenab",
+      "published_at": "2026-12-24T19:32:53",
       "thumbnail": "https://i.ytimg.com/vi/P7yh2jGHq20/mqdefault.jpg",
       "views": 9,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "UdUmWRRNPSA": {
@@ -460,11 +460,11 @@
     "JI4A9irjKEY": {
       "video_id": "JI4A9irjKEY",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
+      "title": "Airplane Black Box Secrets | क्रैश में भी क्यों नहीं टूटता ब्लैक बॉक्स? #shorts #aviation #science",
+      "published_at": "2026-12-25T19:31:40",
       "thumbnail": "https://i.ytimg.com/vi/JI4A9irjKEY/mqdefault.jpg",
       "views": 31,
-      "likes": 0,
+      "likes": 2,
       "comments": 0
     },
     "7FrJV5Sf9eo": {
@@ -533,7 +533,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/_p3OGbKWWYI/mqdefault.jpg",
-      "views": 427,
+      "views": 431,
       "likes": 0,
       "comments": 0
     },
@@ -553,7 +553,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/a7Y144gFGvE/mqdefault.jpg",
-      "views": 24,
+      "views": 26,
       "likes": 0,
       "comments": 0
     },
@@ -610,11 +610,11 @@
     "CzFX_FhRRvg": {
       "video_id": "CzFX_FhRRvg",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Delhi-Dehradun Expressway: जानवरों के लिए हवा में बना 12 km हाईवे! #Shorts #India",
-      "published_at": "2026-12-26T19:31:40",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/CzFX_FhRRvg/mqdefault.jpg",
-      "views": 607,
-      "likes": 2,
+      "views": 628,
+      "likes": 0,
       "comments": 0
     },
     "rEYfHsJgwAw": {
@@ -630,11 +630,11 @@
     "n2DFcRbZqrE": {
       "video_id": "n2DFcRbZqrE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Make 2027 Your Best Year Yet | New Year Motivation #NewYear2027 #Motivation #Shorts",
+      "published_at": "2026-12-25T05:36:43",
       "thumbnail": "https://i.ytimg.com/vi/n2DFcRbZqrE/mqdefault.jpg",
       "views": 267,
-      "likes": 0,
+      "likes": 4,
       "comments": 0
     },
     "T3XgTY5T0l8": {
@@ -643,7 +643,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/T3XgTY5T0l8/mqdefault.jpg",
-      "views": 438,
+      "views": 446,
       "likes": 0,
       "comments": 0
     },
@@ -653,18 +653,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/qNEVgEGqSAo/mqdefault.jpg",
-      "views": 274,
+      "views": 275,
       "likes": 0,
       "comments": 0
     },
     "0wjYv_1M-Tw": {
       "video_id": "0wjYv_1M-Tw",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Stronger In 2027 | Health &amp; Fitness Motivation #Fitness2027 #NewYear2027 #GymMotivation",
+      "published_at": "2026-12-26T08:39:45",
       "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
       "views": 567,
-      "likes": 0,
+      "likes": 13,
       "comments": 0
     },
     "FB4SZzsV1pw": {
@@ -690,8 +690,8 @@
     "yzVzIvoaQmM": {
       "video_id": "yzVzIvoaQmM",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Plant Your Seeds In 2027 | Trust The Growth #Growth2027 #NewYear2027 #Motivation",
+      "published_at": "2026-12-27T19:30:06",
       "thumbnail": "https://i.ytimg.com/vi/yzVzIvoaQmM/mqdefault.jpg",
       "views": 0,
       "likes": 0,
@@ -710,11 +710,11 @@
     "Qj5OVARwL_U": {
       "video_id": "Qj5OVARwL_U",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "It Was Every Strike Before It — Never Quit On Your Grind 🔥🔨 #shorts #motivation",
+      "published_at": "2026-12-12T06:12:43",
       "thumbnail": "https://i.ytimg.com/vi/Qj5OVARwL_U/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1189,
+      "likes": 29,
       "comments": 0
     },
     "f312-FmkzT0": {
@@ -740,11 +740,11 @@
     "LATHbBj0cDE": {
       "video_id": "LATHbBj0cDE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why 1% Better Every Day Changes Everything (37.8x Growth Rule) 📈⚡ #shorts #mindset",
+      "published_at": "2026-12-13T06:11:27",
       "thumbnail": "https://i.ytimg.com/vi/LATHbBj0cDE/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1036,
+      "likes": 18,
       "comments": 0
     },
     "f7fjaDmUlQ8": {
@@ -900,11 +900,11 @@
     "7XBRP0bITkc": {
       "video_id": "7XBRP0bITkc",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "10 be your own light #shorts",
+      "published_at": "2026-12-18T05:33:42",
       "thumbnail": "https://i.ytimg.com/vi/7XBRP0bITkc/mqdefault.jpg",
       "views": 555,
-      "likes": 0,
+      "likes": 10,
       "comments": 0
     },
     "aEHLGNRQh3k": {
@@ -1000,11 +1000,11 @@
     "X-XUPGW4VHU": {
       "video_id": "X-XUPGW4VHU",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Focus Beats Noise | Deep Work #Motivation #Shorts #Animation",
+      "published_at": "2026-12-22T01:33:43",
       "thumbnail": "https://i.ytimg.com/vi/X-XUPGW4VHU/mqdefault.jpg",
       "views": 126,
-      "likes": 0,
+      "likes": 3,
       "comments": 0
     },
     "7yVpMPtyvsk": {
@@ -1070,11 +1070,11 @@
     "bYjqtYETrjE": {
       "video_id": "bYjqtYETrjE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Make Your Future Self Proud #Motivation #Shorts #Animation",
-      "published_at": "2026-12-24T05:32:46",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
       "views": 729,
-      "likes": 25,
+      "likes": 0,
       "comments": 0
     },
     "lcJVRL2y6vw": {
@@ -1100,6 +1100,36 @@
       "comments": 0
     },
     {
+      "video_id": "Qj5OVARwL_U",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "It Was Every Strike Before It — Never Quit On Your Grind 🔥🔨 #shorts #motivation",
+      "published_at": "2026-12-12T06:12:43",
+      "thumbnail": "https://i.ytimg.com/vi/Qj5OVARwL_U/mqdefault.jpg",
+      "views": 1189,
+      "likes": 29,
+      "comments": 0
+    },
+    {
+      "video_id": "pahMBIryEE8",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ? #shorts #facts #science",
+      "published_at": "2026-12-23T19:31:43",
+      "thumbnail": "https://i.ytimg.com/vi/pahMBIryEE8/mqdefault.jpg",
+      "views": 1181,
+      "likes": 8,
+      "comments": 0
+    },
+    {
+      "video_id": "LATHbBj0cDE",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "Why 1% Better Every Day Changes Everything (37.8x Growth Rule) 📈⚡ #shorts #mindset",
+      "published_at": "2026-12-13T06:11:27",
+      "thumbnail": "https://i.ytimg.com/vi/LATHbBj0cDE/mqdefault.jpg",
+      "views": 1036,
+      "likes": 18,
+      "comments": 0
+    },
+    {
       "video_id": "yzsIdmy-oyU",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
       "title": "",
@@ -1122,11 +1152,11 @@
     {
       "video_id": "bYjqtYETrjE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Make Your Future Self Proud #Motivation #Shorts #Animation",
-      "published_at": "2026-12-24T05:32:46",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
       "views": 729,
-      "likes": 25,
+      "likes": 0,
       "comments": 0
     },
     {
@@ -1152,61 +1182,31 @@
     {
       "video_id": "CzFX_FhRRvg",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Delhi-Dehradun Expressway: जानवरों के लिए हवा में बना 12 km हाईवे! #Shorts #India",
-      "published_at": "2026-12-26T19:31:40",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/CzFX_FhRRvg/mqdefault.jpg",
-      "views": 607,
-      "likes": 2,
+      "views": 628,
+      "likes": 0,
       "comments": 0
     },
     {
       "video_id": "EbXp68Pj6vY",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Antonov An-225 Mriya: दुनिया का सबसे बड़ा कार्गो विमान! #shorts #aviation #history",
-      "published_at": "2026-12-21T03:02:28",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/EbXp68Pj6vY/mqdefault.jpg",
       "views": 604,
-      "likes": 4,
+      "likes": 0,
       "comments": 0
     },
     {
       "video_id": "0wjYv_1M-Tw",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Stronger In 2027 | Health &amp; Fitness Motivation #Fitness2027 #NewYear2027 #GymMotivation",
+      "published_at": "2026-12-26T08:39:45",
       "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
       "views": 567,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "7XBRP0bITkc",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/7XBRP0bITkc/mqdefault.jpg",
-      "views": 555,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "igkQSzlXZsQ",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/igkQSzlXZsQ/mqdefault.jpg",
-      "views": 497,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "RFhwS0xfq0M",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/RFhwS0xfq0M/mqdefault.jpg",
-      "views": 478,
-      "likes": 0,
+      "likes": 13,
       "comments": 0
     }
   ],
@@ -1214,7 +1214,7 @@
     "channel1: HTTP 403: Request had insufficient authentication scopes.",
     "channel2: HTTP 403: Request had insufficient authentication scopes.",
     "channel3: HTTP 403: Request had insufficient authentication scopes.",
-    "channel4: HTTP 400",
+    "channel4: HTTP 403: Request had insufficient authentication scopes.",
     "autotube-flow: HTTP Error 403: Forbidden",
     "videos_stats: HTTP Error 403: Forbidden"
   ]
