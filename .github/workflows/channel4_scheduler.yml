@@ -78,16 +78,20 @@ jobs:
                   )
               )
           )
+          has_quotes = ('"' in rtok) or ("'" in rtok)
+          has_pct = '%' in rtok
+          has_space = ' ' in rtok
+          has_nl = ('\n' in raw_rtok) or ('\r' in raw_rtok)
+          has_colon = ':' in rtok
+          cid_ok = cid.endswith('.apps.googleusercontent.com')
+          csec_ok = csec.startswith('GOCSPX-')
           print(
               f"Secret lengths: client_id={len(cid)}, client_secret={len(csec)}, "
               f"refresh_token_raw={len(raw_rtok)}, stripped={len(rtok)} | "
-              f"kind={kind} | has_quotes={('\"' in rtok or chr(39) in rtok)} | "
-              f"has_pct={('%' in rtok)} | has_space={(' ' in rtok)} | "
-              f"has_newline={('\\n' in raw_rtok or '\\r' in raw_rtok)} | "
-              f"has_colon={(':' in rtok)}"
+              f"kind={kind} | has_quotes={has_quotes} | has_pct={has_pct} | "
+              f"has_space={has_space} | has_newline={has_nl} | has_colon={has_colon}"
           )
-          # Also check if client_id looks like a real OAuth Client ID (ends with .apps.googleusercontent.com)
-          print(f"client_id_suffix_ok={cid.endswith('.apps.googleusercontent.com')} | client_secret_prefix_ok={csec.startswith('GOCSPX-')}")
+          print(f"client_id_suffix_ok={cid_ok} | client_secret_prefix_ok={csec_ok}")
           body = urllib.parse.urlencode({
               "client_id": cid,
               "client_secret": csec,
