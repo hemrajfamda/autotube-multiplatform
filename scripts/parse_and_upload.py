@@ -21,9 +21,11 @@ from telethon import TelegramClient
 try:
     import zip_processor
     import meta_publisher
+    import publish_instagram_playwright
 except ImportError:
     from scripts import zip_processor
     from scripts import meta_publisher
+    from scripts import publish_instagram_playwright
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -32,6 +34,18 @@ TEMP_DIR = Path(".tmp_upload")
 TEMP_ZIP_DIR = Path(".tmp_zip")
 TEST_DIR = Path(".test_upload")
 CONTEXT_FILE = ".autotube_run.json"
+IG_PENDING_DIR = Path(".ig_pending")
+IG_RESULT_FILE = Path(".ig_debug/ig_result.json")
+
+# Strict default YouTube channel_id -> Instagram channel_key mapping.
+# Override anytime via IG_CHANNEL_MAP_JSON env var (e.g. {"channel5": "hotspot_hindi"}).
+DEFAULT_IG_CHANNEL_KEYS = {
+    "channel1": "moon_man_india",
+    "channel2": "yqrin",
+    "channel3": "grow_with_book",
+    "channel4": "real_mindset_with_me",
+    "channel5": "hotspot_hindi",
+}
 
 SHEET_SCOPES = ["https://www.googleapis.com/auth/spreadsheets"]
 SHEET_HEADERS = [
@@ -1384,6 +1398,76 @@ def upload_to_youtube(video_path, title, description, tags, visibility, channel_
 # UPLOAD READY VIDEOS (DOWNLOAD JUST-IN-TIME & ALWAYS DELETE)
 # =========================================================
 
+def resolve_ig_channel_key(channel_id):
+    """Map YouTube channel_id -> exact Instagram channel_key. Supports IG_CHANNEL_MAP_JSON override."""
+    mapping = dict(DEFAULT_IG_CHANNEL_KEYS)
+    raw_override = clean_str(os.environ.get("IG_CHANNEL_MAP_JSON"))
+    if raw_override:
+        try:
+            override = json.loads(raw_override)
+            if isinstance(override, dict):
+                for k, v in override.items():
+                    kc = clean_str(k)
+                    vc = clean_str(v).lower()
+                    if kc and vc:
+                        mapping[kc] = vc
+        except Exception as err:
+            print(f"Warning: IG_CHANNEL_MAP_JSON parse failed ({err}); using defaults.")
+    return clean_str(mapping.get(clean_str(channel_id))).lower()
+
+
+def stage_instagram_playwright_job(job_id, channel_id, chat_id, video_path, title, description, tags):
+    """
+    Copy the already-downloaded MP4 + caption into .ig_pending/ so the guarded
+    Playwright GitHub Actions step can upload it to the exact mapped Instagram account.
+    Skips silently when IG_ACCOUNTS_JSON has no exact entry for this channel_key.
+    """
+    channel_key = resolve_ig_channel_key(channel_id)
+    if not channel_key:
+        print(f"Playwright IG skipped: no channel_key mapped for {channel_id}.")
+        return False
+
+    if not publish_instagram_playwright.has_ig_account(channel_key):
+        print(f"Playwright IG skipped: channel_key='{channel_key}' not present in IG_ACCOUNTS_JSON.")
+        return False
+
+    try:
+        src = Path(video_path)
+        if not src.exists() or src.stat().st_size <= 0:
+            print(f"Playwright IG skipped: source video missing for {job_id}.")
+            return False
+
+        IG_PENDING_DIR.mkdir(parents=True, exist_ok=True)
+        dst_video = IG_PENDING_DIR / f"{job_id}.mp4"
+        dst_caption = IG_PENDING_DIR / f"{job_id}.txt"
+        shutil.copy2(src, dst_video)
+
+        ig_caption = meta_publisher.build_social_caption(title, description, tags, max_len=2200)
+        dst_caption.write_text(ig_caption, encoding="utf-8")
+
+        meta_file = IG_PENDING_DIR / "job.json"
+        meta_file.write_text(
+            json.dumps(
+                {
+                    "job_id": job_id,
+                    "channel_id": channel_id,
+                    "channel_key": channel_key,
+                    "chat_id": clean_id(chat_id),
+                    "video_path": str(dst_video),
+                    "caption_file": str(dst_caption),
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        print(f"Staged Instagram Playwright job: {job_id} -> channel_key={channel_key}")
+        return True
+    except Exception as err:
+        print(f"Warning: could not stage Instagram Playwright job for {job_id}: {err}")
+        return False
+
+
 def upload_ready_videos(queue_data, context, job_ids):
     unique_ids = list(dict.fromkeys(job_ids))
     TEMP_DIR.mkdir(parents=True, exist_ok=True)
@@ -1479,6 +1563,18 @@ def upload_ready_videos(queue_data, context, job_ids):
             video["instagram_error"] = ig_res.get("error", "")
             video["updated_at"] = now_ist()
             save_queue(queue_data)
+
+            # Stage MP4 for optional Playwright Instagram Reels step (strict channel_key match, no double-post)
+            if ig_res["status"] != "uploaded":
+                stage_instagram_playwright_job(
+                    job_id=job_id,
+                    channel_id=channel_id,
+                    chat_id=chat_id,
+                    video_path=upload_path,
+                    title=title,
+                    description=description,
+                    tags=tags,
+                )
 
             extra_lines = []
             if fb_res["status"] == "uploaded":
@@ -1895,6 +1991,29 @@ def notify():
     notifications = context.get("notifications", [])
     for item in notifications:
         send_telegram_message(item.get("chat_id"), item.get("message", ""))
+
+    # Optional follow-up for Playwright Instagram Reels step (never contains cookies/secrets)
+    if IG_RESULT_FILE.exists():
+        try:
+            ig_res = json.loads(IG_RESULT_FILE.read_text(encoding="utf-8"))
+            status = clean_str(ig_res.get("status"))
+            ckey = clean_str(ig_res.get("channel_key"))
+            ig_user = clean_str(ig_res.get("ig_username"))
+            reason = clean_str(ig_res.get("reason"))[:250]
+            target_chat = clean_id(context.get("chat_id"))
+            if not target_chat and notifications:
+                target_chat = clean_id(notifications[-1].get("chat_id"))
+            if target_chat and status in ("uploaded", "session_expired", "failed"):
+                if status == "uploaded":
+                    msg = f"📸 Instagram Reel Uploaded (Playwright)\nChannel: {ckey}\nAccount: @{ig_user}"
+                elif status == "session_expired":
+                    msg = f"⚠️ SESSION_EXPIRED for {ckey} (@{ig_user})\nYouTube upload safe hai. IG_ACCOUNTS_JSON cookies refresh karein."
+                else:
+                    msg = f"⚠️ Instagram Playwright Upload Failed\nChannel: {ckey} (@{ig_user})\nReason: {reason}"
+                send_telegram_message(target_chat, msg)
+        except Exception as err:
+            print(f"Warning: could not send Playwright IG notification: {err}")
+
     print("Notifications processed:", len(notifications))
 
 

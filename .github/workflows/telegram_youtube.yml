@@ -218,6 +218,8 @@ jobs:
 
           YOUTUBE_VISIBILITY: public
           SCHEDULE_SLOTS_IST: ${{ vars.SCHEDULE_SLOTS_IST || '09:00,15:00,18:00' }}
+          IG_ACCOUNTS_JSON: ${{ secrets.IG_ACCOUNTS_JSON }}
+          IG_CHANNEL_MAP_JSON: ${{ vars.IG_CHANNEL_MAP_JSON }}
         run: |
           python scripts/parse_and_upload.py process
 
@@ -253,6 +255,73 @@ jobs:
               sleep $((attempt * 3))
             done
           fi
+
+      - name: Check Pending Instagram Playwright Upload
+        id: ig_check
+        if: success()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          job_file = Path(".ig_pending/job.json")
+          out_file = os.environ.get("GITHUB_OUTPUT", "")
+          if not job_file.exists():
+              if out_file:
+                  with open(out_file, "a", encoding="utf-8") as f:
+                      f.write("ready=false\n")
+              print("No Instagram Playwright upload staged for this run.")
+          else:
+              data = json.loads(job_file.read_text(encoding="utf-8"))
+              ckey = str(data.get("channel_key", "")).strip()
+              vpath = str(data.get("video_path", "")).strip()
+              cpath = str(data.get("caption_file", "")).strip()
+              if ckey and vpath and Path(vpath).exists():
+                  print(f"Instagram Playwright upload staged for channel_key={ckey}")
+                  if out_file:
+                      with open(out_file, "a", encoding="utf-8") as f:
+                          f.write("ready=true\n")
+                          f.write(f"channel_key={ckey}\n")
+                          f.write(f"video_path={vpath}\n")
+                          f.write(f"caption_file={cpath}\n")
+              else:
+                  if out_file:
+                      with open(out_file, "a", encoding="utf-8") as f:
+                          f.write("ready=false\n")
+                  print("Staged Instagram job incomplete; skipping.")
+          PY
+
+      - name: Install Playwright Chromium (Instagram)
+        if: steps.ig_check.outputs.ready == 'true'
+        run: |
+          pip install playwright
+          python -m playwright install chromium
+          python -m playwright install-deps chromium
+
+      - name: Upload Instagram Reel via Playwright
+        if: steps.ig_check.outputs.ready == 'true'
+        continue-on-error: true
+        env:
+          IG_ACCOUNTS_JSON: ${{ secrets.IG_ACCOUNTS_JSON }}
+        run: |
+          python scripts/publish_instagram_playwright.py \
+            --channel_key "${{ steps.ig_check.outputs.channel_key }}" \
+            --video_path "${{ steps.ig_check.outputs.video_path }}" \
+            --caption_file "${{ steps.ig_check.outputs.caption_file }}" \
+            --result_json ".ig_debug/ig_result.json"
+
+      - name: Upload Instagram Debug Screenshots
+        if: always() && steps.ig_check.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ig-debug-${{ steps.ig_check.outputs.channel_key }}-${{ github.run_id }}
+          path: .ig_debug/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Cleanup Instagram Pending Video
+        if: always() && steps.ig_check.outputs.ready == 'true'
+        run: |
+          rm -rf .ig_pending
 
       - name: Send Telegram Results
         if: always()
@@ -366,6 +435,8 @@ jobs:
           YOUTUBE_VISIBILITY: public
           TARGET_CHANNEL_ID: channel4
           SCHEDULE_SLOTS_IST: ${{ vars.SCHEDULE_SLOTS_IST || '09:00,15:00,18:00' }}
+          IG_ACCOUNTS_JSON: ${{ secrets.IG_ACCOUNTS_JSON }}
+          IG_CHANNEL_MAP_JSON: ${{ vars.IG_CHANNEL_MAP_JSON }}
         run: |
           echo '{"inputs":{"channel_id":"channel4"}}' > "${{ runner.temp }}/ch4_event.json"
           export GITHUB_EVENT_NAME="schedule"
@@ -393,6 +464,72 @@ jobs:
           else
             echo "No channel4 queue.json changes."
           fi
+
+      - name: Check Pending Instagram Playwright Upload (channel4)
+        id: ig_check_ch4
+        if: steps.check_creds.outputs.ready == 'true'
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          job_file = Path(".ig_pending/job.json")
+          out_file = os.environ.get("GITHUB_OUTPUT", "")
+          if not job_file.exists():
+              if out_file:
+                  with open(out_file, "a", encoding="utf-8") as f:
+                      f.write("ready=false\n")
+              print("No Instagram Playwright upload staged for channel4.")
+          else:
+              data = json.loads(job_file.read_text(encoding="utf-8"))
+              ckey = str(data.get("channel_key", "")).strip()
+              vpath = str(data.get("video_path", "")).strip()
+              cpath = str(data.get("caption_file", "")).strip()
+              if ckey and vpath and Path(vpath).exists():
+                  print(f"Instagram Playwright upload staged for channel_key={ckey}")
+                  if out_file:
+                      with open(out_file, "a", encoding="utf-8") as f:
+                          f.write("ready=true\n")
+                          f.write(f"channel_key={ckey}\n")
+                          f.write(f"video_path={vpath}\n")
+                          f.write(f"caption_file={cpath}\n")
+              else:
+                  if out_file:
+                      with open(out_file, "a", encoding="utf-8") as f:
+                          f.write("ready=false\n")
+          PY
+
+      - name: Install Playwright Chromium (channel4 Instagram)
+        if: steps.ig_check_ch4.outputs.ready == 'true'
+        run: |
+          pip install playwright
+          python -m playwright install chromium
+          python -m playwright install-deps chromium
+
+      - name: Upload Instagram Reel via Playwright (channel4)
+        if: steps.ig_check_ch4.outputs.ready == 'true'
+        continue-on-error: true
+        env:
+          IG_ACCOUNTS_JSON: ${{ secrets.IG_ACCOUNTS_JSON }}
+        run: |
+          python scripts/publish_instagram_playwright.py \
+            --channel_key "${{ steps.ig_check_ch4.outputs.channel_key }}" \
+            --video_path "${{ steps.ig_check_ch4.outputs.video_path }}" \
+            --caption_file "${{ steps.ig_check_ch4.outputs.caption_file }}" \
+            --result_json ".ig_debug/ig_result.json"
+
+      - name: Upload Instagram Debug Screenshots (channel4)
+        if: always() && steps.ig_check_ch4.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ig-debug-${{ steps.ig_check_ch4.outputs.channel_key }}-${{ github.run_id }}
+          path: .ig_debug/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Cleanup Instagram Pending Video (channel4)
+        if: always() && steps.ig_check_ch4.outputs.ready == 'true'
+        run: |
+          rm -rf .ig_pending
 
       - name: Send Channel 4 Telegram Result
         if: always() && steps.check_creds.outputs.ready == 'true'
