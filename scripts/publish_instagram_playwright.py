@@ -212,7 +212,7 @@ def _dismiss_optional_popups(page):
 
 def _is_logged_out_or_challenged(page):
     url = (page.url or "").lower()
-    blocked_markers = ("/accounts/login", "/challenge", "/checkpoint", "/two_factor", "/suspended")
+    blocked_markers = ("/accounts/login", "/challenge", "/checkpoint", "/two_factor", "/suspended", "/consent")
     if any(m in url for m in blocked_markers):
         return True, f"Redirected to auth/checkpoint URL: {url.split('?')[0]}"
 
@@ -228,7 +228,45 @@ def _is_logged_out_or_challenged(page):
     except Exception:
         pass
 
+    try:
+        body_text = (page.evaluate("() => (document.body && document.body.innerText || '').slice(0, 1200)") or "").lower()
+        for phrase in (
+            "suspicious login",
+            "unusual login",
+            "confirm it's you",
+            "verify your account",
+            "enter the code we sent",
+            "we suspended your account",
+            "help us confirm you own this account",
+        ):
+            if phrase in body_text:
+                return True, f"Verification/challenge prompt detected: {phrase}"
+    except Exception:
+        pass
+
     return False, ""
+
+
+def _log_page_diagnostics(page):
+    """Print sanitized page info (URL path, title, visible labels) — never cookies or inputs."""
+    try:
+        safe_url = (page.url or "").split("?")[0]
+        title = page.title() or ""
+        info = page.evaluate("""() => {
+            const labels = [];
+            for (const el of document.querySelectorAll('a[aria-label], button[aria-label], svg[aria-label], [role="button"]')) {
+                const lbl = (el.getAttribute('aria-label') || el.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 40);
+                if (lbl && !labels.includes(lbl)) labels.push(lbl);
+                if (labels.length >= 20) break;
+            }
+            const snippet = ((document.body && document.body.innerText) || '').trim().replace(/\\s+/g, ' ').slice(0, 220);
+            return { labels, snippet };
+        }""")
+        print(f"Page diagnostics | url={safe_url} | title={title!r}")
+        print(f"Visible labels: {info.get('labels', [])}")
+        print(f"Body snippet: {info.get('snippet', '')!r}")
+    except Exception as err:
+        print(f"Diagnostics failed: {err}")
 
 
 def _handle_reels_notice_and_crop(page):
@@ -448,6 +486,10 @@ def upload_reel_with_playwright(channel_key, video_path, caption, debug_dir=".ig
             step = "open_instagram"
             print(f"Opening Instagram for {norm_key} (@{ig_username})...")
             page.goto(IG_HOME_URL, wait_until="domcontentloaded", timeout=45000)
+            try:
+                page.wait_for_load_state("networkidle", timeout=12000)
+            except Exception:
+                pass
             _human_delay(2.5, 4.2)
             _dismiss_optional_popups(page)
 
@@ -589,6 +631,7 @@ def upload_reel_with_playwright(channel_key, video_path, caption, debug_dir=".ig
             return 0
 
         except Exception as err:
+            _log_page_diagnostics(page)
             shot = save_debug_screenshot(page, debug_dir, norm_key, step)
             err_msg = f"FAILED at step '{step}' for channel_key={norm_key} (@{ig_username}): {str(err)[:350]}"
             print(err_msg)

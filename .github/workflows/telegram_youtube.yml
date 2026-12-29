@@ -315,6 +315,7 @@ jobs:
         with:
           name: ig-debug-${{ steps.ig_check.outputs.channel_key }}-${{ github.run_id }}
           path: .ig_debug/*.png
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7
 
@@ -523,6 +524,7 @@ jobs:
         with:
           name: ig-debug-${{ steps.ig_check_ch4.outputs.channel_key }}-${{ github.run_id }}
           path: .ig_debug/*.png
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7
 
