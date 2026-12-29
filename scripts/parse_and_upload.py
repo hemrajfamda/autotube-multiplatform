@@ -1509,21 +1509,56 @@ def upload_ready_videos(queue_data, context, job_ids):
             add_notification(context, chat_id, notify_text)
 
         except (HttpError, Exception) as error:
-            video["status"] = "upload_uncertain"
-            video["error"] = str(error)
-            video["updated_at"] = now_ist()
-            save_queue(queue_data)
-
-            add_notification(
-                context,
-                chat_id,
-                "⚠️ YouTube Upload का परिणाम निश्चित नहीं है।\n\n"
-                f"Channel: {channel_id}\n"
-                f"Job ID: {job_id}\n"
-                f"Error: {str(error)[:500]}\n\n"
-                "Duplicate Upload रोकने के लिए automatic retry नहीं किया गया। "
-                "पहले YouTube Studio में जाँच करें।"
+            err_text = str(error)
+            err_low = err_text.lower()
+            is_pre_upload_auth_error = (
+                not clean_str(video.get("youtube_video_id"))
+                and any(
+                    marker in err_low for marker in (
+                        "invalid_grant",
+                        "token has been expired",
+                        "token has been revoked",
+                        "secret missing",
+                        "invalid_client",
+                        "unauthorized_client",
+                        "missing required parameter: refresh_token",
+                    )
+                )
             )
+            if is_pre_upload_auth_error:
+                suffix = "_2" if channel_id == "channel2" else ("_3" if channel_id == "channel3" else "")
+                video["status"] = "failed"
+                video["error"] = err_text
+                video["updated_at"] = now_ist()
+                save_queue(queue_data)
+
+                add_notification(
+                    context,
+                    chat_id,
+                    "❌ YouTube OAuth Token एक्सपायर / अमान्य है!\n\n"
+                    f"Channel: {channel_id}\n"
+                    f"Job ID: {job_id}\n"
+                    f"Error: {err_text[:300]}\n\n"
+                    f"कृपया GitHub Secret `YOUTUBE_REFRESH_TOKEN{suffix}` अपडेट करें "
+                    f"(और OAuth Consent Screen को Production/Publish करें)।\n"
+                    f"अपडेट के बाद `/retry {job_id}` भेजें — वीडियो दोबारा अपलोड नहीं हुई थी, इसलिए सुरक्षित रूप से फिर से शेड्यूल हो जाएगी।"
+                )
+            else:
+                video["status"] = "upload_uncertain"
+                video["error"] = err_text
+                video["updated_at"] = now_ist()
+                save_queue(queue_data)
+
+                add_notification(
+                    context,
+                    chat_id,
+                    "⚠️ YouTube Upload का परिणाम निश्चित नहीं है।\n\n"
+                    f"Channel: {channel_id}\n"
+                    f"Job ID: {job_id}\n"
+                    f"Error: {err_text[:500]}\n\n"
+                    "Duplicate Upload रोकने के लिए automatic retry नहीं किया गया। "
+                    "पहले YouTube Studio में जाँच करें।"
+                )
 
         finally:
             safe_delete_file(upload_path)
