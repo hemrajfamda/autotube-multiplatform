@@ -1018,6 +1018,7 @@ def process_meta_test(queue_data, context):
     file_id = clean_str(meta_job.get("file_id"))
     raw_caption = clean_str(meta_job.get("caption"))
     job_id = clean_str(meta_job.get("job_id")) or "META-TEST"
+    download_chat_id = clean_id(meta_job.get("source_chat_id")) or chat_id
 
     # If triggered manually without file_id, reuse the latest video from that channel in queue.json
     if not file_id:
@@ -1036,6 +1037,7 @@ def process_meta_test(queue_data, context):
         file_id = clean_str(latest.get("file_id"))
         chat_id = chat_id or clean_id(latest.get("chat_id"))
         message_id = message_id or clean_id(latest.get("message_id"))
+        download_chat_id = clean_id(latest.get("source_chat_id")) or chat_id
         raw_caption = raw_caption or clean_str(latest.get("caption"))
         job_id = clean_str(latest.get("job_id")) or job_id
 
@@ -1046,7 +1048,7 @@ def process_meta_test(queue_data, context):
     video_path = TEST_DIR / f"{job_id}_meta.mp4"
 
     try:
-        download_telegram_video(file_id, chat_id, message_id, str(video_path))
+        download_telegram_video(file_id, download_chat_id, message_id, str(video_path))
         if not video_path.exists() or video_path.stat().st_size <= 0:
             raise RuntimeError("Downloaded test video is empty.")
 
@@ -1065,6 +1067,18 @@ def process_meta_test(queue_data, context):
         )
         fb_res = results["facebook"]
         ig_res = results["instagram"]
+
+        pw_staged = False
+        if ig_res["status"] != "uploaded":
+            pw_staged = stage_instagram_playwright_job(
+                job_id=job_id,
+                channel_id=channel_id,
+                chat_id=chat_id,
+                video_path=video_path,
+                title=title,
+                description=description,
+                tags=tags,
+            )
 
         lines = [
             "🧪 Meta Test Result (FB + IG Only — YouTube skipped)",
@@ -1092,6 +1106,8 @@ def process_meta_test(queue_data, context):
         if ig_res["status"] == "uploaded":
             lines.append("📸 Instagram: SUCCESS ✅")
             lines.append(f"   {ig_res.get('url') or ('Media ID: ' + ig_res.get('media_id', ''))}")
+        elif pw_staged:
+            lines.append(f"📸 Instagram (Playwright): Staged for {resolve_ig_channel_key(channel_id)} — result alag message mein aayega.")
         elif ig_res["status"] == "failed":
             lines.append("📸 Instagram: FAILED ❌")
             lines.append(f"   {ig_res.get('error', '')[:350]}")
@@ -1999,15 +2015,20 @@ def notify():
             status = clean_str(ig_res.get("status"))
             ckey = clean_str(ig_res.get("channel_key"))
             ig_user = clean_str(ig_res.get("ig_username"))
+            ig_url = clean_str(ig_res.get("url"))
             reason = clean_str(ig_res.get("reason"))[:250]
             target_chat = clean_id(context.get("chat_id"))
             if not target_chat and notifications:
                 target_chat = clean_id(notifications[-1].get("chat_id"))
-            if target_chat and status in ("uploaded", "session_expired", "failed"):
+            if target_chat and status in ("uploaded", "session_expired", "failed", "skipped"):
                 if status == "uploaded":
                     msg = f"📸 Instagram Reel Uploaded (Playwright)\nChannel: {ckey}\nAccount: @{ig_user}"
+                    if ig_url:
+                        msg += f"\n🔗 {ig_url}"
                 elif status == "session_expired":
                     msg = f"⚠️ SESSION_EXPIRED for {ckey} (@{ig_user})\nYouTube upload safe hai. IG_ACCOUNTS_JSON cookies refresh karein."
+                elif status == "skipped":
+                    msg = f"ℹ️ Instagram Playwright Skipped\nChannel: {ckey}\nReason: {reason}"
                 else:
                     msg = f"⚠️ Instagram Playwright Upload Failed\nChannel: {ckey} (@{ig_user})\nReason: {reason}"
                 send_telegram_message(target_chat, msg)

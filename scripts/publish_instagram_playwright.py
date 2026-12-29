@@ -302,6 +302,42 @@ def _enter_caption(page, caption):
     return False
 
 
+def _capture_reel_url(page, ig_username):
+    """Best-effort fetch of the newly published Instagram Reel permalink."""
+    try:
+        href = page.evaluate("""() => {
+            const links = Array.from(document.querySelectorAll('a[href*="/reel/"], a[href*="/p/"]'));
+            for (const a of links) {
+                const h = a.getAttribute('href') || '';
+                if (h.includes('/reel/')) return h;
+            }
+            for (const a of links) {
+                const h = a.getAttribute('href') || '';
+                if (h.includes('/p/')) return h;
+            }
+            return '';
+        }""")
+        if href:
+            return href if href.startswith("http") else f"https://www.instagram.com{href}"
+    except Exception:
+        pass
+
+    clean_user = str(ig_username or "").strip().lstrip("@")
+    if clean_user and clean_user.lower() != "unknown":
+        try:
+            page.goto(f"https://www.instagram.com/{clean_user}/reels/", wait_until="domcontentloaded", timeout=30000)
+            _human_delay(2.5, 4.0)
+            href = page.evaluate("""() => {
+                const a = document.querySelector('a[href*="/reel/"]');
+                return a ? (a.getAttribute('href') || '') : '';
+            }""")
+            if href:
+                return href if href.startswith("http") else f"https://www.instagram.com{href}"
+        except Exception:
+            pass
+    return ""
+
+
 def _wait_for_share_confirmation(page, timeout_seconds=CONFIRM_TIMEOUT_SECONDS):
     deadline = time.time() + timeout_seconds
     success_re = re.compile(
@@ -538,11 +574,16 @@ def upload_reel_with_playwright(channel_key, video_path, caption, debug_dir=".ig
             if not ok:
                 raise RuntimeError(reason)
 
+            reel_url = _capture_reel_url(page, ig_username)
+            if reel_url:
+                print(f"Reel URL: {reel_url}")
+
             print(f"SUCCESS: Instagram Reel shared for channel_key={norm_key} (@{ig_username}) [{reason}]")
             write_result(result_path, {
                 "status": "uploaded",
                 "channel_key": norm_key,
                 "ig_username": ig_username,
+                "url": reel_url,
                 "confirmation": reason,
             })
             return 0
