@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-28T22:21:47Z",
+  "updated_at": "2026-12-29T06:58:41Z",
   "source": "youtube_public_live",
   "totals": {
-    "subscribers": 7402,
-    "channel_views": 7738,
-    "youtube_videos": 190,
-    "tracked_videos": 59,
-    "total_likes": 14,
+    "subscribers": 412,
+    "channel_views": 0,
+    "youtube_videos": 191,
+    "tracked_videos": 0,
+    "total_likes": 0,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 4376,
-      "video_count": 21,
+      "view_count": 0,
+      "video_count": 22,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 4376,
-      "tracked_likes": 10
+      "tracked_views": 0,
+      "tracked_likes": 0
     },
     "channel2": {
       "key": "channel2",
@@ -42,15 +42,15 @@
       "subscriber_count": 0,
       "subscriber_text": "0",
       "hidden_subscribers": false,
-      "view_count": 2146,
+      "view_count": 0,
       "video_count": 1,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 400",
-      "tracked_views": 2146,
-      "tracked_likes": 2
+      "tracked_views": 0,
+      "tracked_likes": 0
     },
     "channel3": {
       "key": "channel3",
@@ -63,15 +63,15 @@
       "subscriber_count": 261,
       "subscriber_text": "261",
       "hidden_subscribers": false,
-      "view_count": 1216,
-      "video_count": 109,
+      "view_count": 0,
+      "video_count": 110,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 1216,
-      "tracked_likes": 2
+      "tracked_views": 0,
+      "tracked_likes": 0
     },
     "channel4": {
       "key": "channel4",
@@ -81,16 +81,13 @@
       "url": "https://www.youtube.com/@RealMindsetWithMe",
       "avatar": "",
       "repo": "hemrajfamda/autotube-multiplatform",
-      "subscriber_count": 6990,
-      "subscriber_text": "6.99K",
-      "hidden_subscribers": false,
+      "subscriber_count": 0,
       "view_count": 0,
-      "video_count": 1,
+      "video_count": 0,
       "analytics_28d": null,
       "analytics_7d": null,
-      "status": "public_live",
-      "error": "",
-      "api_note": "HTTP 403: Request had insufficient authentication scopes.",
+      "status": "error",
+      "error": "HTTP 403: Request had insufficient authentication scopes.",
       "tracked_views": 0,
       "tracked_likes": 0
     },
@@ -116,725 +113,14 @@
       "tracked_likes": 0
     }
   },
-  "videos": {
-    "QrW373tmpoA": {
-      "video_id": "QrW373tmpoA",
-      "channel_id": "",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/QrW373tmpoA/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
-      "comments": 0
-    },
-    "s6LqBeuvxMg": {
-      "video_id": "s6LqBeuvxMg",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Deep Ocean Mission: भारत का 6000 मीटर गहरा मिशन! #shorts #india #science",
-      "published_at": "2026-12-20T08:42:09",
-      "thumbnail": "https://i.ytimg.com/vi/s6LqBeuvxMg/mqdefault.jpg",
-      "views": 4,
-      "likes": 1,
-      "comments": 0
-    },
-    "EbXp68Pj6vY": {
-      "video_id": "EbXp68Pj6vY",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/EbXp68Pj6vY/mqdefault.jpg",
-      "views": 604,
-      "likes": 0,
-      "comments": 0
-    },
-    "jdrKQhlM4Zc": {
-      "video_id": "jdrKQhlM4Zc",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/jdrKQhlM4Zc/mqdefault.jpg",
-      "views": 187,
-      "likes": 0,
-      "comments": 0
-    },
-    "RDfCkC9AmjI": {
-      "video_id": "RDfCkC9AmjI",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/RDfCkC9AmjI/mqdefault.jpg",
-      "views": 201,
-      "likes": 0,
-      "comments": 0
-    },
-    "p9uDy0fwORk": {
-      "video_id": "p9uDy0fwORk",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/p9uDy0fwORk/mqdefault.jpg",
-      "views": 10,
-      "likes": 0,
-      "comments": 0
-    },
-    "yzsIdmy-oyU": {
-      "video_id": "yzsIdmy-oyU",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/yzsIdmy-oyU/mqdefault.jpg",
-      "views": 874,
-      "likes": 0,
-      "comments": 0
-    },
-    "uw8FWEGrx_0": {
-      "video_id": "uw8FWEGrx_0",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/uw8FWEGrx_0/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
-      "comments": 0
-    },
-    "Z-rncXlhoBY": {
-      "video_id": "Z-rncXlhoBY",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
-      "published_at": "2026-12-22T10:16:38",
-      "thumbnail": "https://i.ytimg.com/vi/Z-rncXlhoBY/mqdefault.jpg",
-      "views": 1077,
-      "likes": 8,
-      "comments": 0
-    },
-    "G1cb_Xgxgu4": {
-      "video_id": "G1cb_Xgxgu4",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/G1cb_Xgxgu4/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
-      "comments": 0
-    },
-    "HudFanZqGdo": {
-      "video_id": "HudFanZqGdo",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/HudFanZqGdo/mqdefault.jpg",
-      "views": 6,
-      "likes": 0,
-      "comments": 0
-    },
-    "YyNydZDo9Fg": {
-      "video_id": "YyNydZDo9Fg",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
-      "published_at": "2026-12-23T01:30:58",
-      "thumbnail": "https://i.ytimg.com/vi/YyNydZDo9Fg/mqdefault.jpg",
-      "views": 7,
-      "likes": 1,
-      "comments": 0
-    },
-    "nSHOR0yl3n4": {
-      "video_id": "nSHOR0yl3n4",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/nSHOR0yl3n4/mqdefault.jpg",
-      "views": 201,
-      "likes": 0,
-      "comments": 0
-    },
-    "pahMBIryEE8": {
-      "video_id": "pahMBIryEE8",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/pahMBIryEE8/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
-      "comments": 0
-    },
-    "UZV0vrQgVmI": {
-      "video_id": "UZV0vrQgVmI",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/UZV0vrQgVmI/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
-      "comments": 0
-    },
-    "pis_swbo8uo": {
-      "video_id": "pis_swbo8uo",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/pis_swbo8uo/mqdefault.jpg",
-      "views": 5,
-      "likes": 0,
-      "comments": 0
-    },
-    "8IMPu58S3kg": {
-      "video_id": "8IMPu58S3kg",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/8IMPu58S3kg/mqdefault.jpg",
-      "views": 6,
-      "likes": 0,
-      "comments": 0
-    },
-    "oC4PqRQu-XU": {
-      "video_id": "oC4PqRQu-XU",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/oC4PqRQu-XU/mqdefault.jpg",
-      "views": 253,
-      "likes": 0,
-      "comments": 0
-    },
-    "LZ8YhahmNxU": {
-      "video_id": "LZ8YhahmNxU",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/LZ8YhahmNxU/mqdefault.jpg",
-      "views": 61,
-      "likes": 0,
-      "comments": 0
-    },
-    "7Vdz8eG44DI": {
-      "video_id": "7Vdz8eG44DI",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/7Vdz8eG44DI/mqdefault.jpg",
-      "views": 161,
-      "likes": 0,
-      "comments": 0
-    },
-    "-PAn4ZR0TwE": {
-      "video_id": "-PAn4ZR0TwE",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/-PAn4ZR0TwE/mqdefault.jpg",
-      "views": 62,
-      "likes": 0,
-      "comments": 0
-    },
-    "f6BxBSv4aB4": {
-      "video_id": "f6BxBSv4aB4",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/f6BxBSv4aB4/mqdefault.jpg",
-      "views": 230,
-      "likes": 0,
-      "comments": 0
-    },
-    "9OKsuQa7Czk": {
-      "video_id": "9OKsuQa7Czk",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/9OKsuQa7Czk/mqdefault.jpg",
-      "views": 174,
-      "likes": 0,
-      "comments": 0
-    },
-    "2wI2oPjB-yM": {
-      "video_id": "2wI2oPjB-yM",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/2wI2oPjB-yM/mqdefault.jpg",
-      "views": 1,
-      "likes": 0,
-      "comments": 0
-    },
-    "rtS2TiSY_PM": {
-      "video_id": "rtS2TiSY_PM",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/rtS2TiSY_PM/mqdefault.jpg",
-      "views": 218,
-      "likes": 0,
-      "comments": 0
-    },
-    "DiY6rzOy_K4": {
-      "video_id": "DiY6rzOy_K4",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "Lotus-Shaped Mega Airport | दलदल और पहाड़ हटाकर बना नवी मुंबई एयरपोर्ट! #shorts #airport #india",
-      "published_at": "2026-12-24T19:33:07",
-      "thumbnail": "https://i.ytimg.com/vi/DiY6rzOy_K4/mqdefault.jpg",
-      "views": 33,
-      "likes": 2,
-      "comments": 0
-    },
-    "CJAfRnBw1Yg": {
-      "video_id": "CJAfRnBw1Yg",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/CJAfRnBw1Yg/mqdefault.jpg",
-      "views": 15,
-      "likes": 0,
-      "comments": 0
-    },
-    "QcOUFC4nN8w": {
-      "video_id": "QcOUFC4nN8w",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/QcOUFC4nN8w/mqdefault.jpg",
-      "views": 19,
-      "likes": 0,
-      "comments": 0
-    },
-    "27yX7cJf-JI": {
-      "video_id": "27yX7cJf-JI",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/27yX7cJf-JI/mqdefault.jpg",
-      "views": 1,
-      "likes": 0,
-      "comments": 0
-    },
-    "YjBK63u8JRw": {
-      "video_id": "YjBK63u8JRw",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/YjBK63u8JRw/mqdefault.jpg",
-      "views": 22,
-      "likes": 0,
-      "comments": 0
-    },
-    "MrhvCEXhU-M": {
-      "video_id": "MrhvCEXhU-M",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/MrhvCEXhU-M/mqdefault.jpg",
-      "views": 25,
-      "likes": 0,
-      "comments": 0
-    },
-    "P7yh2jGHq20": {
-      "video_id": "P7yh2jGHq20",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/P7yh2jGHq20/mqdefault.jpg",
-      "views": 9,
-      "likes": 0,
-      "comments": 0
-    },
-    "UdUmWRRNPSA": {
-      "video_id": "UdUmWRRNPSA",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/UdUmWRRNPSA/mqdefault.jpg",
-      "views": 224,
-      "likes": 0,
-      "comments": 0
-    },
-    "UFzAfT5pHSU": {
-      "video_id": "UFzAfT5pHSU",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/UFzAfT5pHSU/mqdefault.jpg",
-      "views": 3,
-      "likes": 0,
-      "comments": 0
-    },
-    "JI4A9irjKEY": {
-      "video_id": "JI4A9irjKEY",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/JI4A9irjKEY/mqdefault.jpg",
-      "views": 31,
-      "likes": 0,
-      "comments": 0
-    },
-    "7FrJV5Sf9eo": {
-      "video_id": "7FrJV5Sf9eo",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/7FrJV5Sf9eo/mqdefault.jpg",
-      "views": 6,
-      "likes": 0,
-      "comments": 0
-    },
-    "bM1tXAY2rRw": {
-      "video_id": "bM1tXAY2rRw",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/bM1tXAY2rRw/mqdefault.jpg",
-      "views": 1,
-      "likes": 0,
-      "comments": 0
-    },
-    "UCXZNNye-so": {
-      "video_id": "UCXZNNye-so",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/UCXZNNye-so/mqdefault.jpg",
-      "views": 99,
-      "likes": 0,
-      "comments": 0
-    },
-    "oi_Q7oPHe-g": {
-      "video_id": "oi_Q7oPHe-g",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/oi_Q7oPHe-g/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
-      "comments": 0
-    },
-    "Fgg6gnc5ns8": {
-      "video_id": "Fgg6gnc5ns8",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/Fgg6gnc5ns8/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
-      "comments": 0
-    },
-    "wYN8jmAKki0": {
-      "video_id": "wYN8jmAKki0",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/wYN8jmAKki0/mqdefault.jpg",
-      "views": 30,
-      "likes": 0,
-      "comments": 0
-    },
-    "_p3OGbKWWYI": {
-      "video_id": "_p3OGbKWWYI",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/_p3OGbKWWYI/mqdefault.jpg",
-      "views": 596,
-      "likes": 0,
-      "comments": 0
-    },
-    "AejNx-7rSEA": {
-      "video_id": "AejNx-7rSEA",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/AejNx-7rSEA/mqdefault.jpg",
-      "views": 31,
-      "likes": 0,
-      "comments": 0
-    },
-    "a7Y144gFGvE": {
-      "video_id": "a7Y144gFGvE",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/a7Y144gFGvE/mqdefault.jpg",
-      "views": 50,
-      "likes": 0,
-      "comments": 0
-    },
-    "5Yp3JUvpHOA": {
-      "video_id": "5Yp3JUvpHOA",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/5Yp3JUvpHOA/mqdefault.jpg",
-      "views": 1,
-      "likes": 0,
-      "comments": 0
-    },
-    "iA3CABTwsq4": {
-      "video_id": "iA3CABTwsq4",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/iA3CABTwsq4/mqdefault.jpg",
-      "views": 2,
-      "likes": 0,
-      "comments": 0
-    },
-    "zPGXqInviz4": {
-      "video_id": "zPGXqInviz4",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/zPGXqInviz4/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
-      "comments": 0
-    },
-    "et1KF1E1eoU": {
-      "video_id": "et1KF1E1eoU",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/et1KF1E1eoU/mqdefault.jpg",
-      "views": 12,
-      "likes": 0,
-      "comments": 0
-    },
-    "2ub8dtth8TY": {
-      "video_id": "2ub8dtth8TY",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
-      "views": 797,
-      "likes": 0,
-      "comments": 0
-    },
-    "iUozYiGCD9s": {
-      "video_id": "iUozYiGCD9s",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "Why Astronauts Grow Taller in Space | स्पेस में हाइट 2 इंच क्यों बढ़ जाती है? #shorts #space #scienc",
-      "published_at": "2026-12-27T19:31:50",
-      "thumbnail": "https://i.ytimg.com/vi/iUozYiGCD9s/mqdefault.jpg",
-      "views": 19,
-      "likes": 2,
-      "comments": 0
-    },
-    "Ds0OCmIKIds": {
-      "video_id": "Ds0OCmIKIds",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/Ds0OCmIKIds/mqdefault.jpg",
-      "views": 46,
-      "likes": 0,
-      "comments": 0
-    },
-    "5Udzs8i3Tzw": {
-      "video_id": "5Udzs8i3Tzw",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "Why Escalators Have Side Brushes | एस्केलेटर के किनारे काले ब्रश क्यों होते हैं? #shorts #safety #fa",
-      "published_at": "2026-12-28T04:31:39",
-      "thumbnail": "https://i.ytimg.com/vi/5Udzs8i3Tzw/mqdefault.jpg",
-      "views": 1,
-      "likes": 0,
-      "comments": 0
-    },
-    "CzFX_FhRRvg": {
-      "video_id": "CzFX_FhRRvg",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/CzFX_FhRRvg/mqdefault.jpg",
-      "views": 948,
-      "likes": 0,
-      "comments": 0
-    },
-    "rEYfHsJgwAw": {
-      "video_id": "rEYfHsJgwAw",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/rEYfHsJgwAw/mqdefault.jpg",
-      "views": 2,
-      "likes": 0,
-      "comments": 0
-    },
-    "e44rAP91AQk": {
-      "video_id": "e44rAP91AQk",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/e44rAP91AQk/mqdefault.jpg",
-      "views": 320,
-      "likes": 0,
-      "comments": 0
-    },
-    "lqME0dADIrs": {
-      "video_id": "lqME0dADIrs",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/lqME0dADIrs/mqdefault.jpg",
-      "views": 53,
-      "likes": 0,
-      "comments": 0
-    },
-    "YNn_cT6t7i4": {
-      "video_id": "YNn_cT6t7i4",
-      "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/YNn_cT6t7i4/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
-      "comments": 0
-    },
-    "2G_aFerldOA": {
-      "video_id": "2G_aFerldOA",
-      "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/2G_aFerldOA/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
-      "comments": 0
-    },
-    "_c8LuRzx4ZI": {
-      "video_id": "_c8LuRzx4ZI",
-      "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/_c8LuRzx4ZI/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
-      "comments": 0
-    }
-  },
-  "top_videos": [
-    {
-      "video_id": "Z-rncXlhoBY",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
-      "published_at": "2026-12-22T10:16:38",
-      "thumbnail": "https://i.ytimg.com/vi/Z-rncXlhoBY/mqdefault.jpg",
-      "views": 1077,
-      "likes": 8,
-      "comments": 0
-    },
-    {
-      "video_id": "CzFX_FhRRvg",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/CzFX_FhRRvg/mqdefault.jpg",
-      "views": 948,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "yzsIdmy-oyU",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/yzsIdmy-oyU/mqdefault.jpg",
-      "views": 874,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "2ub8dtth8TY",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
-      "views": 797,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "EbXp68Pj6vY",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/EbXp68Pj6vY/mqdefault.jpg",
-      "views": 604,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "_p3OGbKWWYI",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/_p3OGbKWWYI/mqdefault.jpg",
-      "views": 596,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "e44rAP91AQk",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/e44rAP91AQk/mqdefault.jpg",
-      "views": 320,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "oC4PqRQu-XU",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/oC4PqRQu-XU/mqdefault.jpg",
-      "views": 253,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "f6BxBSv4aB4",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/f6BxBSv4aB4/mqdefault.jpg",
-      "views": 230,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "UdUmWRRNPSA",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/UdUmWRRNPSA/mqdefault.jpg",
-      "views": 224,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "rtS2TiSY_PM",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/rtS2TiSY_PM/mqdefault.jpg",
-      "views": 218,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "RDfCkC9AmjI",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/RDfCkC9AmjI/mqdefault.jpg",
-      "views": 201,
-      "likes": 0,
-      "comments": 0
-    }
-  ],
+  "videos": {},
+  "top_videos": [],
   "errors": [
     "channel1: HTTP 403: Request had insufficient authentication scopes.",
     "channel2: HTTP 400",
     "channel3: HTTP 403: Request had insufficient authentication scopes.",
     "channel4: HTTP 403: Request had insufficient authentication scopes.",
+    "channel4_public: HTTP Error 429: Too Many Requests",
     "autotube-flow: HTTP Error 403: Forbidden",
     "videos_stats: HTTP Error 403: Forbidden"
   ]
