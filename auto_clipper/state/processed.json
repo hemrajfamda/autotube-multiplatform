@@ -223,8 +223,24 @@
       "clips_sent": 1,
       "status": "completed",
       "processed_at": "2026-12-31T17:26:24.132032+00:00"
+    },
+    "XtEKstrZ8F8": {
+      "title": "79% of Millionaires Inherited Nothing. Here's the Boring Thing They Did | Dave Ramsey",
+      "channel_name": "Jay Shetty Podcast",
+      "url": "https://www.youtube.com/watch?v=XtEKstrZ8F8",
+      "clips_sent": 1,
+      "status": "completed",
+      "processed_at": "2026-12-31T17:57:10.648624+00:00"
+    },
+    "4d8dtl9FwMA": {
+      "title": "Train Your Brain to Win: Focus & Confidence | Gio Valiante | FO605 Raj Shamani",
+      "channel_name": "Raj Shamani",
+      "url": "https://www.youtube.com/watch?v=4d8dtl9FwMA",
+      "clips_sent": 1,
+      "status": "completed",
+      "processed_at": "2026-12-31T18:02:47.151438+00:00"
     }
   },
-  "total_clips_sent": 48,
-  "last_run_at": "2026-12-31T17:26:24.132032+00:00"
+  "total_clips_sent": 50,
+  "last_run_at": "2026-12-31T18:02:47.151438+00:00"
 }
