@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-30T21:18:06Z",
+  "updated_at": "2026-12-31T06:08:02Z",
   "source": "youtube_public_live",
   "totals": {
-    "subscribers": 7435,
-    "channel_views": 20503,
-    "youtube_videos": 205,
-    "tracked_videos": 127,
-    "total_likes": 83,
+    "subscribers": 7445,
+    "channel_views": 19351,
+    "youtube_videos": 208,
+    "tracked_videos": 129,
+    "total_likes": 21,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 5917,
-      "video_count": 26,
+      "view_count": 4715,
+      "video_count": 28,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 5917,
-      "tracked_likes": 20
+      "tracked_views": 4715,
+      "tracked_likes": 3
     },
     "channel2": {
       "key": "channel2",
@@ -42,15 +42,15 @@
       "subscriber_count": 0,
       "subscriber_text": "0",
       "hidden_subscribers": false,
-      "view_count": 2208,
+      "view_count": 2212,
       "video_count": 1,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 400",
-      "tracked_views": 2208,
-      "tracked_likes": 4
+      "tracked_views": 2212,
+      "tracked_likes": 0
     },
     "channel3": {
       "key": "channel3",
@@ -63,15 +63,15 @@
       "subscriber_count": 263,
       "subscriber_text": "263",
       "hidden_subscribers": false,
-      "view_count": 1635,
+      "view_count": 1650,
       "video_count": 114,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 400",
-      "tracked_views": 1635,
-      "tracked_likes": 0
+      "tracked_views": 1650,
+      "tracked_likes": 5
     },
     "channel4": {
       "key": "channel4",
@@ -81,8 +81,8 @@
       "url": "https://www.youtube.com/@RealMindsetWithMe",
       "avatar": "",
       "repo": "hemrajfamda/autotube-multiplatform",
-      "subscriber_count": 7020,
-      "subscriber_text": "7.02K",
+      "subscriber_count": 7030,
+      "subscriber_text": "7.03K",
       "hidden_subscribers": false,
       "view_count": 0,
       "video_count": 1,
@@ -105,15 +105,15 @@
       "subscriber_count": 46,
       "subscriber_text": "46",
       "hidden_subscribers": false,
-      "view_count": 10743,
-      "video_count": 63,
+      "view_count": 10774,
+      "video_count": 64,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP Error 403: Forbidden",
-      "tracked_views": 10743,
-      "tracked_likes": 45
+      "tracked_views": 10774,
+      "tracked_likes": 5
     }
   },
   "videos": {
@@ -130,11 +130,11 @@
     "s6LqBeuvxMg": {
       "video_id": "s6LqBeuvxMg",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Deep Ocean Mission: भारत का 6000 मीटर गहरा मिशन! #shorts #india #science",
+      "published_at": "2026-12-20T08:42:09",
       "thumbnail": "https://i.ytimg.com/vi/s6LqBeuvxMg/mqdefault.jpg",
       "views": 4,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "EbXp68Pj6vY": {
@@ -190,11 +190,11 @@
     "uw8FWEGrx_0": {
       "video_id": "uw8FWEGrx_0",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "A Sea of Solar Panels in the Rajasthan Desert! ☀️⚡ Bhadla Solar Park, India",
-      "published_at": "2026-12-21T13:15:12",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/uw8FWEGrx_0/mqdefault.jpg",
-      "views": 1210,
-      "likes": 20,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "Z-rncXlhoBY": {
@@ -230,11 +230,11 @@
     "YyNydZDo9Fg": {
       "video_id": "YyNydZDo9Fg",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
+      "published_at": "2026-12-23T01:30:58",
       "thumbnail": "https://i.ytimg.com/vi/YyNydZDo9Fg/mqdefault.jpg",
       "views": 7,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "nSHOR0yl3n4": {
@@ -310,11 +310,11 @@
     "7Vdz8eG44DI": {
       "video_id": "7Vdz8eG44DI",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "India&#39;s First Cable-Stayed Rail Bridge | हवा में लटका अंजी खड्ड ब्रिज! #shorts #indianrailways #jamm",
+      "published_at": "2026-12-25T04:31:29",
       "thumbnail": "https://i.ytimg.com/vi/7Vdz8eG44DI/mqdefault.jpg",
       "views": 161,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "-PAn4ZR0TwE": {
@@ -373,7 +373,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/DiY6rzOy_K4/mqdefault.jpg",
-      "views": 35,
+      "views": 39,
       "likes": 0,
       "comments": 0
     },
@@ -413,7 +413,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/YjBK63u8JRw/mqdefault.jpg",
-      "views": 26,
+      "views": 27,
       "likes": 0,
       "comments": 0
     },
@@ -440,11 +440,11 @@
     "UdUmWRRNPSA": {
       "video_id": "UdUmWRRNPSA",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
+      "title": "Awake Brain Surgery | दिमाग के ऑपरेशन में दर्द क्यों नहीं होता? #shorts #science #medical",
+      "published_at": "2026-12-25T01:31:48",
       "thumbnail": "https://i.ytimg.com/vi/UdUmWRRNPSA/mqdefault.jpg",
       "views": 225,
-      "likes": 0,
+      "likes": 4,
       "comments": 0
     },
     "UFzAfT5pHSU": {
@@ -550,11 +550,11 @@
     "a7Y144gFGvE": {
       "video_id": "a7Y144gFGvE",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "Gotthard Base Tunnel: World&#39;s Longest 57 KM Rail Tunnel! #shorts #engineering #switzerland",
-      "published_at": "2026-12-27T04:31:53",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/a7Y144gFGvE/mqdefault.jpg",
       "views": 57,
-      "likes": 4,
+      "likes": 0,
       "comments": 0
     },
     "5Yp3JUvpHOA": {
@@ -570,8 +570,8 @@
     "iA3CABTwsq4": {
       "video_id": "iA3CABTwsq4",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "Vadhavan Mega Port: India&#39;s ₹76,000 Cr Artificial Island Port! #shorts #india #infrastructure",
+      "published_at": "2026-12-28T01:31:52",
       "thumbnail": "https://i.ytimg.com/vi/iA3CABTwsq4/mqdefault.jpg",
       "views": 13,
       "likes": 0,
@@ -603,7 +603,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
-      "views": 868,
+      "views": 878,
       "likes": 0,
       "comments": 0
     },
@@ -640,11 +640,11 @@
     "lZ9OtYbR16c": {
       "video_id": "lZ9OtYbR16c",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why Elevators Never Fall Even If Cables Snap | केबल टूटने पर भी लिफ्ट क्यों नहीं गिरती? #shorts #eng",
+      "published_at": "2026-12-28T19:32:07",
       "thumbnail": "https://i.ytimg.com/vi/lZ9OtYbR16c/mqdefault.jpg",
       "views": 25,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "73x8MVMkot8": {
@@ -663,7 +663,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/77XPP9eeYZs/mqdefault.jpg",
-      "views": 171,
+      "views": 175,
       "likes": 0,
       "comments": 0
     },
@@ -700,8 +700,8 @@
     "rEYfHsJgwAw": {
       "video_id": "rEYfHsJgwAw",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "NASA Artemis 2: 50 साल बाद चांद के पार पहुंचे इंसान! #Shorts #Space",
-      "published_at": "2026-12-27T19:31:33",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/rEYfHsJgwAw/mqdefault.jpg",
       "views": 19,
       "likes": 0,
@@ -750,10 +750,10 @@
     "1FPDx1xXibg": {
       "video_id": "1FPDx1xXibg",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "BITS Pilani Innovation: खारे पानी से मीठा पानी और AC जैसी ठंडी हवा! #Shorts #Tech",
-      "published_at": "2026-12-29T04:31:39",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/1FPDx1xXibg/mqdefault.jpg",
-      "views": 188,
+      "views": 196,
       "likes": 0,
       "comments": 0
     },
@@ -800,11 +800,11 @@
     "5-hKCrsZFVY": {
       "video_id": "5-hKCrsZFVY",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "",
-      "published_at": "",
+      "title": "Jitna Bada Challenge Utni Badi Success | By Sandeep Maheshwari #shorts #motivation",
+      "published_at": "2026-12-28T19:32:02",
       "thumbnail": "https://i.ytimg.com/vi/5-hKCrsZFVY/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1683,
+      "likes": 8,
       "comments": 0
     },
     "WYn-uHbyOM4": {
@@ -820,11 +820,11 @@
     "H0syDlABElM": {
       "video_id": "H0syDlABElM",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "How To Master Your Emotions &amp; Never Get | Mel Robbins #shorts #motivation",
-      "published_at": "2026-12-29T04:32:10",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/H0syDlABElM/mqdefault.jpg",
-      "views": 1354,
-      "likes": 14,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "lQFJKZqywtg": {
@@ -857,13 +857,23 @@
       "likes": 0,
       "comments": 0
     },
+    "HcYZaySipJM": {
+      "video_id": "HcYZaySipJM",
+      "channel_id": "UCukMepdRdUhz-mubziWuhvA",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/HcYZaySipJM/mqdefault.jpg",
+      "views": 22,
+      "likes": 0,
+      "comments": 0
+    },
     "n2DFcRbZqrE": {
       "video_id": "n2DFcRbZqrE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/n2DFcRbZqrE/mqdefault.jpg",
-      "views": 274,
+      "views": 275,
       "likes": 0,
       "comments": 0
     },
@@ -930,11 +940,11 @@
     "unF_IEz55j8": {
       "video_id": "unF_IEz55j8",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Be Unstoppable In 2027 | High Energy Motivation #Unstoppable2027 #NewYear2027 #Motivation",
-      "published_at": "2026-12-28T01:30:13",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/unF_IEz55j8/mqdefault.jpg",
       "views": 947,
-      "likes": 29,
+      "likes": 0,
       "comments": 0
     },
     "VTWU4t958EE": {
@@ -953,15 +963,15 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/cI2RfwuiAlE/mqdefault.jpg",
-      "views": 134,
+      "views": 148,
       "likes": 0,
       "comments": 0
     },
     "776BGh0kQMs": {
       "video_id": "776BGh0kQMs",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "He Wrote 1 Line of Code for 99 Days 💻 | Builder Story #Shorts #Coding #TechMotivation",
+      "published_at": "2026-12-29T05:30:28",
       "thumbnail": "https://i.ytimg.com/vi/776BGh0kQMs/mqdefault.jpg",
       "views": 9,
       "likes": 0,
@@ -980,11 +990,11 @@
     "QnMWvbXDfDs": {
       "video_id": "QnMWvbXDfDs",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "He Tested Broken Wings for 99 Days 🪽 | Inventor Story #Shorts #Inventor #TechMotivation",
-      "published_at": "2026-12-30T01:30:11",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/QnMWvbXDfDs/mqdefault.jpg",
-      "views": 54,
-      "likes": 1,
+      "views": 67,
+      "likes": 0,
       "comments": 0
     },
     "qd9xev8N_ng": {
@@ -997,14 +1007,24 @@
       "likes": 0,
       "comments": 0
     },
+    "ADHa56tbkRk": {
+      "video_id": "ADHa56tbkRk",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/ADHa56tbkRk/mqdefault.jpg",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     "eFzU7bjI7SQ": {
       "video_id": "eFzU7bjI7SQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Why 15 Minutes of Daily Movement Rewires Your Brain &amp; Energy 🧠⚡ #shorts #science",
-      "published_at": "2026-12-12T06:01:25",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/eFzU7bjI7SQ/mqdefault.jpg",
       "views": 128,
-      "likes": 2,
+      "likes": 0,
       "comments": 0
     },
     "Qj5OVARwL_U": {
@@ -1113,7 +1133,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/03a3fjQWMEs/mqdefault.jpg",
-      "views": 717,
+      "views": 718,
       "likes": 0,
       "comments": 0
     },
@@ -1200,11 +1220,11 @@
     "7XBRP0bITkc": {
       "video_id": "7XBRP0bITkc",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "10 be your own light #shorts",
-      "published_at": "2026-12-18T05:33:42",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/7XBRP0bITkc/mqdefault.jpg",
       "views": 555,
-      "likes": 10,
+      "likes": 0,
       "comments": 0
     },
     "aEHLGNRQh3k": {
@@ -1220,11 +1240,11 @@
     "PzMmx3qonRo": {
       "video_id": "PzMmx3qonRo",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "The Midnight Scholar | Study In Silence, Shine In Public #Motivation #Shorts #Animation",
+      "published_at": "2026-12-19T01:33:34",
       "thumbnail": "https://i.ytimg.com/vi/PzMmx3qonRo/mqdefault.jpg",
       "views": 121,
-      "likes": 0,
+      "likes": 5,
       "comments": 0
     },
     "AzPzWpm82NQ": {
@@ -1240,11 +1260,11 @@
     "WKsoHwAnxno": {
       "video_id": "WKsoHwAnxno",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The Bridge Of Courage | Walk Across Your Fear #Motivation #Shorts #Animation",
-      "published_at": "2026-12-20T01:33:53",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/WKsoHwAnxno/mqdefault.jpg",
       "views": 102,
-      "likes": 3,
+      "likes": 0,
       "comments": 0
     },
     "igkQSzlXZsQ": {
@@ -1323,7 +1343,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/oaZbteyDNRc/mqdefault.jpg",
-      "views": 176,
+      "views": 178,
       "likes": 0,
       "comments": 0
     },
@@ -1390,23 +1410,13 @@
   },
   "top_videos": [
     {
-      "video_id": "H0syDlABElM",
+      "video_id": "5-hKCrsZFVY",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "How To Master Your Emotions &amp; Never Get | Mel Robbins #shorts #motivation",
-      "published_at": "2026-12-29T04:32:10",
-      "thumbnail": "https://i.ytimg.com/vi/H0syDlABElM/mqdefault.jpg",
-      "views": 1354,
-      "likes": 14,
-      "comments": 0
-    },
-    {
-      "video_id": "uw8FWEGrx_0",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "A Sea of Solar Panels in the Rajasthan Desert! ☀️⚡ Bhadla Solar Park, India",
-      "published_at": "2026-12-21T13:15:12",
-      "thumbnail": "https://i.ytimg.com/vi/uw8FWEGrx_0/mqdefault.jpg",
-      "views": 1210,
-      "likes": 20,
+      "title": "Jitna Bada Challenge Utni Badi Success | By Sandeep Maheshwari #shorts #motivation",
+      "published_at": "2026-12-28T19:32:02",
+      "thumbnail": "https://i.ytimg.com/vi/5-hKCrsZFVY/mqdefault.jpg",
+      "views": 1683,
+      "likes": 8,
       "comments": 0
     },
     {
@@ -1432,11 +1442,11 @@
     {
       "video_id": "unF_IEz55j8",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Be Unstoppable In 2027 | High Energy Motivation #Unstoppable2027 #NewYear2027 #Motivation",
-      "published_at": "2026-12-28T01:30:13",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/unF_IEz55j8/mqdefault.jpg",
       "views": 947,
-      "likes": 29,
+      "likes": 0,
       "comments": 0
     },
     {
@@ -1450,22 +1460,22 @@
       "comments": 0
     },
     {
+      "video_id": "2ub8dtth8TY",
+      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
+      "views": 878,
+      "likes": 0,
+      "comments": 0
+    },
+    {
       "video_id": "yzsIdmy-oyU",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/yzsIdmy-oyU/mqdefault.jpg",
       "views": 874,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "2ub8dtth8TY",
-      "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
-      "views": 868,
       "likes": 0,
       "comments": 0
     },
@@ -1495,7 +1505,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/03a3fjQWMEs/mqdefault.jpg",
-      "views": 717,
+      "views": 718,
       "likes": 0,
       "comments": 0
     },
@@ -1506,6 +1516,16 @@
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/_p3OGbKWWYI/mqdefault.jpg",
       "views": 636,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "video_id": "EbXp68Pj6vY",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/EbXp68Pj6vY/mqdefault.jpg",
+      "views": 604,
       "likes": 0,
       "comments": 0
     }
