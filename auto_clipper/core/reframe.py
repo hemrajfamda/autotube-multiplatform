@@ -462,3 +462,76 @@ def create_reframe_plan(
         head_y_ratio=avg_head_y,
         face_detected_ratio=face_ratio,
     )
+
+
+def measure_speaker_face_ratio(
+    video_path: Path,
+    clip_start: float,
+    clip_end: float,
+    samples: int = 10,
+) -> float:
+    """Return fraction (0.0-1.0) of evenly spaced frames inside clip where a clear human face is visible."""
+    if cv2 is None or not video_path.exists():
+        return 1.0  # Do not block clipping if OpenCV is absent in test environment
+
+    duration = max(1.0, float(clip_end) - float(clip_start))
+    n_samples = max(3, int(samples))
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        return 0.0
+
+    mp_detector = None
+    haar_detector = None
+    if mp is not None and hasattr(mp, "solutions"):
+        try:
+            mp_detector = mp.solutions.face_detection.FaceDetection(
+                model_selection=1,
+                min_detection_confidence=0.48,
+            )
+        except Exception:
+            mp_detector = None
+    if mp_detector is None:
+        cascade_path = getattr(cv2.data, "haarcascades", "") + "haarcascade_frontalface_default.xml"
+        if cascade_path:
+            haar_detector = cv2.CascadeClassifier(cascade_path)
+
+    hits = 0
+    checked = 0
+    try:
+        for i in range(n_samples):
+            frac = (i + 0.5) / n_samples
+            ts = float(clip_start) + duration * frac
+            cap.set(cv2.CAP_PROP_POS_MSEC, ts * 1000.0)
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                continue
+            checked += 1
+            h, w = frame.shape[:2]
+            scale = min(1.0, 480.0 / max(w, 1))
+            small = cv2.resize(frame, (max(2, int(w * scale)), max(2, int(h * scale)))) if scale < 1.0 else frame
+            found = False
+            if mp_detector is not None:
+                rgb = cv2.cvtColor(small, cv2.COLOR_BGR2RGB)
+                res = mp_detector.process(rgb)
+                if res and res.detections:
+                    for det in res.detections:
+                        bb = det.location_data.relative_bounding_box
+                        # Require meaningful visible speaker face (not a tiny crowd background speck)
+                        if bb.width * bb.height >= 0.008:
+                            found = True
+                            break
+            elif haar_detector is not None:
+                gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+                rects = haar_detector.detectMultiScale(gray, scaleFactor=1.15, minNeighbors=5, minSize=(28, 28))
+                found = len(rects) > 0
+            if found:
+                hits += 1
+    finally:
+        cap.release()
+        if mp_detector is not None:
+            mp_detector.close()
+
+    if checked == 0:
+        return 0.0
+    return round(hits / checked, 3)
+

@@ -271,34 +271,23 @@ def _resolve_whisper_device(device: str, compute_type: str) -> tuple[str, str]:
     return resolved_device, resolved_compute
 
 
-def transcribe_with_whisper(audio_path: Path, settings: Settings) -> tuple[list[dict[str, Any]], str]:
-    """Transcribe local WAV audio with faster-whisper and word-level timestamps."""
-    try:
-        from faster_whisper import WhisperModel
-    except ImportError as exc:
-        raise RuntimeError(
-            "faster-whisper is not installed. Run `pip install -r requirements.txt`."
-        ) from exc
+_DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+_LATIN_RE = re.compile(r"[A-Za-z]")
 
-    device, compute_type = _resolve_whisper_device(settings.whisper_device, settings.whisper_compute_type)
-    logger.info(
-        "Running local faster-whisper (model=%s, device=%s, compute_type=%s) on %s",
-        settings.whisper_model,
-        device,
-        compute_type,
-        audio_path.name,
-    )
 
-    model = WhisperModel(settings.whisper_model, device=device, compute_type=compute_type)
-    segments, info = model.transcribe(
-        str(audio_path),
-        language=None,  # Auto-detect Hindi, Hinglish, or English
-        word_timestamps=True,
-        vad_filter=True,
-        vad_parameters={"min_silence_duration_ms": 500},
-        beam_size=5,
-    )
+def is_mostly_english_words(words: list[dict[str, Any]]) -> bool:
+    """Return True when transcript words are predominantly Latin/English (not Devanagari script)."""
+    if not words:
+        return False
+    sample = " ".join(str(w.get("word") or "") for w in words[:180])
+    dev_count = len(_DEVANAGARI_RE.findall(sample))
+    lat_count = len(_LATIN_RE.findall(sample))
+    if dev_count == 0:
+        return True
+    return lat_count >= max(10, dev_count * 3)
 
+
+def _extract_whisper_words(segments: Any) -> list[dict[str, Any]]:
     words: list[dict[str, Any]] = []
     for segment in segments:
         if segment.words:
@@ -315,11 +304,66 @@ def transcribe_with_whisper(audio_path: Path, settings: Settings) -> tuple[list[
                 )
         elif segment.text and segment.text.strip():
             words.extend(_distribute_segment_words(segment.text, float(segment.start), float(segment.end)))
+    return _normalize_words(words)
 
-    detected_lang = str(getattr(info, "language", "unknown") or "unknown")
-    normalized = _normalize_words(words)
+
+def transcribe_with_whisper(
+    audio_path: Path,
+    settings: Settings,
+    force_english: bool = True,
+) -> tuple[list[dict[str, Any]], str]:
+    """Transcribe local WAV audio with faster-whisper and word-level English timestamps."""
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError as exc:
+        raise RuntimeError(
+            "faster-whisper is not installed. Run `pip install -r requirements.txt`."
+        ) from exc
+
+    device, compute_type = _resolve_whisper_device(settings.whisper_device, settings.whisper_compute_type)
     logger.info(
-        "Whisper complete: %d words transcribed (detected language: %s)",
+        "Running local faster-whisper (model=%s, device=%s, compute_type=%s, force_english=%s) on %s",
+        settings.whisper_model,
+        device,
+        compute_type,
+        force_english,
+        audio_path.name,
+    )
+
+    model = WhisperModel(settings.whisper_model, device=device, compute_type=compute_type)
+    segments, info = model.transcribe(
+        str(audio_path),
+        language=None,
+        task="transcribe",
+        word_timestamps=True,
+        vad_filter=True,
+        vad_parameters={"min_silence_duration_ms": 500},
+        beam_size=5,
+    )
+    detected_lang = str(getattr(info, "language", "unknown") or "unknown").lower()
+    normalized = _extract_whisper_words(segments)
+
+    if force_english and (detected_lang != "en" or not is_mostly_english_words(normalized)):
+        logger.info(
+            "Detected non-English audio (%s); translating to clean English subtitles with Whisper...",
+            detected_lang,
+        )
+        t_segments, _ = model.transcribe(
+            str(audio_path),
+            language=detected_lang if detected_lang not in ("", "unknown") else None,
+            task="translate",
+            word_timestamps=True,
+            vad_filter=True,
+            vad_parameters={"min_silence_duration_ms": 500},
+            beam_size=5,
+        )
+        translated = _extract_whisper_words(t_segments)
+        if translated:
+            normalized = translated
+            detected_lang = f"{detected_lang}->en"
+
+    logger.info(
+        "Whisper complete: %d words transcribed (language: %s)",
         len(normalized),
         detected_lang,
     )
@@ -341,24 +385,36 @@ def get_or_create_transcript(
     video_duration: int,
     settings: Settings,
     audio_path: Path | None = None,
+    force_english: bool = True,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Return cached word-level transcript, parse subtitles, or run faster-whisper."""
+    """Return cached word-level English transcript, parse English subtitles, or run faster-whisper."""
     transcript_path, meta_path = _transcript_cache_paths(video_id, settings)
 
     if transcript_path.exists():
         try:
             cached = json.loads(transcript_path.read_text(encoding="utf-8"))
             if isinstance(cached, list) and cached:
-                meta = {}
-                if meta_path.exists():
-                    meta = json.loads(meta_path.read_text(encoding="utf-8"))
-                logger.info("Loaded cached transcript for %s (%d words)", video_id, len(cached))
-                return cached, meta
+                if not force_english or is_mostly_english_words(cached) or (video_path is None and audio_path is None):
+                    meta = {}
+                    if meta_path.exists():
+                        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                    logger.info("Loaded cached transcript for %s (%d words)", video_id, len(cached))
+                    return cached, meta
+                logger.info("Cached transcript for %s is non-English; regenerating in English.", video_id)
         except (OSError, json.JSONDecodeError):
             logger.warning("Corrupted transcript cache for %s; regenerating.", video_id)
 
-    # 1. Try existing timed subtitles (json3 preferred over vtt)
-    for sub_path in subtitle_paths:
+    # 1. Try existing timed subtitles (English files strictly prioritized)
+    ordered_subs = sorted(
+        subtitle_paths,
+        key=lambda p: (
+            0 if (".en." in p.name.lower() or ".en-orig." in p.name.lower() or ".en-" in p.name.lower()) else 1,
+            0 if p.suffix.lower() == ".json3" else 1,
+            p.name.lower(),
+        ),
+    )
+    fallback_non_en: tuple[list[dict[str, Any]], Path] | None = None
+    for sub_path in ordered_subs:
         if not sub_path.exists():
             continue
         suffix = sub_path.suffix.lower()
@@ -370,23 +426,31 @@ def get_or_create_transcript(
             continue
 
         if _is_usable_transcript(parsed, video_duration):
-            meta = {"source": f"subtitle:{sub_path.name}", "word_count": len(parsed)}
+            if force_english and not is_mostly_english_words(parsed):
+                if fallback_non_en is None:
+                    fallback_non_en = (parsed, sub_path)
+                logger.info("Skipping non-English subtitle %s for now (English subtitles required).", sub_path.name)
+                continue
+            meta = {"source": f"subtitle:{sub_path.name}", "language": "en", "word_count": len(parsed)}
             transcript_path.write_text(json.dumps(parsed, ensure_ascii=False, indent=2), encoding="utf-8")
             meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-            logger.info("Parsed usable subtitles %s (%d words) and cached.", sub_path.name, len(parsed))
+            logger.info("Parsed usable English subtitles %s (%d words) and cached.", sub_path.name, len(parsed))
             return parsed, meta
         logger.info("Subtitle %s was incomplete (%d words); trying next option.", sub_path.name, len(parsed))
 
-    # 2. Fallback to local faster-whisper transcription
+    # 2. Fallback to local faster-whisper transcription (with English translation when non-English)
     if audio_path is None:
         if video_path is None or not video_path.exists():
+            if fallback_non_en is not None:
+                parsed, sub_path = fallback_non_en
+                return parsed, {"source": f"subtitle:{sub_path.name}", "word_count": len(parsed)}
             raise RuntimeError(
-                f"No usable subtitles found for {video_id} and no video file available for Whisper fallback."
+                f"No usable English subtitles found for {video_id} and no video file available for Whisper fallback."
             )
         wav_path = settings.downloads_dir / video_id / f"{video_id}.16k.wav"
         audio_path = extract_wav_audio(video_path, wav_path)
 
-    words, language = transcribe_with_whisper(audio_path, settings)
+    words, language = transcribe_with_whisper(audio_path, settings, force_english=force_english)
     if not words:
         raise RuntimeError(f"Transcription produced zero words for video {video_id}.")
 

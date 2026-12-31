@@ -1348,6 +1348,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         events = _render_vanish_text_cinema_events(chunks, pos_x, play_y, sans_font, serif_font, vanish_windows=text_roll_windows)
     elif style_key == "hud_tracker_shutter":
         events = _render_hud_tracker_shutter_events(chunks, pos_x, play_y, sans_font, echo_windows=text_roll_windows)
+    elif style_key in ("editorial_depth_hud", "focus_box_dark_glow"):
+        # Rendered natively inside style_engine.py with true depth layering / vertical red gradient glow
+        events = []
     else:
         events = _render_glow_podcast_events(chunks, pos_x, play_y, sans_font, serif_font)
 

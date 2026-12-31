@@ -235,6 +235,44 @@
       "audio": "dark_synth_shutter_open_plus_echo_hit",
       "outro_seconds": 1.4,
       "description": "User's favorite HUD face-tracker upgraded with slow two-box barndoor shadow opening, live #E11D2E tracking reticle, tight captions, and a post-speech blurred echo climax quote card."
+    },
+    "editorial_depth_hud": {
+      "id": "editorial_depth_hud",
+      "code": "STYLE_13",
+      "label": "Editorial Depth-Text & Node-Tracking HUD (60fps)",
+      "canvas": "#000000",
+      "accent_color": "#E50914",
+      "text_color": "#FFFFFF",
+      "caption_position": "behind_speaker_depth",
+      "fps": 60,
+      "fonts": {
+        "display": "Anton",
+        "script": "Pinyon Script",
+        "sans": "Montserrat",
+        "mono": "JetBrains Mono"
+      },
+      "triggers": ["nobody", "never", "stop", "truth", "focus", "mind", "discipline", "one"],
+      "audio": "dark_synth_lock_ticks_plus_grunge_outro",
+      "outro_seconds": 1.8,
+      "description": "Pure black 9:16 canvas with centered horizontal letterbox, MediaPipe-rotoscoped speaker in front of massive #E50914/white Anton typography and Pinyon Script accents, live red face box with vertical alignment column, white dotted node graph & live monospace x/y coordinates, ending with charcoal film-scratch title card."
+    },
+    "focus_box_dark_glow": {
+      "id": "focus_box_dark_glow",
+      "code": "STYLE_14",
+      "label": "Cinematic Dark-Glow Focus Box Edit (60fps)",
+      "canvas": "dark_glow_portrait",
+      "accent_color": "#FF1A1A",
+      "text_color": "#FFFFFF",
+      "caption_position": "bottom_two_tier_glow",
+      "fps": 60,
+      "fonts": {
+        "display": "Anton",
+        "sans": "Montserrat"
+      },
+      "triggers": ["focus", "mindset", "power", "alone", "people", "circle", "habit", "life"],
+      "audio": "moody_cinema_drone_plus_sub_hits",
+      "outro_seconds": 2.2,
+      "description": "Moody high-contrast portrait with darkened pure-black segmented background, warm golden rim light, falling white dust streaks, eye-locked white FOCUS viewfinder box with inside-only scanlines, audio-peak micro glitch blocks & glow, and two-tier bright #FF1A1A vertical-gradient glow hero captions over clean white supporting line."
     }
   }
 }

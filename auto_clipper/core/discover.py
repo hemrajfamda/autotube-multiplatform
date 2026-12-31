@@ -202,6 +202,7 @@ def filter_and_rank_candidates(
         channel_name = str(
             entry.get("channel") or entry.get("uploader") or entry.get("uploader_id") or "Unknown Creator"
         ).strip()
+        channel_l = channel_name.lower()
         provider = str(entry.get("_provider") or "youtube").strip()
         url = str(entry.get("webpage_url") or entry.get("url") or "").strip()
         if not url:
@@ -212,12 +213,39 @@ def filter_and_rank_candidates(
         elif not url.startswith("http") and provider == "youtube":
             url = f"https://www.youtube.com/watch?v={vid}"
 
+        # Skip faceless/AI compilation uploads so clips feature real people speaking on camera
+        _faceless_re = re.compile(
+            r"\b(motivational compilation|best motivational speech|for \d+ minutes|for \d+ hours|"
+            r"the only \d+ minutes you need|rules from [a-z ]+ to |animated summary|book summary|"
+            r"audiobook|affirmations|sleep meditation|white noise|stoic quotes|daily motivation compilation)\b",
+            re.IGNORECASE,
+        )
+        if _faceless_re.search(title_l) and entry.get("_allow_noise") is not True:
+            logger.debug("Skipping likely faceless compilation %s: %s", vid, title)
+            continue
+
         query = str(entry.get("_source_query") or "").strip()
         rank_score = compute_rank_score(views, likes, upload_date if has_date else None)
         # Boost trending celebrity motivation / podcast titles
         matched_boosts = sum(1 for kw in _CELEBRITY_MOTIVATION_BOOST_WORDS if kw in title_l)
         if matched_boosts:
             rank_score = round(rank_score + min(14.0, 3.5 * matched_boosts), 2)
+
+        # Strongly prefer authentic talking-head podcast channels (visible speaker faces!)
+        _real_podcasts = (
+            "diary of a ceo", "steven bartlett", "modern wisdom", "chris williamson",
+            "huberman lab", "andrew huberman", "lex fridman", "mel robbins", "raj shamani",
+            "figuring out", "ranveer allahbadia", "beerbiceps", "trs", "jay shetty",
+            "impact theory", "tom bilyeu", "alex hormozi", "school of greatness",
+            "lewis howes", "tim ferriss", "nikhil kamath", "wtf is", "powerfuljre",
+            "joe rogan", "simon sinek", "jordan b peterson", "jordan peterson",
+            "ankur warikoo", "varun mayya", "gaur gopal das", "sandeep maheshwari",
+            "doac", "the knowledge project", "shane parrish",
+        )
+        if any(pk in channel_l for pk in _real_podcasts):
+            rank_score = round(rank_score + 16.0, 2)
+        elif "podcast" in title_l or "episode" in title_l or "interview" in title_l or " ep " in title_l:
+            rank_score = round(rank_score + 5.0, 2)
 
         scored_with_age.append(
             (

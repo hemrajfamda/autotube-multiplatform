@@ -33,7 +33,7 @@ on:
         required: false
         default: "10"
       style:
-        description: "Visual style preset (channel4_auto rotates 9 pro editorial styles)"
+        description: "Visual style preset (channel4_auto, new_duo, editorial_depth_hud, focus_box_dark_glow, etc.)"
         required: false
         default: "channel4_auto"
       clips_per_style:

@@ -181,9 +181,9 @@ def download_video(
     if not info:
         raise RuntimeError(f"Failed to download {url} after {settings.max_retries} attempts: {last_error}")
 
-    # Best-effort separate subtitle fetch (tries hi/hi-orig first, then en; ignores 429 cleanly)
+    # Best-effort separate subtitle fetch (English first, then Hindi fallback; ignores 429 cleanly)
     if not subtitles_only:
-        for lang_group in (["hi", "hi-orig"], ["en", "en-orig"]):
+        for lang_group in (["en", "en-orig"], ["hi", "hi-orig"]):
             sub_opts = dict(ydl_opts)
             sub_opts.pop("format", None)
             sub_opts.pop("format_sort", None)

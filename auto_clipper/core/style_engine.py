@@ -61,16 +61,25 @@ SHOWCASE5_STYLES = (
     "vanish_text_cinema",
     "hud_tracker_shutter",
 )
+NEW_DUO_STYLES = (
+    "editorial_depth_hud",
+    "focus_box_dark_glow",
+)
 CHANNEL4_ROTATION_STYLES = (
+    "editorial_depth_hud",
+    "focus_box_dark_glow",
     "constant_pressure_blur",
     "hud_tracker_shutter",
+    "editorial_depth_hud",
     "vanish_text_cinema",
+    "focus_box_dark_glow",
     "shutter_dual_reveal",
     "sandwich_top_bottom",
     "kinetic_highlight_box",
-    "cinematic_split_cut",
-    "text_roll_broll",
-    "editorial_broll",
+)
+HIGH_FPS_STYLES = (
+    "editorial_depth_hud",
+    "focus_box_dark_glow",
 )
 DEFAULT_SUBSCRIBE_HANDLE = "@RealMindsetWithMe"
 COMPOSITED_STYLES = (
@@ -85,6 +94,8 @@ COMPOSITED_STYLES = (
     "sandwich_top_bottom",
     "vanish_text_cinema",
     "hud_tracker_shutter",
+    "editorial_depth_hud",
+    "focus_box_dark_glow",
 )
 
 
@@ -271,7 +282,7 @@ def synthesize_style_audio_bed(
     # Universal punchy blackout opener sub-hit
     _add_sub_hit(bed, 0.06, sample_rate, amp=0.14, dur=0.55, f_start=120.0, f_end=38.0)
 
-    if style_id == "hud_tracker":
+    if style_id in ("hud_tracker", "editorial_depth_hud"):
         # Subtle dark pulsing synth drone + crisp tech lock-on ticks
         drone = 0.045 * np.sin(2.0 * np.pi * 55.0 * t) + 0.025 * np.sin(2.0 * np.pi * 82.41 * t)
         pulse = 0.55 + 0.45 * np.sin(2.0 * np.pi * 0.45 * t)
@@ -283,6 +294,12 @@ def synthesize_style_audio_bed(
                 lt = np.linspace(0.0, seg_len / sample_rate, seg_len, endpoint=False, dtype=np.float32)
                 env = np.exp(-lt * 38.0)
                 bed[i0 : i0 + seg_len] += 0.075 * np.sin(2.0 * np.pi * 1480.0 * lt) * env
+    elif style_id == "focus_box_dark_glow":
+        # Moody dark cinema drone + subtle heartbeat/climax sub hits
+        drone = 0.042 * np.sin(2.0 * np.pi * 46.25 * t) + 0.018 * np.sin(2.0 * np.pi * 92.50 * t)
+        bed += drone * (0.60 + 0.40 * np.sin(2.0 * np.pi * 0.35 * t))
+        for hit_t in np.arange(4.0, duration_sec - 1.5, 6.2):
+            _add_sub_hit(bed, float(hit_t), sample_rate, amp=0.11, dur=0.52, f_start=98.0, f_end=35.0)
     elif style_id == "stage_cutout_rgb":
         # Clean minimal low pulse + subtle climax bass thump around 62% mark
         _add_sub_hit(bed, duration_sec * 0.62, sample_rate, amp=0.15, dur=0.60, f_start=105.0, f_end=36.0)
@@ -898,6 +915,610 @@ def _build_subscribe_popup_card(width: int, height: int, handle: str) -> tuple[A
     return bgr, alpha
 
 
+# =====================================================================
+# FLAGSHIP STYLES: editorial_depth_hud & focus_box_dark_glow
+# =====================================================================
+
+_TYPO_FONT_CACHE: dict[tuple[str, int], Any] = {}
+_ANTON_FONT_PATHS = (
+    "/usr/local/share/fonts/editorial/Anton.ttf",
+    "/usr/local/share/fonts/editorial/ArchivoBlack.ttf",
+    "/usr/local/share/fonts/editorial/Montserrat-Black.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+)
+_SCRIPT_FONT_PATHS = (
+    "/usr/local/share/fonts/editorial/PinyonScript.ttf",
+    "/usr/local/share/fonts/editorial/PlayfairDisplay-Italic.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf",
+)
+_SANS_FONT_PATHS = (
+    "/usr/local/share/fonts/editorial/Montserrat-Bold.ttf",
+    "/usr/local/share/fonts/editorial/Montserrat-ExtraBold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+)
+_MONO_FONT_PATHS = (
+    "/usr/local/share/fonts/editorial/JetBrainsMono.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
+)
+
+_DEPTH_STOPWORDS = frozenset({
+    "a", "an", "the", "and", "or", "but", "if", "so", "as", "at", "by", "for",
+    "in", "of", "on", "to", "up", "is", "am", "are", "was", "were", "be", "been",
+    "it", "its", "this", "that", "these", "those", "with", "from", "into", "about",
+    "they", "them", "their", "we", "our", "you", "your", "he", "she", "him", "her",
+    "have", "has", "had", "do", "does", "did", "will", "would", "can", "could",
+    "should", "just", "very", "like", "then", "than", "when", "what", "who",
+})
+_SCRIPT_ACCENT_WORDS = frozenset({
+    "one", "truth", "focus", "time", "life", "mind", "never", "always", "fear",
+    "power", "real", "pain", "dream", "win", "self", "why", "only", "you", "soul",
+    "hope", "work", "calm", "fire", "love", "free", "wait", "stop", "now",
+})
+
+
+def _load_font_from_paths(paths: tuple[str, ...], size: int) -> Any:
+    if ImageFont is None:
+        return None
+    key = (paths[0], int(size))
+    if key in _TYPO_FONT_CACHE:
+        return _TYPO_FONT_CACHE[key]
+    for fp in paths:
+        if Path(fp).exists():
+            try:
+                fnt = ImageFont.truetype(fp, size=max(10, int(size)))
+                _TYPO_FONT_CACHE[key] = fnt
+                return fnt
+            except Exception:
+                continue
+    try:
+        fnt = ImageFont.load_default()
+    except Exception:
+        fnt = None
+    _TYPO_FONT_CACHE[key] = fnt
+    return fnt
+
+
+def _compute_audio_rms_per_frame(wav_path: Path, out_fps: int, total_frames: int) -> Any:
+    """Compute normalized per-frame RMS energy (0.0-1.0) directly from exact voice WAV."""
+    if np is None or total_frames <= 0 or not wav_path.exists():
+        return np.zeros(max(1, total_frames), dtype=np.float32) if np is not None else [0.0]
+    try:
+        with wave.open(str(wav_path), "rb") as wf:
+            sr = wf.getframerate()
+            n_ch = wf.getnchannels()
+            sw = wf.getsampwidth()
+            raw = wf.readframes(wf.getnframes())
+        if sw != 2 or not raw:
+            return np.zeros(total_frames, dtype=np.float32)
+        samples = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+        if n_ch > 1:
+            samples = samples.reshape(-1, n_ch).mean(axis=1)
+        win = max(1, int(round(sr / max(out_fps, 1))))
+        rms = np.zeros(total_frames, dtype=np.float32)
+        for idx in range(total_frames):
+            i0 = idx * win
+            i1 = min(len(samples), i0 + win)
+            if i1 > i0:
+                rms[idx] = float(np.sqrt(np.mean(samples[i0:i1] ** 2)))
+        peak = float(np.percentile(rms, 97)) if len(rms) > 4 else float(rms.max() or 1.0)
+        if peak > 1e-5:
+            rms = np.clip(rms / peak, 0.0, 1.0)
+        return rms
+    except Exception:
+        return np.zeros(total_frames, dtype=np.float32)
+
+
+def _extract_face_info(detection: Any, src_w: int, src_h: int) -> dict[str, Any]:
+    """Extract bounding box + MediaPipe FaceDetection keypoints in decoded frame coordinates."""
+    loc = detection.location_data
+    bb = loc.relative_bounding_box
+    fx = float(bb.xmin * src_w)
+    fy = float(bb.ymin * src_h)
+    fw = float(bb.width * src_w)
+    fh = float(bb.height * src_h)
+    kps: list[tuple[float, float]] = []
+    if hasattr(loc, "relative_keypoints") and loc.relative_keypoints:
+        for kp in loc.relative_keypoints:
+            kps.append((float(kp.x * src_w), float(kp.y * src_h)))
+    # MediaPipe FaceDetection keypoint indices:
+    # 0=right_eye, 1=left_eye, 2=nose_tip, 3=mouth_center, 4=right_ear, 5=left_ear
+    right_eye = kps[0] if len(kps) > 0 else (fx + fw * 0.32, fy + fh * 0.36)
+    left_eye = kps[1] if len(kps) > 1 else (fx + fw * 0.68, fy + fh * 0.36)
+    nose = kps[2] if len(kps) > 2 else (fx + fw * 0.50, fy + fh * 0.56)
+    mouth = kps[3] if len(kps) > 3 else (fx + fw * 0.50, fy + fh * 0.74)
+    right_ear = kps[4] if len(kps) > 4 else (fx + fw * 0.05, fy + fh * 0.45)
+    left_ear = kps[5] if len(kps) > 5 else (fx + fw * 0.95, fy + fh * 0.45)
+    return {
+        "box": (fx, fy, fw, fh),
+        "right_eye": right_eye,
+        "left_eye": left_eye,
+        "nose": nose,
+        "mouth": mouth,
+        "right_ear": right_ear,
+        "left_ear": left_ear,
+    }
+
+
+def _clean_caption_word(raw: str) -> str:
+    import re as _re
+    s = _re.sub(r"[^A-Za-z0-9'’\-]+", "", str(raw or "")).strip()
+    return s
+
+
+def _build_editorial_depth_beats(
+    words: list[dict[str, Any]] | None,
+    clip_start: float,
+    clip_end: float,
+) -> list[dict[str, Any]]:
+    """Group frame-accurate words into kinetic hero-word depth beats for editorial_depth_hud."""
+    if not words:
+        return []
+    duration = max(1.0, float(clip_end) - float(clip_start))
+    rel: list[dict[str, Any]] = []
+    for item in words:
+        txt = _clean_caption_word(str(item.get("word") or ""))
+        if not txt:
+            continue
+        ws = max(0.0, float(item.get("start") or 0.0) - clip_start)
+        we = min(duration, max(ws + 0.05, float(item.get("end") or ws + 0.12) - clip_start))
+        if ws >= duration - 0.05:
+            continue
+        rel.append({"word": txt, "start": ws, "end": we})
+
+    if not rel:
+        return []
+
+    # Group into crisp 1-3 word beats so giant hero word stays punchy & readable behind head
+    groups: list[list[dict[str, Any]]] = []
+    cur: list[dict[str, Any]] = []
+    for w in rel:
+        if cur:
+            gap = w["start"] - cur[-1]["end"]
+            prev_is_strong = cur[-1]["word"].lower() not in _DEPTH_STOPWORDS and len(cur[-1]["word"]) >= 4
+            if gap > 0.34 or len(cur) >= 3 or (len(cur) >= 2 and prev_is_strong and w["word"].lower() not in _DEPTH_STOPWORDS):
+                groups.append(cur)
+                cur = []
+        cur.append(w)
+    if cur:
+        groups.append(cur)
+
+    beats: list[dict[str, Any]] = []
+    script_used = 0
+    for gi, grp in enumerate(groups):
+        b_start = grp[0]["start"]
+        b_end = groups[gi + 1][0]["start"] if gi + 1 < len(groups) else duration
+        b_end = max(b_start + 0.18, min(duration, b_end))
+        # Pick strongest word in group as massive hero behind speaker
+        hero_idx = max(
+            range(len(grp)),
+            key=lambda i: (
+                0 if grp[i]["word"].lower() in _DEPTH_STOPWORDS else 1,
+                len(grp[i]["word"]),
+            ),
+        )
+        hero_raw = grp[hero_idx]["word"]
+        hero_l = hero_raw.lower()
+        connectors_before = " ".join(x["word"].upper() for x in grp[:hero_idx]).strip()
+        connectors_after = " ".join(x["word"].upper() for x in grp[hero_idx + 1 :]).strip()
+        connector = f"{connectors_before} {connectors_after}".strip()
+        # Use sweeping white calligraphy accent 2-3 times per clip on key emotional words
+        use_script = (
+            (hero_l in _SCRIPT_ACCENT_WORDS and script_used < 3 and gi > 0 and gi % 3 == 1)
+            or (script_used < 2 and len(hero_raw) in (3, 4, 5) and hero_l not in _DEPTH_STOPWORDS and gi > 2 and gi % 6 == 0)
+        )
+        if use_script:
+            script_used += 1
+            mode = "script"
+            color_rgb = (255, 255, 255)
+        else:
+            mode = "hero"
+            # Alternate vivid deep red (#E50914) and pure crisp white (#FFFFFF)
+            color_rgb = (229, 9, 20) if (gi % 2 == 0) else (255, 255, 255)
+        beats.append({
+            "start": b_start,
+            "end": b_end,
+            "hero": hero_raw.upper() if mode == "hero" else hero_raw.capitalize(),
+            "connector": connector,
+            "mode": mode,
+            "color_rgb": color_rgb,
+        })
+    return beats
+
+
+def _render_depth_text_rgba(
+    width: int,
+    height: int,
+    hero_text: str,
+    connector_text: str,
+    mode: str,
+    color_rgb: tuple[int, int, int],
+) -> tuple[Any, Any]:
+    """Render massive hero word + optional white pill connector onto RGBA layer (BGR + alpha)."""
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    text_str = hero_text or "FOCUS"
+
+    if mode == "script":
+        font_sz = 230
+        fnt = _load_font_from_paths(_SCRIPT_FONT_PATHS, font_sz)
+        while fnt is not None and font_sz > 110:
+            bbox = draw.textbbox((0, 0), text_str, font=fnt)
+            if bbox[2] - bbox[0] <= width - 70:
+                break
+            font_sz -= 14
+            fnt = _load_font_from_paths(_SCRIPT_FONT_PATHS, font_sz)
+    else:
+        # Ultra-bold condensed Anton stretched wide across letterbox window (matching NOBODY ref)
+        font_sz = 380
+        fnt = _load_font_from_paths(_ANTON_FONT_PATHS, font_sz)
+        while fnt is not None and font_sz > 130:
+            bbox = draw.textbbox((0, 0), text_str, font=fnt)
+            if bbox[2] - bbox[0] <= width - 38 and bbox[3] - bbox[1] <= height - 60:
+                break
+            font_sz -= 16
+            fnt = _load_font_from_paths(_ANTON_FONT_PATHS, font_sz)
+
+    if fnt is not None:
+        bbox = draw.textbbox((0, 0), text_str, font=fnt)
+        tw = bbox[2] - bbox[0]
+        th = bbox[3] - bbox[1]
+        tx = (width - tw) // 2 - bbox[0]
+        ty = (height - th) // 2 - bbox[1] - 42
+        # Subtle shadow behind giant white/red letters for richer separation
+        if mode == "script":
+            draw.text((tx + 3, ty + 5), text_str, font=fnt, fill=(0, 0, 0, 140))
+        draw.text((tx, ty), text_str, font=fnt, fill=(color_rgb[0], color_rgb[1], color_rgb[2], 255))
+
+    # Build foreground connector tag layer (drawn lightly over hero letters if red)
+    fg_img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    if connector_text:
+        fg_draw = ImageDraw.Draw(fg_img)
+        c_font = _load_font_from_paths(_SANS_FONT_PATHS, 34)
+        if c_font is not None:
+            cb = fg_draw.textbbox((0, 0), connector_text, font=c_font)
+            cw, ch = cb[2] - cb[0], cb[3] - cb[1]
+            cx = (width - cw) // 2 - cb[0]
+            cy = int(height * 0.14)
+            is_red_bg = mode == "hero" and color_rgb[0] > 180 and color_rgb[1] < 60
+            if is_red_bg:
+                pad_x, pad_y = 20, 8
+                rx0, ry0 = (width - cw) // 2 - pad_x, cy + cb[1] - pad_y
+                rx1, ry1 = (width + cw) // 2 + pad_x, cy + cb[3] + pad_y
+                fg_draw.rounded_rectangle((rx0, ry0, rx1, ry1), radius=6, fill=(255, 255, 255, 245))
+                fg_draw.text((cx, cy), connector_text, font=c_font, fill=(10, 10, 12, 255))
+            else:
+                fg_draw.text((cx + 2, cy + 2), connector_text, font=c_font, fill=(0, 0, 0, 180))
+                fg_draw.text((cx, cy), connector_text, font=c_font, fill=(245, 245, 248, 245))
+
+    arr_back = np.array(img, dtype=np.uint8)
+    arr_fg = np.array(fg_img, dtype=np.uint8)
+    back_bgr = arr_back[:, :, [2, 1, 0]].copy()
+    back_a = (arr_back[:, :, 3:4].astype(np.float32) / 255.0)
+    fg_bgr = arr_fg[:, :, [2, 1, 0]].copy()
+    fg_a = (arr_fg[:, :, 3:4].astype(np.float32) / 255.0)
+    return (back_bgr, back_a), (fg_bgr, fg_a)
+
+
+def _build_two_tier_chunks(
+    words: list[dict[str, Any]] | None,
+    clip_start: float,
+    clip_end: float,
+) -> list[dict[str, Any]]:
+    """Build punchy 3-5 word English two-tier chunks for focus_box_dark_glow."""
+    if not words:
+        return []
+    duration = max(1.0, float(clip_end) - float(clip_start))
+    rel: list[dict[str, Any]] = []
+    for item in words:
+        txt = _clean_caption_word(str(item.get("word") or ""))
+        if not txt:
+            continue
+        ws = max(0.0, float(item.get("start") or 0.0) - clip_start)
+        we = min(duration, max(ws + 0.05, float(item.get("end") or ws + 0.12) - clip_start))
+        if ws >= duration - 0.05:
+            continue
+        rel.append({"word": txt.upper(), "start": ws, "end": we})
+    if not rel:
+        return []
+
+    chunks: list[list[dict[str, Any]]] = []
+    cur: list[dict[str, Any]] = []
+    for w in rel:
+        if cur and (len(cur) >= 5 or w["start"] - cur[-1]["end"] > 0.40 or sum(len(x["word"]) + 1 for x in cur) + len(w["word"]) > 28):
+            chunks.append(cur)
+            cur = []
+        cur.append(w)
+    if cur:
+        chunks.append(cur)
+
+    out: list[dict[str, Any]] = []
+    for ci, ch in enumerate(chunks):
+        c_start = ch[0]["start"]
+        c_end = chunks[ci + 1][0]["start"] if ci + 1 < len(chunks) else duration
+        c_end = max(c_start + 0.25, min(duration, c_end))
+        toks = [x["word"] for x in ch]
+        if len(toks) <= 2:
+            hero = " ".join(toks)
+            sub = ""
+        elif len(toks) == 3:
+            hero = " ".join(toks[:2])
+            sub = toks[2]
+        elif len(toks) == 4:
+            hero = " ".join(toks[:2])
+            sub = " ".join(toks[2:])
+        else:
+            hero = " ".join(toks[:3])
+            sub = " ".join(toks[3:])
+        out.append({"start": c_start, "end": c_end, "hero": hero, "sub": sub})
+    return out
+
+
+def _render_two_tier_caption_rgba(width: int, hero_text: str, sub_text: str) -> tuple[Any, Any]:
+    """Render #FF1A1A dark-red vertical-gradient + outer red glow hero line + white supporting line."""
+    cap_h = 310
+    img = Image.new("RGBA", (width, cap_h), (0, 0, 0, 0))
+    hero = (hero_text or "").upper().strip()
+    sub = (sub_text or "").upper().strip()
+
+    if hero:
+        h_size = 112
+        hfnt = _load_font_from_paths(_ANTON_FONT_PATHS, h_size)
+        probe = ImageDraw.Draw(img)
+        while hfnt is not None and h_size > 58:
+            hb = probe.textbbox((0, 0), hero, font=hfnt)
+            if hb[2] - hb[0] <= width - 92:
+                break
+            h_size -= 6
+            hfnt = _load_font_from_paths(_ANTON_FONT_PATHS, h_size)
+
+        if hfnt is not None:
+            hb = probe.textbbox((0, 0), hero, font=hfnt)
+            hw, hh = hb[2] - hb[0], hb[3] - hb[1]
+            hx = (width - hw) // 2 - hb[0]
+            hy = 62 - hb[1]
+
+            # Build alpha mask of hero text for true vertical red gradient & soft outer glow
+            mask_im = Image.new("L", (width, cap_h), 0)
+            ImageDraw.Draw(mask_im).text((hx, hy), hero, font=hfnt, fill=255)
+            mask_arr = np.array(mask_im, dtype=np.float32) / 255.0
+
+            # Outer red glow pass via fast OpenCV Gaussian blur
+            glow_a = cv2.GaussianBlur(mask_arr, (31, 31), 9.0)
+            glow_a = np.clip(glow_a * 0.85, 0.0, 1.0)
+            canvas_rgba = np.zeros((cap_h, width, 4), dtype=np.float32)
+            # Glow color: vivid crimson #FF1A1A (RGB)
+            canvas_rgba[:, :, 0] += 255.0 * glow_a
+            canvas_rgba[:, :, 1] += 22.0 * glow_a
+            canvas_rgba[:, :, 2] += 22.0 * glow_a
+            canvas_rgba[:, :, 3] = np.maximum(canvas_rgba[:, :, 3], glow_a * 215.0)
+
+            # True vertical gradient inside letter glyph: #FF3B3B top -> #FF1414 mid -> #8C0000 bottom
+            y0_g = max(0, hy + hb[1])
+            y1_g = min(cap_h, y0_g + max(1, hh))
+            grad_t = np.zeros((cap_h, 1), dtype=np.float32)
+            grad_t[y0_g:y1_g, 0] = np.linspace(0.0, 1.0, max(1, y1_g - y0_g), dtype=np.float32)
+            grad_t[y1_g:, 0] = 1.0
+            r_col = 255.0 - 90.0 * grad_t
+            g_col = 52.0 * (1.0 - grad_t) ** 1.4
+            b_col = 38.0 * (1.0 - grad_t) ** 1.8
+
+            inv_m = 1.0 - mask_arr
+            canvas_rgba[:, :, 0] = canvas_rgba[:, :, 0] * inv_m + r_col * mask_arr
+            canvas_rgba[:, :, 1] = canvas_rgba[:, :, 1] * inv_m + g_col * mask_arr
+            canvas_rgba[:, :, 2] = canvas_rgba[:, :, 2] * inv_m + b_col * mask_arr
+            canvas_rgba[:, :, 3] = np.maximum(canvas_rgba[:, :, 3], mask_arr * 255.0)
+            img = Image.fromarray(np.clip(canvas_rgba, 0, 255).astype(np.uint8), mode="RGBA")
+            sub_y_anchor = min(cap_h - 68, y1_g + 22)
+        else:
+            sub_y_anchor = 175
+    else:
+        sub_y_anchor = 120
+
+    if sub:
+        s_size = 44
+        sfnt = _load_font_from_paths(_SANS_FONT_PATHS, s_size)
+        draw = ImageDraw.Draw(img)
+        while sfnt is not None and s_size > 26:
+            sb = draw.textbbox((0, 0), sub, font=sfnt)
+            if sb[2] - sb[0] <= width - 110:
+                break
+            s_size -= 3
+            sfnt = _load_font_from_paths(_SANS_FONT_PATHS, s_size)
+        if sfnt is not None:
+            sb = draw.textbbox((0, 0), sub, font=sfnt)
+            sw = sb[2] - sb[0]
+            sx = (width - sw) // 2 - sb[0]
+            sy = sub_y_anchor - sb[1]
+            # Crisp dark drop shadow behind white supporting line
+            draw.text((sx + 2, sy + 3), sub, font=sfnt, fill=(0, 0, 0, 215))
+            draw.text((sx, sy), sub, font=sfnt, fill=(255, 255, 255, 255))
+
+    arr = np.array(img, dtype=np.uint8)
+    bgr = arr[:, :, [2, 1, 0]].copy()
+    alpha = (arr[:, :, 3:4].astype(np.float32) / 255.0)
+    return bgr, alpha
+
+
+def _init_dust_particles(count: int = 85, seed: int = 42) -> list[tuple[float, float, float, float, float]]:
+    """Deterministic falling white dust/streak particles: (x0, y0, speed_y, length, alpha)."""
+    rng = np.random.default_rng(seed)
+    particles = []
+    for _ in range(count):
+        particles.append((
+            float(rng.uniform(0.0, 1.0)),
+            float(rng.uniform(0.0, 1.0)),
+            float(rng.uniform(0.05, 0.24)),
+            float(rng.uniform(1.0, 32.0)),  # mix of tiny dust specks & angled falling streaks
+            float(rng.uniform(0.18, 0.62)),
+        ))
+    return particles
+
+
+def _draw_dust_overlay(canvas: Any, rel_t: float, particles: list[tuple[float, float, float, float, float]]) -> None:
+    """Draw low-opacity falling white dust & angled streak particles matching dark-glow ref."""
+    h, w = canvas.shape[:2]
+    layer = np.zeros_like(canvas)
+    for x0, y0, sy, length, alpha in particles:
+        px = int(((x0 + rel_t * 0.015 * (1.0 if sy > 0.14 else -0.6)) % 1.0) * w)
+        py = int(((y0 + rel_t * sy) % 1.0) * h)
+        col_v = int(255 * alpha)
+        if length <= 4.0:
+            cv2.circle(layer, (px, py), max(1, int(length * 0.6)), (col_v, col_v, col_v), -1, cv2.LINE_AA)
+        else:
+            dx = int(length * 0.22)
+            dy = int(length)
+            cv2.line(layer, (px, py), (px - dx, py + dy), (col_v, col_v, col_v), 1, cv2.LINE_AA)
+    cv2.addWeighted(canvas, 1.0, layer, 0.55, 0.0, dst=canvas)
+
+
+def _draw_editorial_node_hud(
+    canvas: Any,
+    bx1: int,
+    by1: int,
+    bx2: int,
+    by2: int,
+    win_y0: int,
+    win_h: int,
+    out_w: int,
+    rel_t: float,
+    kps_canvas: dict[str, tuple[int, int]],
+) -> None:
+    """Render ultra-clean #E50914 face tracking box + inner alignment bar + white dotted node graph."""
+    hud_red = (20, 9, 229)  # BGR for #E50914
+    dim_red = (24, 14, 165)
+    white_soft = (232, 232, 238)
+    win_y1 = win_y0 + win_h
+
+    # Subtle outer face box & crisp L-shaped red corner brackets
+    cv2.rectangle(canvas, (bx1, by1), (bx2, by2), dim_red, 1, cv2.LINE_AA)
+    _draw_corner_box(canvas, bx1 - 10, by1 - 10, bx2 + 10, by2 + 10, hud_red, 26, 2)
+
+    # Vertical inner alignment column down face center (signature look from ref image)
+    fcx = (bx1 + bx2) // 2
+    col_w = max(18, int((bx2 - bx1) * 0.16))
+    cv2.rectangle(canvas, (fcx - col_w, by1 + 6), (fcx + col_w, by2 - 6), hud_red, 1, cv2.LINE_AA)
+
+    # Subtle red corner brackets framing the horizontal letterbox window
+    _draw_corner_box(canvas, 34, win_y0 + 18, out_w - 34, win_y1 - 18, dim_red, 28, 1)
+
+    # Compute live tracked node vertices
+    top_node = (fcx, max(win_y0 - 44, by1 - 54))
+    left_pt = kps_canvas.get("right_ear", (bx1, (by1 + by2) // 2))
+    right_pt = kps_canvas.get("left_ear", (bx2, (by1 + by2) // 2))
+    left_anchor = (max(88, bx1 - 175), min(win_y1 - 65, by1 + int((by2 - by1) * 0.62)))
+    right_anchor = (min(out_w - 135, bx2 + 135), min(win_y1 - 65, by1 + int((by2 - by1) * 0.64)))
+
+    # Ultra-thin white dotted/dashed node connectors
+    _draw_dotted_line(canvas, (fcx, by1), top_node, (195, 195, 205), 1, 8)
+    _draw_dotted_line(canvas, left_pt, left_anchor, (180, 180, 190), 1, 8)
+    _draw_dotted_line(canvas, right_pt, right_anchor, (180, 180, 190), 1, 8)
+    _draw_dotted_line(canvas, top_node, left_pt, (130, 130, 145), 1, 10)
+    _draw_dotted_line(canvas, top_node, right_pt, (130, 130, 145), 1, 10)
+
+    # Tiny crisp square vertices
+    for pt in (top_node, left_anchor, right_anchor):
+        cv2.rectangle(canvas, (pt[0] - 3, pt[1] - 3), (pt[0] + 3, pt[1] + 3), white_soft, -1)
+    # Small corner reticle around top node
+    _draw_corner_box(canvas, top_node[0] - 18, top_node[1] - 16, top_node[0] + 18, top_node[1] + 16, hud_red, 9, 1)
+
+    # Live dynamic monospace coordinate readouts
+    mono_fnt = cv2.FONT_HERSHEY_PLAIN
+    cv2.putText(canvas, f"x: {top_node[0]}  y: {top_node[1]}", (top_node[0] - 58, top_node[1] - 24), mono_fnt, 1.15, white_soft, 1, cv2.LINE_AA)
+    cv2.putText(canvas, f"x: {left_anchor[0]}  y: {left_anchor[1]}", (max(18, left_anchor[0] - 26), left_anchor[1] - 12), mono_fnt, 1.05, (210, 210, 218), 1, cv2.LINE_AA)
+    cv2.putText(canvas, f"x: {right_anchor[0]}  y: {right_anchor[1]}", (max(18, min(out_w - 165, right_anchor[0] - 42)), right_anchor[1] - 12), mono_fnt, 1.05, (210, 210, 218), 1, cv2.LINE_AA)
+
+
+def _apply_focus_eye_box_hud(
+    canvas: Any,
+    eye_box: tuple[int, int, int, int],
+    rel_t: float,
+    rms_val: float,
+    frame_idx: int,
+) -> None:
+    """Draw white camera viewfinder FOCUS box around eyes with scanlines + micro glitch + peak glow INSIDE ONLY."""
+    h, w = canvas.shape[:2]
+    x1, y1, x2, y2 = eye_box
+    x1 = max(24, min(w - 140, x1))
+    y1 = max(48, min(h - 140, y1))
+    x2 = max(x1 + 110, min(w - 24, x2))
+    y2 = max(y1 + 64, min(h - 48, y2))
+
+    roi = canvas[y1:y2, x1:x2].astype(np.float32)
+    rh, rw = roi.shape[:2]
+    if rh < 10 or rw < 10:
+        return
+
+    # 1. Subtle horizontal scanlines inside bounding box ONLY
+    sl = np.ones((rh, 1, 1), dtype=np.float32)
+    sl[::3, 0, 0] = 0.78
+    sl[1::3, 0, 0] = 1.06
+    roi *= sl
+
+    # 2. Soft glowing highlight bloom synced to live audio RMS peaks
+    glow_strength = 0.08 + 0.28 * (rms_val ** 1.6)
+    roi = roi * (1.0 + glow_strength) + (18.0 * glow_strength)
+
+    # 3. Occasional micro digital glitch blocks (white/gray pixel shifts on audio peaks!)
+    if rms_val > 0.56 or (frame_idx % 23 in (0, 1)):
+        rng = np.random.default_rng(frame_idx * 97 + 13)
+        n_blocks = 3 + int(rms_val * 6)
+        for _ in range(n_blocks):
+            bh = int(rng.integers(max(4, rh // 14), max(8, rh // 4)))
+            bw = int(rng.integers(max(18, rw // 7), max(32, rw // 2)))
+            by = int(rng.integers(0, max(1, rh - bh)))
+            bx = int(rng.integers(0, max(1, rw - bw)))
+            shift_val = float(rng.uniform(190.0, 255.0))
+            alpha_g = float(rng.uniform(0.18, 0.52) * max(0.55, rms_val))
+            roi[by : by + bh, bx : bx + bw] = roi[by : by + bh, bx : bx + bw] * (1.0 - alpha_g) + shift_val * alpha_g
+        # Subtle 1-row horizontal RGB tear inside eye box
+        ty = int(rng.integers(4, max(6, rh - 6)))
+        sh_px = int(rng.integers(-14, 15))
+        if sh_px != 0:
+            roi[ty : min(rh, ty + 4)] = np.roll(roi[ty : min(rh, ty + 4)], sh_px, axis=1)
+
+    canvas[y1:y2, x1:x2] = np.clip(roi, 0, 255).astype(np.uint8)
+
+    # Crisp thin white camera viewfinder border + left/right crosshair ticks
+    white = (245, 245, 250)
+    cv2.rectangle(canvas, (x1, y1), (x2, y2), white, 2, cv2.LINE_AA)
+    mid_y = (y1 + y2) // 2
+    cv2.line(canvas, (x1 - 11, mid_y), (x1 + 11, mid_y), white, 2, cv2.LINE_AA)
+    cv2.line(canvas, (x2 - 11, mid_y), (x2 + 11, mid_y), white, 2, cv2.LINE_AA)
+    # Tracked-out uppercase "FOCUS" label on top-left corner
+    label = "F O C U S"
+    cv2.putText(canvas, label, (x1 + 2, max(28, y1 - 14)), cv2.FONT_HERSHEY_SIMPLEX, 0.72, white, 2, cv2.LINE_AA)
+
+
+def _apply_grunge_charcoal_outro(width: int, height: int, title_text: str, handle: str, progress: float) -> Any:
+    """Minimal dark charcoal grunge frame with subtle film scratches + wide-tracked uppercase title."""
+    frame = np.full((height, width, 3), 18, dtype=np.float32)
+    rng = np.random.default_rng(int(progress * 18) + 77)
+    grain = rng.integers(-6, 7, size=(height // 4, width // 4, 1), dtype=np.int16).astype(np.float32)
+    frame += cv2.resize(grain, (width, height), interpolation=cv2.INTER_NEAREST)[:, :, None]
+    out = np.clip(frame, 0, 255).astype(np.uint8)
+    # Subtle vertical film scratches
+    for _ in range(3):
+        sx = int(rng.integers(60, width - 60))
+        cv2.line(out, (sx, 0), (sx + int(rng.integers(-6, 7)), height), (38, 38, 42), 1)
+    # Wide-tracked minimal uppercase title + handle
+    pil_im = Image.fromarray(cv2.cvtColor(out, cv2.COLOR_BGR2RGB))
+    draw = ImageDraw.Draw(pil_im)
+    t_fnt = _load_font_from_paths(_SANS_FONT_PATHS, 38)
+    h_fnt = _load_font_from_paths(_MONO_FONT_PATHS, 26)
+    tracked = " ".join(list((title_text or "STAY FOCUSED").upper()[:18]))
+    if t_fnt is not None:
+        tb = draw.textbbox((0, 0), tracked, font=t_fnt)
+        draw.text(((width - (tb[2] - tb[0])) // 2, height // 2 - 42), tracked, font=t_fnt, fill=(238, 238, 242))
+    if handle and h_fnt is not None:
+        hb = draw.textbbox((0, 0), handle, font=h_fnt)
+        draw.text(((width - (hb[2] - hb[0])) // 2, height // 2 + 26), handle, font=h_fnt, fill=(229, 9, 20))
+    res_bgr = cv2.cvtColor(np.array(pil_im), cv2.COLOR_RGB2BGR)
+    fade = min(1.0, progress / 0.22) * min(1.0, max(0.0, (1.0 - progress) / 0.25))
+    return (res_bgr.astype(np.float32) * fade).astype(np.uint8)
+
+
 def _probe_source_video_info(source_video: Path) -> tuple[int, int, float, float]:
     """Probe (width, height, fps, duration_sec) from source video via ffprobe."""
     cmd = [
@@ -1029,14 +1650,19 @@ def render_composited_style_mp4(
 
     out_w = int(settings.output_width)
     out_h = int(settings.output_height)
-    out_fps = int(settings.output_fps)
+    out_fps = 60 if style_id in HIGH_FPS_STYLES else int(settings.output_fps)
     duration = max(1.0, clip_end - clip_start)
     clean_handle = (subscribe_handle or "").strip()
-    popup_sec = 2.2 if clean_handle else 0.0
-    outro_sec = 1.2 if style_id in ("hud_tracker", "hud_tracker_shutter") else (0.75 if style_id in ("editorial_broll", "text_roll_broll", "vanish_text_cinema", "constant_pressure_blur") else 0.55)
+    popup_sec = (1.8 if style_id == "editorial_depth_hud" else 2.2) if clean_handle else 0.0
+    outro_sec = 1.2 if style_id in ("hud_tracker", "hud_tracker_shutter", "editorial_depth_hud") else (0.75 if style_id in ("editorial_broll", "text_roll_broll", "vanish_text_cinema", "constant_pressure_blur", "focus_box_dark_glow") else 0.55)
     windows = text_roll_windows or []
     phrase_spans = _build_phrase_spans(words, clip_start, clip_end) if style_id == "constant_pressure_blur" else []
     halation_cache: dict[tuple[str, ...], tuple[Any, Any, Any]] = {}
+    depth_beats = _build_editorial_depth_beats(words, clip_start, clip_end) if style_id == "editorial_depth_hud" else []
+    depth_layer_cache: dict[int, tuple[tuple[Any, Any], tuple[Any, Any]]] = {}
+    two_tier_chunks = _build_two_tier_chunks(words, clip_start, clip_end) if style_id == "focus_box_dark_glow" else []
+    two_tier_cache: dict[int, tuple[Any, Any]] = {}
+    dust_particles = _init_dust_particles(count=95, seed=107) if style_id == "focus_box_dark_glow" else []
 
     # Probe exact source geometry & duration via ffprobe (fallback to OpenCV)
     src_w, src_h, src_fps, src_dur = _probe_source_video_info(source_video)
@@ -1061,6 +1687,7 @@ def render_composited_style_mp4(
         target_lufs=settings.target_lufs,
         sample_rate=48000,
     )
+    audio_rms = _compute_audio_rms_per_frame(voice_wav, out_fps, total_frames) if style_id == "focus_box_dark_glow" else None
 
     # Prefer frame-accurate FFmpeg rawvideo decoder so lips/captions never drift from keyframe snap
     dec_proc: subprocess.Popen[bytes] | None = None
@@ -1115,7 +1742,7 @@ def render_composited_style_mp4(
             face_det = mp.solutions.face_detection.FaceDetection(model_selection=1, min_detection_confidence=0.45)
         except Exception:
             face_det = None
-        if style_id in ("stage_cutout_rgb", "hud_tracker"):
+        if style_id in ("stage_cutout_rgb", "hud_tracker", "editorial_depth_hud", "focus_box_dark_glow"):
             try:
                 seg_model = mp.solutions.selfie_segmentation.SelfieSegmentation(model_selection=1)
             except Exception:
@@ -1171,6 +1798,7 @@ def render_composited_style_mp4(
     frame_bytes = frame_w * frame_h * 3
     smooth_cx = src_w / 2.0
     smooth_face_box: tuple[float, float, float, float] | None = None
+    smooth_face_info: dict[str, Any] | None = None
     last_frame = None
     src_frame_idx = -1
     cached_mask = None
@@ -1196,6 +1824,9 @@ def render_composited_style_mp4(
     yy_r, xx_r = np.ogrid[:out_h, :out_w]
     dist_r = np.sqrt(((xx_r - out_w * 0.5) / (out_w * 0.65)) ** 2 + ((yy_r - out_h * 0.5) / (out_h * 0.48)) ** 2)
     base_radial = np.clip(1.0 - dist_r * 0.78, 0.06, 1.0).astype(np.float32) ** 1.45
+    # Heavy moody edge vignette for focus_box_dark_glow (deep black corners + bottom subtitle void)
+    dist_v = np.sqrt(((xx_r - out_w * 0.5) / (out_w * 0.56)) ** 2 + ((yy_r - out_h * 0.38) / (out_h * 0.46)) ** 2)
+    heavy_vignette = np.clip(1.0 - np.clip(dist_v - 0.25, 0.0, 1.2) * 0.92, 0.04, 1.0).astype(np.float32)[:, :, None]
 
     # Precompute subtle scanline multiplier for upgraded hud_tracker
     scanlines = np.ones((strip_h, 1, 1), dtype=np.float32)
@@ -1203,6 +1834,7 @@ def render_composited_style_mp4(
 
     # Precompute transition edge times for whip-dip SFX/blackout sync
     window_edges = [t_edge for ws, we in windows for t_edge in (ws, we) if t_edge < exact_content_dur - 0.1]
+    det_stride = 2 if style_id in HIGH_FPS_STYLES else 3
 
     try:
         for out_idx in range(total_frames):
@@ -1224,24 +1856,35 @@ def render_composited_style_mp4(
             if last_frame is None:
                 last_frame = np.zeros((frame_h, frame_w, 3), dtype=np.uint8)
 
-            # Detect face every 3rd frame for speed + smooth tracking
-            if face_det is not None and (out_idx % 3 == 0 or smooth_face_box is None):
+            # Detect face & keypoints every Nth frame for smooth gimbal-like tracking
+            if face_det is not None and (out_idx % det_stride == 0 or smooth_face_box is None):
                 small_rgb = cv2.cvtColor(cv2.resize(last_frame, (480, max(2, int(480 * src_h / src_w)))), cv2.COLOR_BGR2RGB)
                 res = face_det.process(small_rgb)
                 if res and res.detections:
                     best = max(res.detections, key=lambda d: d.location_data.relative_bounding_box.width * d.location_data.relative_bounding_box.height)
-                    bb = best.location_data.relative_bounding_box
-                    fx = bb.xmin * src_w
-                    fy = bb.ymin * src_h
-                    fw = bb.width * src_w
-                    fh = bb.height * src_h
+                    info = _extract_face_info(best, src_w, src_h)
+                    fx, fy, fw, fh = info["box"]
                     fcx = fx + fw / 2.0
-                    smooth_cx = 0.25 * fcx + 0.75 * smooth_cx
-                    if smooth_face_box is None:
+                    alpha_cx = 0.22 if style_id in HIGH_FPS_STYLES else 0.25
+                    smooth_cx = alpha_cx * fcx + (1.0 - alpha_cx) * smooth_cx
+                    if smooth_face_box is None or smooth_face_info is None:
                         smooth_face_box = (fx, fy, fw, fh)
+                        smooth_face_info = info
                     else:
                         sx, sy, sw, sh = smooth_face_box
-                        smooth_face_box = (0.3 * fx + 0.7 * sx, 0.3 * fy + 0.7 * sy, 0.3 * fw + 0.7 * sw, 0.3 * fh + 0.7 * sh)
+                        k_a = 0.28
+                        smooth_face_box = (
+                            k_a * fx + (1.0 - k_a) * sx,
+                            k_a * fy + (1.0 - k_a) * sy,
+                            k_a * fw + (1.0 - k_a) * sw,
+                            k_a * fh + (1.0 - k_a) * sh,
+                        )
+                        new_info: dict[str, Any] = {"box": smooth_face_box}
+                        for key_name in ("right_eye", "left_eye", "nose", "mouth", "right_ear", "left_ear"):
+                            nx, ny = info[key_name]
+                            ox, oy = smooth_face_info[key_name]
+                            new_info[key_name] = (k_a * nx + (1.0 - k_a) * ox, k_a * ny + (1.0 - k_a) * oy)
+                        smooth_face_info = new_info
 
             canvas = np.zeros((out_h, out_w, 3), dtype=np.uint8)
 
@@ -1604,21 +2247,255 @@ def render_composited_style_mp4(
                         alpha = min(1.0, 0.16 + abs(rel_t - c_start) / 0.14 * 0.84)
                         canvas = (canvas.astype(np.float32) * alpha).astype(np.uint8)
 
+            elif style_id == "editorial_depth_hud":
+                # STYLE_13: Editorial Depth-Text & Node-Tracking HUD (matching NOBODY ref)
+                win_h = 700
+                win_y0 = (out_h - win_h) // 2
+                crop_h = min(src_h, int(round(src_w * (win_h / out_w))))
+                crop_w = min(src_w, int(round(crop_h * (out_w / win_h))))
+                sx0 = int(max(0, min(src_w - crop_w, smooth_cx - crop_w / 2.0)))
+                sy0 = int(max(0, (src_h - crop_h) * 0.24))
+                strip = cv2.resize(last_frame[sy0 : sy0 + crop_h, sx0 : sx0 + crop_w], (out_w, win_h), interpolation=cv2.INTER_LINEAR)
+
+                # Slightly desaturated, crisp high-contrast editorial grading on speaker
+                sf = strip.astype(np.float32)
+                luma = (0.114 * sf[:, :, 0] + 0.587 * sf[:, :, 1] + 0.299 * sf[:, :, 2])[:, :, None]
+                sf = luma * 0.22 + sf * 0.78
+                sf = np.clip((sf - 118.0) * 1.14 + 114.0, 0, 255)
+                graded_strip = sf.astype(np.uint8)
+
+                # MediaPipe Selfie Segmentation (run every 2nd frame at 60fps & smoothly blend)
+                if seg_model is not None:
+                    if out_idx % 2 == 0 or cached_mask is None:
+                        seg_rgb = cv2.cvtColor(cv2.resize(strip, (384, max(2, int(384 * win_h / out_w)))), cv2.COLOR_BGR2RGB)
+                        seg_res = seg_model.process(seg_rgb)
+                        if seg_res and seg_res.segmentation_mask is not None:
+                            m_raw = cv2.resize(seg_res.segmentation_mask.astype(np.float32), (out_w, win_h), interpolation=cv2.INTER_LINEAR)
+                            m_soft = np.clip((m_raw - 0.34) / 0.34, 0.0, 1.0)
+                            m_soft = cv2.GaussianBlur(m_soft, (7, 7), 0)[:, :, None]
+                            if cached_mask is None or cached_mask.shape != m_soft.shape:
+                                cached_mask = m_soft
+                            else:
+                                cached_mask = 0.55 * m_soft + 0.45 * cached_mask
+                    fg_mask = cached_mask if cached_mask is not None else np.zeros((win_h, out_w, 1), dtype=np.float32)
+                else:
+                    yy_m, xx_m = np.ogrid[:win_h, :out_w]
+                    d_m = ((xx_m - out_w * 0.5) / (out_w * 0.32)) ** 2 + ((yy_m - win_h * 0.58) / (win_h * 0.55)) ** 2
+                    fg_mask = np.clip(1.0 - (d_m - 0.55) / 0.45, 0.0, 1.0).astype(np.float32)[:, :, None]
+
+                # Layer 1: Pure dark letterbox canvas (#040406) so massive hero text pops cleanly
+                lb = np.full((win_h, out_w, 3), (6, 4, 4), dtype=np.float32)
+
+                # Layer 2: Massive Hero Typography BEHIND speaker head & shoulders
+                active_beat_idx = -1
+                for bi, bt in enumerate(depth_beats):
+                    if bt["start"] <= rel_t < bt["end"]:
+                        active_beat_idx = bi
+                        break
+                fg_pill_layer = None
+                if active_beat_idx >= 0:
+                    if active_beat_idx not in depth_layer_cache:
+                        bt = depth_beats[active_beat_idx]
+                        depth_layer_cache[active_beat_idx] = _render_depth_text_rgba(
+                            out_w, win_h, bt["hero"], bt["connector"], bt["mode"], bt["color_rgb"]
+                        )
+                    (back_bgr, back_a), (fg_bgr, fg_a) = depth_layer_cache[active_beat_idx]
+                    # Subtle crisp micro-slide on word entry (zero lag)
+                    dt = rel_t - depth_beats[active_beat_idx]["start"]
+                    if dt < 0.09:
+                        shift_y = int(round((1.0 - dt / 0.09) * 14.0))
+                        if shift_y > 0:
+                            back_bgr_s = np.roll(back_bgr, shift_y, axis=0)
+                            back_a_s = np.roll(back_a, shift_y, axis=0)
+                            back_a_s[:shift_y] = 0.0
+                        else:
+                            back_bgr_s, back_a_s = back_bgr, back_a
+                    else:
+                        back_bgr_s, back_a_s = back_bgr, back_a
+                    lb = lb * (1.0 - back_a_s) + back_bgr_s.astype(np.float32) * back_a_s
+                    fg_pill_layer = (fg_bgr, fg_a)
+
+                # Layer 3: Rotoscoped crisp foreground speaker IN FRONT of giant hero word!
+                lb = lb * (1.0 - fg_mask) + graded_strip.astype(np.float32) * fg_mask
+
+                # Soft top/bottom fade into pure #000000 letterbox edges
+                lb_u8 = np.clip(lb, 0, 255).astype(np.uint8)
+                canvas[win_y0 : win_y0 + win_h, :] = lb_u8
+
+                # Optional connecting white highlight pill layer
+                if fg_pill_layer is not None:
+                    fg_bgr, fg_a = fg_pill_layer
+                    roi = canvas[win_y0 : win_y0 + win_h, :].astype(np.float32)
+                    canvas[win_y0 : win_y0 + win_h, :] = np.clip(roi * (1.0 - fg_a) + fg_bgr.astype(np.float32) * fg_a, 0, 255).astype(np.uint8)
+
+                # Layer 4: Computer-vision #E50914 face box, inner vertical bar & white node graph
+                kps_canvas: dict[str, tuple[int, int]] = {}
+                if smooth_face_box is not None:
+                    fx, fy, fw, fh = smooth_face_box
+                    bx1 = int((fx - sx0) * (out_w / crop_w))
+                    by1 = int(win_y0 + (fy - sy0) * (win_h / crop_h))
+                    bx2 = int(bx1 + fw * (out_w / crop_w))
+                    by2 = int(by1 + fh * (win_h / crop_h))
+                    if smooth_face_info is not None:
+                        for key_name in ("right_eye", "left_eye", "nose", "mouth", "right_ear", "left_ear"):
+                            kx, ky = smooth_face_info[key_name]
+                            kps_canvas[key_name] = (
+                                int((kx - sx0) * (out_w / crop_w)),
+                                int(win_y0 + (ky - sy0) * (win_h / crop_h)),
+                            )
+                else:
+                    bx1, by1, bx2, by2 = out_w // 2 - 125, win_y0 + 165, out_w // 2 + 125, win_y0 + 475
+                bx1, bx2 = max(48, bx1), min(out_w - 48, bx2)
+                by1, by2 = max(win_y0 + 16, by1), min(win_y0 + win_h - 16, by2)
+                _draw_editorial_node_hud(canvas, bx1, by1, bx2, by2, win_y0, win_h, out_w, rel_t, kps_canvas)
+
+            elif style_id == "focus_box_dark_glow":
+                # STYLE_14: Cinematic Dark-Glow Focus Box Edit (matching FOCUS eye-box ref)
+                # Tight portrait framing centered smoothly on speaker's head & eyes
+                target_ratio = out_w / max(out_h, 1)
+                src_ratio = src_w / max(src_h, 1)
+                if src_ratio > target_ratio:
+                    crop_h = src_h
+                    crop_w = max(2, int(round(crop_h * target_ratio)))
+                    x0_c = int(round(max(0.0, min(float(src_w - crop_w), smooth_cx - crop_w / 2.0))))
+                    y0_c = 0
+                else:
+                    crop_w = src_w
+                    crop_h = max(2, int(round(crop_w / target_ratio)))
+                    x0_c = 0
+                    y0_c = max(0, (src_h - crop_h) // 2)
+                full_v = cv2.resize(last_frame[y0_c : y0_c + crop_h, x0_c : x0_c + crop_w], (out_w, out_h), interpolation=cv2.INTER_LINEAR)
+
+                # Isolate speaker via SelfieSegmentation for dark #000000 backdrop + warm golden rim light
+                if seg_model is not None:
+                    if out_idx % 2 == 0 or cached_mask is None:
+                        seg_rgb = cv2.cvtColor(cv2.resize(full_v, (288, 512)), cv2.COLOR_BGR2RGB)
+                        seg_res = seg_model.process(seg_rgb)
+                        if seg_res and seg_res.segmentation_mask is not None:
+                            m_raw = cv2.resize(seg_res.segmentation_mask.astype(np.float32), (out_w, out_h), interpolation=cv2.INTER_LINEAR)
+                            m_soft = np.clip((m_raw - 0.30) / 0.38, 0.0, 1.0)
+                            m_soft = cv2.GaussianBlur(m_soft, (11, 11), 0)[:, :, None]
+                            if cached_mask is None or cached_mask.shape != m_soft.shape:
+                                cached_mask = m_soft
+                            else:
+                                cached_mask = 0.55 * m_soft + 0.45 * cached_mask
+                    fg_m = cached_mask if cached_mask is not None else np.ones((out_h, out_w, 1), dtype=np.float32)
+                else:
+                    fg_m = np.ones((out_h, out_w, 1), dtype=np.float32)
+
+                # Moody high-contrast golden-shadow grade on speaker
+                ff = full_v.astype(np.float32)
+                ff = np.clip((ff - 105.0) * 1.24 + 92.0, 0, 255)
+                # Warm golden highlight push on lit skin/hair (keeps shadows deep black)
+                hl = np.clip((ff.max(axis=2, keepdims=True) - 110.0) / 145.0, 0.0, 1.0)
+                ff[:, :, 2] = np.clip(ff[:, :, 2] + hl[:, :, 0] * 28.0, 0, 255)  # R
+                ff[:, :, 1] = np.clip(ff[:, :, 1] + hl[:, :, 0] * 14.0, 0, 255)  # G
+                ff[:, :, 0] = np.clip(ff[:, :, 0] - hl[:, :, 0] * 12.0, 0, 255)  # B
+
+                # Golden rim-light contour extracted from segmentation mask edge (when seg active)
+                if seg_model is not None and cached_mask is not None:
+                    m_u8 = (fg_m[:, :, 0] * 255).astype(np.uint8)
+                    kernel_r = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))
+                    rim = cv2.subtract(cv2.dilate(m_u8, kernel_r), cv2.erode(m_u8, kernel_r))
+                    rim_f = (cv2.GaussianBlur(rim.astype(np.float32) / 255.0, (15, 15), 0))[:, :, None]
+                    # Bias rim light softly toward top hair/shoulders
+                    top_bias = np.linspace(1.0, 0.15, out_h, dtype=np.float32)[:, None, None]
+                    rim_gold = np.zeros_like(ff)
+                    rim_gold[:, :, 0] = 48.0
+                    rim_gold[:, :, 1] = 152.0
+                    rim_gold[:, :, 2] = 255.0
+                    ff = np.clip(ff + rim_gold * rim_f * top_bias * 0.65, 0, 255)
+
+                # Darken background toward near-pure black (#000000) & apply heavy vignette
+                bg_dark = ff * 0.07
+                comp = bg_dark * (1.0 - fg_m) + ff * fg_m
+                comp *= heavy_vignette
+                canvas = np.clip(comp, 0, 255).astype(np.uint8)
+
+                # Falling white dust / particle streaks behind/around speaker
+                _draw_dust_overlay(canvas, rel_t, dust_particles)
+
+                # Eye-locked FOCUS camera viewfinder box with scanlines + micro glitch + RMS glow INSIDE ONLY
+                rms_val = float(audio_rms[out_idx]) if (audio_rms is not None and out_idx < len(audio_rms)) else 0.25
+                if smooth_face_info is not None:
+                    re_x, re_y = smooth_face_info["right_eye"]
+                    le_x, le_y = smooth_face_info["left_eye"]
+                    fx, fy, fw, fh = smooth_face_info["box"]
+                    # Map decoded-frame coords -> full_v (out_w x out_h)
+                    re_cx = (re_x - x0_c) * (out_w / crop_w)
+                    le_cx = (le_x - x0_c) * (out_w / crop_w)
+                    eye_mid_y = ((re_y + le_y) * 0.5 - y0_c) * (out_h / crop_h)
+                    eye_span = max(abs(le_cx - re_cx), fw * (out_w / crop_w) * 0.45)
+                    box_w = max(320, min(int(out_w * 0.78), int(eye_span * 2.15)))
+                    box_h = max(145, min(280, int(box_w * 0.40)))
+                    eye_mid_x = (re_cx + le_cx) * 0.5
+                    ex1 = int(eye_mid_x - box_w * 0.5)
+                    ey1 = int(eye_mid_y - box_h * 0.52)
+                    ex2 = ex1 + box_w
+                    ey2 = ey1 + box_h
+                else:
+                    ex1, ey1, ex2, ey2 = out_w // 2 - 250, int(out_h * 0.27), out_w // 2 + 250, int(out_h * 0.40)
+                _apply_focus_eye_box_hud(canvas, (ex1, ey1, ex2, ey2), rel_t, rms_val, out_idx)
+
+                # Two-tier kinetic English captions (#FF1A1A gradient glow hero + white supporting line)
+                active_ci = -1
+                for ci, ch in enumerate(two_tier_chunks):
+                    if ch["start"] <= rel_t < ch["end"]:
+                        active_ci = ci
+                        break
+                if active_ci >= 0:
+                    if active_ci not in two_tier_cache:
+                        ch = two_tier_chunks[active_ci]
+                        two_tier_cache[active_ci] = _render_two_tier_caption_rgba(out_w, ch["hero"], ch["sub"])
+                    c_bgr, c_a = two_tier_cache[active_ci]
+                    dt = rel_t - two_tier_chunks[active_ci]["start"]
+                    if dt < 0.12:
+                        p = dt / 0.12
+                        fade_c = min(1.0, p * 1.25)
+                        scale_c = 0.90 + 0.14 * min(1.0, p / 0.65) if p < 0.65 else 1.04 - 0.04 * ((p - 0.65) / 0.35)
+                    else:
+                        fade_c, scale_c = 1.0, 1.0
+                    ch_h, ch_w = c_bgr.shape[:2]
+                    if abs(scale_c - 1.0) > 0.008:
+                        nw = max(4, int(round(ch_w * scale_c)))
+                        nh = max(4, int(round(ch_h * scale_c)))
+                        rc = cv2.resize(c_bgr, (nw, nh), interpolation=cv2.INTER_LINEAR)
+                        ra = cv2.resize(c_a[:, :, 0], (nw, nh), interpolation=cv2.INTER_LINEAR)[:, :, None] * fade_c
+                    else:
+                        rc, ra = c_bgr, c_a * fade_c
+                        nw, nh = ch_w, ch_h
+                    dst_y0 = int(out_h * 0.72) - (nh - ch_h) // 2
+                    dst_x0 = (out_w - nw) // 2
+                    x1_c, y1_c = min(out_w, dst_x0 + nw), min(out_h, dst_y0 + nh)
+                    sx0_c, sy0_c = max(0, -dst_x0), max(0, -dst_y0)
+                    dx0_c, dy0_c = max(0, dst_x0), max(0, dst_y0)
+                    rw_c, rh_c = x1_c - dx0_c, y1_c - dy0_c
+                    if rw_c > 0 and rh_c > 0:
+                        roi_c = canvas[dy0_c:y1_c, dx0_c:x1_c].astype(np.float32)
+                        c_roi = rc[sy0_c : sy0_c + rh_c, sx0_c : sx0_c + rw_c].astype(np.float32)
+                        a_roi = ra[sy0_c : sy0_c + rh_c, sx0_c : sx0_c + rw_c]
+                        canvas[dy0_c:y1_c, dx0_c:x1_c] = np.clip(roi_c * (1.0 - a_roi) + c_roi * a_roi, 0, 255).astype(np.uint8)
+
             # Dramatic BLACKOUT opening for non-barndoor styles; gentle outro fade for all
-            shutter_openers = ("constant_pressure_blur", "shutter_dual_reveal", "sandwich_top_bottom", "hud_tracker_shutter")
+            shutter_openers = ("constant_pressure_blur", "shutter_dual_reveal", "sandwich_top_bottom", "hud_tracker_shutter", "editorial_depth_hud")
             if style_id not in shutter_openers:
                 if rel_t < 0.14:
                     canvas[:] = 0
                 elif rel_t < 0.42:
                     canvas = (canvas.astype(np.float32) * ((rel_t - 0.14) / 0.28)).astype(np.uint8)
-            if rel_t > duration - 0.38 and style_id != "hud_tracker":
+            if rel_t > duration - 0.38 and style_id not in ("hud_tracker", "editorial_depth_hud"):
                 canvas = (canvas.astype(np.float32) * max(0.0, (duration - rel_t) / 0.38)).astype(np.uint8)
 
             if proc.stdin is not None:
                 proc.stdin.write(canvas.tobytes())
 
-        # Animated 2.2s center pop-up SUBSCRIBE outro card (@RealMindsetWithMe)
-        if popup_frames > 0 and proc.stdin is not None:
+        # Outro card: dark charcoal film-scratch title for editorial_depth_hud, subscribe pop-up for others
+        if popup_frames > 0 and proc.stdin is not None and style_id == "editorial_depth_hud":
+            for p_idx in range(popup_frames):
+                prog = p_idx / max(popup_frames - 1, 1)
+                frame_out = _apply_grunge_charcoal_outro(out_w, out_h, "MASTER YOUR MIND", clean_handle, prog)
+                proc.stdin.write(frame_out.tobytes())
+        elif popup_frames > 0 and proc.stdin is not None:
             card_bgr, card_alpha = _build_subscribe_popup_card(out_w, out_h, clean_handle)
             ch, cw = card_bgr.shape[:2]
             # Soft moody blurred dark backdrop using final speaker frame if available

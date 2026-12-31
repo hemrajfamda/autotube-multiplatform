@@ -679,13 +679,27 @@ def build_youtube_english_metadata(
     title = base_title.replace("’", "'").replace("‘", "'")
     title = re.sub(r"[^\x20-\x7E]+", " ", transliterate_to_hinglish(title)).strip()
     title = _scrub_clean_text(title)
+    left, sep, right = title.partition(" | ")
     if len(title) > 74:
-        left, sep, right = title.partition(" | ")
-        max_left = max(20, 71 - len(sep) - len(right)) if sep else 71
+        max_left = max(24, 71 - len(sep) - len(right)) if sep else 71
         if len(left) > max_left:
-            left = left[:max_left].rsplit(" ", 1)[0]
-        left = _strip_dangling_tail(left)
-        title = f"{left}{sep}{right}" if sep and right else left
+            if len(eng_hook) <= max_left:
+                left = eng_hook
+            else:
+                left = left[:max_left].rsplit(" ", 1)[0]
+    left = _strip_dangling_tail(left)
+    _dangling_re = re.compile(
+        r"\s+\b(?:to|for|of|in|on|at|with|and|or|from|into|by|that|which|find|stop|get|be|make|become|your|my|the|a|an)\s*$",
+        re.IGNORECASE,
+    )
+    for _ in range(3):
+        cleaned_left = _dangling_re.sub("", left).strip()
+        if cleaned_left == left:
+            break
+        left = cleaned_left
+    if len(left) < 12 and eng_hook:
+        left = eng_hook
+    title = f"{left}{sep}{right}" if sep and right else left
     title = f"{title} #shorts #motivation"
     if len(title) > 98:
         title = title[:95].rsplit(" ", 1)[0]

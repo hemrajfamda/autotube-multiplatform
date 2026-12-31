@@ -118,7 +118,7 @@ def process_single_video(
                 logger.warning("WAV extraction failed (%s); continuing without RMS energy curve.", exc)
                 wav_path = None
 
-        # Step 3: Local word-level transcript (cached subtitle parser or faster-whisper)
+        # Step 3: Local word-level English transcript (English subtitles or Whisper translate fallback)
         try:
             words, transcript_meta = get_or_create_transcript(
                 video_id=dl.video_id,
@@ -127,13 +127,14 @@ def process_single_video(
                 video_duration=dl.duration,
                 settings=settings,
                 audio_path=wav_path,
+                force_english=True,
             )
         except RuntimeError as exc:
             if dry_run:
                 print(
                     f"\n[DRY-RUN] {dl.title} ({dl.channel_name})\n"
                     f"  Source: {dl.url}\n"
-                    f"  Note  : No usable YouTube subtitles found; full run will transcribe locally with "
+                    f"  Note  : No usable English subtitles found; full run will transcribe/translate with "
                     f"faster-whisper ({settings.whisper_model}).\n"
                 )
                 return {
@@ -148,18 +149,46 @@ def process_single_video(
                 }
             raise
 
-        # Step 4: Zero-API-key viral moment scoring (+ optional local Ollama)
-        clips = find_viral_clips(
+        # Step 4: Zero-API-key viral moment scoring (over-sample so we can keep talking-head clips!)
+        candidate_pool_size = target_clips if dry_run else min(max(target_clips * 3, 6), 12)
+        candidate_clips = find_viral_clips(
             words=words,
             video_title=dl.title,
             channel_name=dl.channel_name,
             source_url=dl.url,
             settings=settings,
             audio_wav_path=wav_path,
-            clip_count=target_clips,
+            clip_count=candidate_pool_size,
             min_seconds=min_seconds,
             max_seconds=max_seconds,
         )
+
+        # Talking-head / visible speaker face-presence gate
+        if not dry_run and dl.video_path is not None and len(candidate_clips) > 0:
+            from core.reframe import measure_speaker_face_ratio
+            scored_faces: list[tuple[float, ViralClip]] = []
+            for cand in candidate_clips:
+                face_ratio = measure_speaker_face_ratio(dl.video_path, cand.start, cand.end, samples=8)
+                logger.info(
+                    "Speaker face check [%.1f-%.1fs, score=%.1f]: face_visible=%.0f%%",
+                    cand.start,
+                    cand.end,
+                    cand.score,
+                    face_ratio * 100.0,
+                )
+                scored_faces.append((face_ratio, cand))
+            # Prefer clips with a clear speaking person visible >= 50% of sampled frames
+            talking_head = [c for fr, c in scored_faces if fr >= 0.50]
+            if len(talking_head) >= target_clips:
+                clips = talking_head[:target_clips]
+            else:
+                # Backfill with highest face-visibility candidates so speakers stay on screen
+                ordered = sorted(scored_faces, key=lambda x: (x[0] >= 0.50, round(x[0], 1), x[1].score), reverse=True)
+                clips = [c for _, c in ordered[:target_clips]]
+            for new_rank, cl in enumerate(clips, start=1):
+                cl.rank = new_rank
+        else:
+            clips = candidate_clips[:target_clips]
 
         if dry_run:
             _print_dry_run_plan(dl.title, dl.channel_name, dl.url, clips, transcript_meta)
@@ -348,7 +377,13 @@ def run_discovery_pipeline(
         count_ready_for_channel,
         get_channel_schedule_stats,
     )
-    from core.style_engine import CHANNEL4_ROTATION_STYLES, SHOWCASE4_STYLES, SHOWCASE5_STYLES, STYLE_ORDER
+    from core.style_engine import (
+        CHANNEL4_ROTATION_STYLES,
+        NEW_DUO_STYLES,
+        SHOWCASE4_STYLES,
+        SHOWCASE5_STYLES,
+        STYLE_ORDER,
+    )
 
     # Daily quota + rolling schedule buffer mode (e.g. 10 new clips/day up to 90+ days runway)
     if enqueue_channel and (daily_clips > 0 or buffer_target > 0):
@@ -437,6 +472,10 @@ def run_discovery_pipeline(
         global_style_queue = list(SHOWCASE5_STYLES)
         max_total_clips = len(global_style_queue)
         logger.info("Showcase5 batch mode enabled: %d total clips -> %s", len(global_style_queue), global_style_queue)
+    elif style_norm == "new_duo":
+        global_style_queue = list(NEW_DUO_STYLES)
+        max_total_clips = len(global_style_queue)
+        logger.info("New-Duo flagship sample mode enabled: %d total clips -> %s", len(global_style_queue), global_style_queue)
     elif style_norm == "channel4_auto":
         total_plan = max_total_clips or max(1, target_videos * (clip_count or settings.clips_per_video))
         offset = count_ready_for_channel(enqueue_channel) if enqueue_channel else 0
@@ -585,8 +624,11 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "sandwich_top_bottom",
             "vanish_text_cinema",
             "hud_tracker_shutter",
+            "editorial_depth_hud",
+            "focus_box_dark_glow",
             "showcase4",
             "showcase5",
+            "new_duo",
             "channel4_auto",
             "all_styles",
         ],
@@ -677,6 +719,10 @@ def main(argv: list[str] | None = None) -> int:
             from core.style_engine import SHOWCASE5_STYLES
             style_queue = list(SHOWCASE5_STYLES)
             clip_count = len(style_queue)
+        elif args.style == "new_duo":
+            from core.style_engine import NEW_DUO_STYLES
+            style_queue = list(NEW_DUO_STYLES)
+            clip_count = len(style_queue)
         elif args.style == "channel4_auto":
             from core.style_engine import CHANNEL4_ROTATION_STYLES
             c_n = clip_count or settings.clips_per_video
@@ -691,7 +737,7 @@ def main(argv: list[str] | None = None) -> int:
             max_seconds=max_sec,
             notify_telegram=not args.dry_run,
             record_state=not args.dry_run,
-            style_id=args.style if args.style not in ("all_styles", "showcase4", "showcase5", "channel4_auto") else "auto",
+            style_id=args.style if args.style not in ("all_styles", "showcase4", "showcase5", "new_duo", "channel4_auto") else "auto",
             style_queue=style_queue,
             enqueue_channel=args.enqueue_channel.strip(),
             subscribe_handle=args.subscribe_handle.strip(),
