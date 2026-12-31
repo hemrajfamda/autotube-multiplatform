@@ -61,7 +61,27 @@ MOTIVATION_TRIGGERS = {
     "मन", "समय", "वक़्त", "वक्त", "पैसा", "पैसे", "डर", "मेहनत", "जुनून", "लक्ष्य",
     "सपना", "सपने", "सोच", "बदल", "बदलो", "जीत", "हार", "इज़्ज़त", "इज्जत", "अकेला",
     "खुद", "ताकत", "दुनिया", "लोग", "भरोसा", "हिम्मत", "फोकस", "अनुशासन", "संघर्ष",
+    "dopamine", "burnout", "resilience", "anxiety", "overthinking", "procrastination",
+    "accountability", "purpose", "ego", "gratitude", "solitude", "ambition", "potential",
+    "sacrifice", "momentum", "neuroscience", "psychology", "trauma", "clarity", "patience",
 }
+
+STRONG_ENGLISH_HOOK_PHRASES: tuple[str, ...] = (
+    "most people", "nobody tells you", "nobody talks about", "the hardest truth",
+    "the real reason", "the biggest mistake", "the secret to", "stop doing",
+    "if you want to", "if you're struggling", "if you feel lost", "here's what",
+    "here is what", "you don't need", "don't ever", "change your life",
+    "what separates", "when you realize", "before you quit", "listen carefully",
+    "ask yourself", "the truth is", "one thing", "three things", "five things",
+)
+
+PODCAST_INTRO_AD_PENALTIES: tuple[str, ...] = (
+    "welcome back", "in this episode", "before we start", "before we begin",
+    "today's sponsor", "brought to you by", "sponsored by", "use code",
+    "discount code", "link in the description", "link in bio", "subscribe to",
+    "thanks for having me", "thank you so much for coming", "my guest today",
+    "free trial", "check out our", "sign up at", "follow me on",
+)
 
 NUMBER_HOOK_WORDS = {
     "one", "two", "three", "four", "five", "seven", "ten", "first", "second",
@@ -340,9 +360,17 @@ def _score_hook_strength(sentences: list[SentenceUnit]) -> tuple[float, list[str
     if "!" in sentences[0].text:
         score += 2.0
 
+    # Strong English motivational podcast hook phrases
+    if any(phrase in opening_lower for phrase in STRONG_ENGLISH_HOOK_PHRASES):
+        score += 6.0
+
     # Penalize weak conversational openers
     if any(opening_lower.startswith(opener) for opener in WEAK_OPENERS):
         score -= 5.0
+
+    # Heavily penalize podcast intros, guest welcomes, and sponsor/ad reads
+    if any(bad in opening_lower for bad in PODCAST_INTRO_AD_PENALTIES):
+        score -= 14.0
 
     return round(max(0.0, min(35.0, score)), 2), matched_keywords
 

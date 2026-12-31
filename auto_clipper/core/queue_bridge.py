@@ -86,6 +86,71 @@ def count_ready_for_channel(channel_id: str = "channel4", queue_file: Path = DEF
     return total
 
 
+def count_created_today_for_channel(
+    channel_id: str = "channel4",
+    queue_file: Path = DEFAULT_QUEUE_FILE,
+    now_dt: datetime | None = None,
+) -> int:
+    """Count auto_clipper clips created today (IST) for channel_id."""
+    today_prefix = (now_dt or datetime.now(IST)).strftime("%Y-%m-%d")
+    data = load_root_queue(queue_file)
+    total = 0
+    for item in data.get("videos") or []:
+        cid = str(item.get("channel_id") or "channel1").strip()
+        if cid != channel_id:
+            continue
+        if item.get("source") != "auto_clipper":
+            continue
+        created = str(item.get("created_at") or "").strip()
+        if created.startswith(today_prefix):
+            total += 1
+    return total
+
+
+def get_channel_schedule_stats(
+    channel_id: str = "channel4",
+    queue_file: Path = DEFAULT_QUEUE_FILE,
+    now_dt: datetime | None = None,
+) -> dict[str, Any]:
+    """Return full scheduling backlog & runway stats for Telegram status reporting."""
+    data = load_root_queue(queue_file)
+    slots_per_day = max(1, len(_parse_slots_ist()))
+    ready_items: list[dict[str, Any]] = []
+    uploaded_count = 0
+    failed_count = 0
+
+    for item in data.get("videos") or []:
+        cid = str(item.get("channel_id") or "channel1").strip()
+        if cid != channel_id:
+            continue
+        status = str(item.get("status") or "").lower()
+        if status in ("ready", "uploading"):
+            ready_items.append(item)
+        elif status == "uploaded":
+            uploaded_count += 1
+        elif status in ("failed", "upload_uncertain"):
+            failed_count += 1
+
+    sched_list = sorted(
+        [str(x.get("scheduled_at") or "").strip() for x in ready_items if str(x.get("scheduled_at") or "").strip()]
+    )
+    ready_count = len(ready_items)
+    runway_days = round(ready_count / slots_per_day, 1) if ready_count else 0.0
+
+    return {
+        "channel_id": channel_id,
+        "ready_count": ready_count,
+        "uploaded_count": uploaded_count,
+        "failed_count": failed_count,
+        "created_today": count_created_today_for_channel(channel_id, queue_file=queue_file, now_dt=now_dt),
+        "first_scheduled_at": sched_list[0] if sched_list else "",
+        "last_scheduled_at": sched_list[-1] if sched_list else "",
+        "slots_per_day": slots_per_day,
+        "slots_display": ", ".join(f"{h:02d}:{m:02d}" for h, m in _parse_slots_ist()),
+        "runway_days": runway_days,
+    }
+
+
 def compute_next_slot_ist(
     queue_data: dict[str, Any],
     channel_id: str = "channel4",
@@ -107,7 +172,7 @@ def compute_next_slot_ist(
         if dt and dt >= earliest:
             taken.add(dt.strftime("%Y-%m-%d %H:%M"))
 
-    for day_offset in range(0, 180):
+    for day_offset in range(0, 400):
         base_date = (now_dt + timedelta(days=day_offset)).date()
         for hh, mm in slots:
             cand = datetime(base_date.year, base_date.month, base_date.day, hh, mm, 0, tzinfo=IST)

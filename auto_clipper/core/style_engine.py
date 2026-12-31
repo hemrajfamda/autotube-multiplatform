@@ -67,6 +67,10 @@ CHANNEL4_ROTATION_STYLES = (
     "vanish_text_cinema",
     "shutter_dual_reveal",
     "sandwich_top_bottom",
+    "kinetic_highlight_box",
+    "cinematic_split_cut",
+    "text_roll_broll",
+    "editorial_broll",
 )
 DEFAULT_SUBSCRIBE_HANDLE = "@RealMindsetWithMe"
 COMPOSITED_STYLES = (

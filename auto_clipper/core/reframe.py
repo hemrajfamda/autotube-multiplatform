@@ -45,6 +45,8 @@ class ReframePlan:
     keyframes: list[tuple[float, int, bool]]  # (clip_rel_sec, crop_x, is_scene_cut)
     crop_filter: str
     tracker_used: str
+    head_y_ratio: float = 0.35
+    face_detected_ratio: float = 0.0
 
 
 def _make_even(value: int) -> int:
@@ -119,14 +121,14 @@ def smooth_speaker_track(
     raw_samples: list[tuple[float, float | None, bool]],
     src_w: int,
     crop_w: int,
-    ema_alpha: float = 0.22,
-    deadband_px: int = 18,
+    ema_alpha: float = 0.19,
+    deadband_px: int = 24,
     max_keyframes: int = 28,
 ) -> list[tuple[float, int, bool]]:
     """Convert raw (rel_time, face_center_x_or_none, is_scene_cut) into smooth crop_x keyframes.
 
-    Applies EMA smoothing within each shot, snaps cleanly on hard scene cuts,
-    and simplifies redundant keyframes so FFmpeg filter expressions stay compact.
+    Uses gimbal-style deadband + EMA smoothing + velocity clamping within each shot,
+    holds framing through brief face dropouts, and snaps cleanly on hard scene cuts.
     """
     max_x = max(0, src_w - crop_w)
     center_x = max_x // 2
@@ -134,10 +136,13 @@ def smooth_speaker_track(
     if not raw_samples or max_x == 0:
         return [(0.0, center_x, True)]
 
+    adaptive_deadband = max(deadband_px, int(crop_w * 0.032))
+    max_step_px = max(32.0, crop_w * 0.14)  # Prevents whip-pans during fast head turns
+
     smoothed: list[tuple[float, int, bool]] = []
     current_x: float = float(center_x)
 
-    # Seed initial position from the first detected face within the first 2 seconds
+    # Seed initial position from the first detected face within the first 2.5 seconds
     for t, face_x, is_cut in raw_samples:
         if t > 2.5 or (is_cut and t > 0.1):
             break
@@ -148,24 +153,32 @@ def smooth_speaker_track(
     for t, face_x, is_cut in raw_samples:
         if face_x is not None:
             target_x = max(0.0, min(float(max_x), face_x - crop_w / 2.0))
+            delta = target_x - current_x
             if is_cut:
-                # Snap immediately on hard scene cuts
+                # Snap immediately on hard multi-cam scene cuts
                 current_x = target_x
-            elif abs(target_x - current_x) > deadband_px:
-                current_x = ema_alpha * target_x + (1.0 - ema_alpha) * current_x
+            elif abs(delta) > adaptive_deadband:
+                step = ema_alpha * delta
+                # Velocity clamp for cinematic tripod/gimbal feel
+                if step > max_step_px:
+                    step = max_step_px
+                elif step < -max_step_px:
+                    step = -max_step_px
+                current_x = max(0.0, min(float(max_x), current_x + step))
         elif is_cut:
             # No face visible on a new shot -> snap softly back to center framing
             current_x = float(center_x)
+        # Brief dropout without a scene cut -> hold lock instead of snapping to center
 
         smoothed.append((round(t, 3), int(round(current_x)), is_cut))
 
     # Simplify keyframes while preserving all scene cuts and noticeable pans
     simplified: list[tuple[float, int, bool]] = [smoothed[0]]
-    min_pan_delta = max(22, int(max_x * 0.04))
+    min_pan_delta = max(24, int(max_x * 0.045))
     for item in smoothed[1:]:
         prev_t, prev_x, _ = simplified[-1]
         cur_t, cur_x, is_cut = item
-        if is_cut or (abs(cur_x - prev_x) >= min_pan_delta and (cur_t - prev_t) >= 0.35):
+        if is_cut or (abs(cur_x - prev_x) >= min_pan_delta and (cur_t - prev_t) >= 0.4):
             simplified.append(item)
 
     if simplified[-1][0] < smoothed[-1][0]:
@@ -243,11 +256,15 @@ def _detect_best_face_center_x(
     best_x = detections[0][0]
     for cx, fw, fh, conf in detections:
         area_ratio = (fw * fh) / max(float(frame_w * frame_w), 1.0)
-        # Prefer larger, higher-confidence faces close to previous tracked speaker
+        # Strong active-speaker hysteresis: keep locking onto tracked speaker
+        # unless another face is significantly larger or closer to center.
         continuity = 1.0
         if prev_center_x is not None:
             dist_norm = abs(cx - prev_center_x) / max(float(frame_w), 1.0)
-            continuity = max(0.55, 1.0 - dist_norm * 0.45)
+            if dist_norm <= 0.14:
+                continuity = 1.28  # Lock firmly onto current speaker
+            else:
+                continuity = max(0.45, 1.0 - dist_norm * 0.65)
         rank = (area_ratio * 100.0 + conf * 1.5) * continuity
         if rank > best_score:
             best_score = rank
@@ -333,6 +350,7 @@ def create_reframe_plan(
     prev_small_gray = None
     prev_face_cx: float | None = None
     faces_found = 0
+    head_y_ratios: list[float] = []
 
     try:
         frame_idx = start_frame
@@ -349,13 +367,14 @@ def create_reframe_plan(
                 is_cut = len(raw_samples) == 0
                 if prev_small_gray is not None:
                     diff = float(np.mean(np.abs(small_gray.astype(np.float32) - prev_small_gray.astype(np.float32))))
-                    if diff > 32.0:
+                    if diff > 28.0:
                         is_cut = True
                         prev_face_cx = None
                 prev_small_gray = small_gray
 
-                # Detect faces
+                # Detect faces (track X center + vertical head eye-line ratio)
                 detections: list[tuple[float, float, float, float]] = []
+                head_y_by_cx: list[tuple[float, float]] = []
                 if mp_detector is not None:
                     rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                     results = mp_detector.process(rgb)
@@ -365,9 +384,11 @@ def create_reframe_plan(
                             fw = max(0.0, bbox.width) * src_w
                             fh = max(0.0, bbox.height) * src_h
                             cx = (bbox.xmin + bbox.width / 2.0) * src_w
+                            eye_y_ratio = max(0.08, min(0.85, bbox.ymin + bbox.height * 0.35))
                             score = float(det.score[0]) if det.score else 0.5
                             if fw >= src_w * 0.03:
                                 detections.append((cx, fw, fh, score))
+                                head_y_by_cx.append((cx, eye_y_ratio))
                 elif haar_detector is not None:
                     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
                     scale = 640.0 / max(src_w, 1)
@@ -379,12 +400,17 @@ def create_reframe_plan(
                     rects = haar_detector.detectMultiScale(gray_small, scaleFactor=1.15, minNeighbors=5, minSize=(28, 28))
                     for (x, y, w, h) in rects:
                         inv = 1.0 / scale
-                        detections.append(((x + w / 2.0) * inv, w * inv, h * inv, 0.7))
+                        cx = (x + w / 2.0) * inv
+                        eye_y_ratio = max(0.08, min(0.85, ((y + h * 0.35) * inv) / max(src_h, 1)))
+                        detections.append((cx, w * inv, h * inv, 0.7))
+                        head_y_by_cx.append((cx, eye_y_ratio))
 
                 best_cx = _detect_best_face_center_x(detections, src_w, prev_face_cx)
                 if best_cx is not None:
                     faces_found += 1
                     prev_face_cx = best_cx
+                    nearest_y = min(head_y_by_cx, key=lambda item: abs(item[0] - best_cx))[1]
+                    head_y_ratios.append(nearest_y)
 
                 raw_samples.append((rel_t, best_cx, is_cut))
 
@@ -400,6 +426,9 @@ def create_reframe_plan(
     if faces_found == 0:
         tracker_used = "center-fallback (no face detected)"
 
+    avg_head_y = round(sum(head_y_ratios) / len(head_y_ratios), 3) if head_y_ratios else 0.35
+    face_ratio = round(faces_found / max(len(raw_samples), 1), 3)
+
     # Wrap expression in single quotes when it contains commas so FFmpeg filtergraph parses cleanly
     if "," in x_expr:
         crop_filter = f"crop={crop_w}:{crop_h}:'{x_expr}':{crop_y}"
@@ -407,7 +436,7 @@ def create_reframe_plan(
         crop_filter = f"crop={crop_w}:{crop_h}:{x_expr}:{crop_y}"
 
     logger.info(
-        "Reframe plan ready: %s | %dx%d -> %dx%d | samples=%d, faces=%d, keyframes=%d",
+        "Reframe plan ready: %s | %dx%d -> %dx%d | samples=%d, faces=%d (%.0f%%), head_y=%.2f, keyframes=%d",
         tracker_used,
         src_w,
         src_h,
@@ -415,6 +444,8 @@ def create_reframe_plan(
         crop_h,
         len(raw_samples),
         faces_found,
+        face_ratio * 100.0,
+        avg_head_y,
         len(keyframes),
     )
 
@@ -428,4 +459,6 @@ def create_reframe_plan(
         keyframes=keyframes,
         crop_filter=crop_filter,
         tracker_used=tracker_used,
+        head_y_ratio=avg_head_y,
+        face_detected_ratio=face_ratio,
     )

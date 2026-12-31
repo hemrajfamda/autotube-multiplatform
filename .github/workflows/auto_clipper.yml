@@ -16,20 +16,24 @@ on:
         required: false
         default: ""
       clips:
-        description: "Optional override for clips per video (leave blank for 1 unique clip per discovered video)"
+        description: "Clips per source podcast video (recommended 2 or 3)"
         required: false
-        default: ""
+        default: "2"
       dry_run:
         description: "Dry run only (score plan without rendering/sending)"
         required: false
         type: boolean
         default: false
       max_total_clips:
-        description: "Optional max total clips across all videos in this run (e.g. 8)"
+        description: "Optional max total clips across all videos in this run (default: 10 via daily_clips)"
         required: false
         default: ""
+      daily_clips:
+        description: "Build up to this many new clips per day (IST) into the schedule backlog"
+        required: false
+        default: "10"
       style:
-        description: "Visual style preset (channel4_auto, auto, showcase5, showcase4, all_styles, constant_pressure_blur, hud_tracker_shutter, vanish_text_cinema, shutter_dual_reveal, sandwich_top_bottom)"
+        description: "Visual style preset (channel4_auto rotates 9 pro editorial styles)"
         required: false
         default: "channel4_auto"
       clips_per_style:
@@ -45,11 +49,11 @@ on:
         required: false
         default: "channel4"
       buffer_target:
-        description: "Keep this many ready videos queued (6 = 3 today + 3 tomorrow; 0 disables buffer cap)"
+        description: "Keep up to this many ready videos scheduled ahead (90 = 30 days at 3/day; 0 = unlimited)"
         required: false
-        default: "6"
+        default: "90"
       mix_regions:
-        description: "Use 2 Indian + 1 Foreign/English latest motivation discovery mix"
+        description: "Use English-first global (~70%) + Indian/diverse (~30%) motivational podcast mix"
         required: false
         type: boolean
         default: true
@@ -59,8 +63,8 @@ on:
         default: "@RealMindsetWithMe"
 
   # Daily autonomous run at 00:30 AM IST (19:00 UTC) + 02:00 AM IST (20:30 UTC) catch-up.
-  # Keeps queue.json stocked with 6 ready videos (3 for today + 3 for tomorrow).
-  # If 6/6 are already ready, the catch-up run exits immediately without creating duplicates.
+  # Builds up to 10 fresh edited clips/day (2 clips per podcast, 9 pro rotating styles),
+  # scheduling them onto 09:00 / 15:00 / 18:00 IST slots to grow a 30+ day runway.
   schedule:
     - cron: "0 19 * * *"
     - cron: "30 20 * * *"
@@ -75,7 +79,7 @@ concurrency:
 jobs:
   clip-and-deliver:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
@@ -146,20 +150,22 @@ jobs:
           YOUTUBE_COOKIES_TXT: ${{ secrets.YOUTUBE_COOKIES_TXT }}
           CUSTOM_VIDEO_PROVIDERS: ${{ vars.CLIPPER_VIDEO_PROVIDERS }}
           SCHEDULE_SLOTS_IST: ${{ vars.SCHEDULE_SLOTS_IST || '09:00,15:00,18:00' }}
-          NICHE_QUERIES: ${{ vars.CLIPPER_NICHE_QUERIES || 'raj shamani podcast celebrity motivation 2026,ranveer show hindi celebrity motivation 2026,celebrity motivational speech hindi 2026,elon musk srk virat kohli motivation speech' }}
+          NICHE_QUERIES: ${{ vars.CLIPPER_NICHE_QUERIES || 'diary of a ceo steven bartlett motivation 2026,chris williamson modern wisdom mindset podcast 2026,andrew huberman focus discipline podcast 2026,alex hormozi business mindset motivation 2026,raj shamani english podcast motivation 2026' }}
+          FOREIGN_MIX_RATIO: ${{ vars.CLIPPER_FOREIGN_RATIO || '0.70' }}
           WHISPER_MODEL: ${{ vars.CLIPPER_WHISPER_MODEL || 'base' }}
           USE_OLLAMA: "false"
           CLEANUP_AFTER_SEND: "true"
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
           INPUT_VIDEO_URL: ${{ github.event.inputs.video_url }}
           INPUT_VIDEOS: ${{ github.event.inputs.videos }}
-          INPUT_CLIPS: ${{ github.event.inputs.clips }}
+          INPUT_CLIPS: ${{ github.event.inputs.clips || '2' }}
           INPUT_MAX_TOTAL: ${{ github.event.inputs.max_total_clips }}
+          INPUT_DAILY_CLIPS: ${{ github.event.inputs.daily_clips || '10' }}
           INPUT_STYLE: ${{ github.event.inputs.style || 'channel4_auto' }}
           INPUT_CLIPS_PER_STYLE: ${{ github.event.inputs.clips_per_style || '2' }}
           INPUT_SECONDS: ${{ github.event.inputs.seconds || '34' }}
           INPUT_ENQUEUE_CHANNEL: ${{ github.event.inputs.enqueue_channel || 'channel4' }}
-          INPUT_BUFFER_TARGET: ${{ github.event.inputs.buffer_target || '6' }}
+          INPUT_BUFFER_TARGET: ${{ github.event.inputs.buffer_target || '90' }}
           INPUT_MIX_REGIONS: ${{ github.event.inputs.mix_regions || 'true' }}
           INPUT_SUBSCRIBE_HANDLE: ${{ github.event.inputs.subscribe_handle || '@RealMindsetWithMe' }}
         run: |
@@ -201,6 +207,9 @@ jobs:
           ARGS+=("--clips-per-style" "$INPUT_CLIPS_PER_STYLE")
           if [ -n "$INPUT_MAX_TOTAL" ]; then
             ARGS+=("--max-total-clips" "$INPUT_MAX_TOTAL")
+          fi
+          if [ -n "$INPUT_DAILY_CLIPS" ]; then
+            ARGS+=("--daily-clips" "$INPUT_DAILY_CLIPS")
           fi
           if [ -n "$INPUT_SECONDS" ]; then
             ARGS+=("--seconds" "$INPUT_SECONDS")

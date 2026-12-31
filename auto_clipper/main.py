@@ -337,41 +337,68 @@ def run_discovery_pipeline(
     max_seconds: int | None = None,
     enqueue_channel: str = "",
     buffer_target: int = 0,
+    daily_clips: int = 0,
     mix_regions: bool = False,
     subscribe_handle: str = "@RealMindsetWithMe",
 ) -> list[dict[str, Any]]:
-    """Discover trending niche videos via yt-dlp and process each end-to-end."""
+    """Discover trending motivational podcasts and build/schedule clips into queue.json."""
     from core.discover import discover_mixed_motivation_videos
-    from core.queue_bridge import count_ready_for_channel
+    from core.queue_bridge import (
+        count_created_today_for_channel,
+        count_ready_for_channel,
+        get_channel_schedule_stats,
+    )
     from core.style_engine import CHANNEL4_ROTATION_STYLES, SHOWCASE4_STYLES, SHOWCASE5_STYLES, STYLE_ORDER
 
-    # Daily auto-buffer mode: e.g. keep 6 videos ready (Today 3 + Tomorrow 3)
-    if enqueue_channel and buffer_target > 0:
-        existing_ready = count_ready_for_channel(enqueue_channel)
-        needed = max(0, int(buffer_target) - existing_ready)
+    # Daily quota + rolling schedule buffer mode (e.g. 10 new clips/day up to 90+ days runway)
+    if enqueue_channel and (daily_clips > 0 or buffer_target > 0):
+        stats_before = get_channel_schedule_stats(enqueue_channel)
+        existing_ready = stats_before["ready_count"]
+        created_today = stats_before["created_today"]
+
+        needed_for_daily = max(0, int(daily_clips) - created_today) if daily_clips > 0 else None
+        needed_for_buffer = max(0, int(buffer_target) - existing_ready) if buffer_target > 0 else None
+
+        if needed_for_daily is not None and needed_for_buffer is not None:
+            needed = min(needed_for_daily, needed_for_buffer)
+        elif needed_for_daily is not None:
+            needed = needed_for_daily
+        else:
+            needed = int(needed_for_buffer or 0)
+
         logger.info(
-            "Buffer check for %s: existing_ready=%d, target=%d -> needed=%d",
+            "Schedule quota check for %s: ready=%d (buffer=%d, runway=%.1fd), created_today=%d (daily_quota=%d) -> needed=%d",
             enqueue_channel,
             existing_ready,
             buffer_target,
+            stats_before["runway_days"],
+            created_today,
+            daily_clips,
             needed,
         )
         if needed == 0:
+            last_slot = stats_before["last_scheduled_at"][:16] or "N/A"
             msg = (
-                f"<b>{subscribe_handle} Queue Ready</b>\n"
+                f"<b>{subscribe_handle} Schedule Up-To-Date</b>\n"
                 f"Channel: <b>{enqueue_channel}</b>\n"
-                f"Already stocked: <b>{existing_ready}/{buffer_target}</b> scheduled videos (Today + Tomorrow). "
-                f"No new clips needed today!"
+                f"Created Today: <b>{created_today}/{daily_clips or created_today}</b>\n"
+                f"Total Scheduled (Ready): <b>{existing_ready}</b> videos (~{stats_before['runway_days']} days)\n"
+                f"Booked Through: <b>{last_slot} IST</b>\n"
+                f"Upload Slots: {stats_before['slots_display']} IST\n\n"
+                f"No extra clips needed in this run!"
             )
-            logger.info("Queue already full (%d/%d) for %s; skipping run.", existing_ready, buffer_target, enqueue_channel)
+            logger.info("Quota/buffer already satisfied for %s; skipping run.", enqueue_channel)
             if not dry_run and notify_telegram:
                 send_message(msg, settings=settings, chat_id=target_chat_id)
             return []
-        max_total_clips = needed
+
+        max_total_clips = min(max_total_clips, needed) if max_total_clips is not None else needed
+        if clip_count is None:
+            # Default: 2 clips per podcast video (keeps variety high while meeting 10/day cleanly)
+            clip_count = 2
         if mix_regions and video_count is None:
-            # 1 video per slot gives maximum creator variety (exact 2 Indian + 1 Foreign per 3 clips!)
-            video_count = needed
-            clip_count = 1
+            # Discover enough unique podcasts for 2-3 clips each (plus 1 spare candidate)
+            video_count = max(1, (max_total_clips + clip_count - 1) // clip_count)
 
     target_videos = video_count if video_count is not None else settings.daily_video_count
     if mix_regions:
@@ -417,7 +444,7 @@ def run_discovery_pipeline(
             CHANNEL4_ROTATION_STYLES[(offset + i) % len(CHANNEL4_ROTATION_STYLES)]
             for i in range(total_plan)
         ]
-        logger.info("Channel4 rotation enabled: %d clips -> %s", len(global_style_queue), global_style_queue)
+        logger.info("Channel4 pro rotation enabled (%d styles): %d clips -> %s", len(CHANNEL4_ROTATION_STYLES), len(global_style_queue), global_style_queue)
 
     results: list[dict[str, Any]] = []
     all_queued_jobs: list[dict[str, str]] = []
@@ -437,13 +464,15 @@ def run_discovery_pipeline(
             take = max(1, (len(remaining_styles) + remaining_videos - 1) // remaining_videos)
             if clip_count is not None:
                 take = min(clip_count, len(remaining_styles))
+            # Respect hard max 3 clips per source podcast for freshness & variety
+            take = min(take, 3)
             video_style_queue = remaining_styles[:take]
             per_video_limit = len(video_style_queue)
         elif max_total_clips is not None:
             remaining = max_total_clips - sent_so_far
             if remaining <= 0:
                 break
-            per_video_limit = min(per_video_limit, remaining)
+            per_video_limit = min(per_video_limit, remaining, 3)
 
         logger.info(
             "Processing discovered video %d/%d: %s (target clips=%d, styles=%s)",
@@ -477,12 +506,20 @@ def run_discovery_pipeline(
         all_queued_jobs.extend(res.get("queued_jobs") or [])
 
     if enqueue_channel and all_queued_jobs and not dry_run and notify_telegram:
-        total_now = count_ready_for_channel(enqueue_channel)
+        stats_after = get_channel_schedule_stats(enqueue_channel)
+        quota_str = f"{stats_after['created_today']}/{daily_clips}" if daily_clips > 0 else str(stats_after["created_today"])
+        last_slot = stats_after["last_scheduled_at"][:16] or "N/A"
         lines = [
-            f"<b>{subscribe_handle} Auto-Queue Updated ({enqueue_channel})</b>",
-            f"Added: <b>{len(all_queued_jobs)}</b> new video(s) | Total Ready Buffer: <b>{total_now}</b>",
+            f"<b>{subscribe_handle} Schedule Dashboard ({enqueue_channel})</b>",
+            f"Added This Run: <b>{len(all_queued_jobs)}</b> | Today's Quota: <b>{quota_str}</b>",
+            f"Source Podcasts Used: <b>{len(results)}</b> (max 2-3 clips/video)",
+            f"Total Scheduled (Ready): <b>{stats_after['ready_count']}</b> videos (~<b>{stats_after['runway_days']} days</b> runway)",
+            f"Booked Through: <b>{last_slot} IST</b>",
+            f"Upload Slots: {stats_after['slots_display']} IST | Uploaded: {stats_after['uploaded_count']}",
             "",
         ]
+        if stats_after["ready_count"] < 6:
+            lines.append("⚠️ <b>Low Buffer Warning:</b> Schedule has fewer than 6 ready videos!\n")
         for qj in all_queued_jobs:
             lines.append(f"• <code>{qj['job_id']}</code> | {qj['scheduled_at'][:16]} IST | <i>{qj['style']}</i>")
         lines.append("\nCheck full queue anytime with <b>/schedule</b> or <b>/status</b>.")
@@ -571,12 +608,18 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--buffer-target",
         type=int,
         default=0,
-        help="Keep this many 'ready' videos stocked in queue.json (e.g. 6 = Today 3 + Tomorrow 3).",
+        help="Keep this many 'ready' videos stocked in queue.json (e.g. 90 = 30 days at 3/day; 0 disables cap).",
+    )
+    parser.add_argument(
+        "--daily-clips",
+        type=int,
+        default=0,
+        help="Build up to this many new clips per day (IST) for enqueue-channel (e.g. 10).",
     )
     parser.add_argument(
         "--mix-regions",
         action="store_true",
-        help="Discover latest motivation videos using a 2 Indian + 1 Foreign/English mix per 3 items.",
+        help="Discover latest motivational podcasts using an English-first global (~70%) + Indian/diverse (~30%) mix.",
     )
     parser.add_argument(
         "--subscribe-handle",
@@ -593,10 +636,11 @@ def main(argv: list[str] | None = None) -> int:
     setup_logging(settings.log_file)
 
     logger.info(
-        "Auto Clipper started (dry_run=%s, style=%s, enqueue=%s, buffer=%d, mix=%s)",
+        "Auto Clipper started (dry_run=%s, style=%s, enqueue=%s, daily=%d, buffer=%d, mix=%s)",
         args.dry_run,
         args.style,
         args.enqueue_channel or "none",
+        args.daily_clips,
         args.buffer_target,
         args.mix_regions,
     )
@@ -667,6 +711,7 @@ def main(argv: list[str] | None = None) -> int:
         max_seconds=max_sec,
         enqueue_channel=args.enqueue_channel.strip(),
         buffer_target=max(0, int(args.buffer_target or 0)),
+        daily_clips=max(0, int(args.daily_clips or 0)),
         mix_regions=bool(args.mix_regions),
         subscribe_handle=args.subscribe_handle.strip(),
     )

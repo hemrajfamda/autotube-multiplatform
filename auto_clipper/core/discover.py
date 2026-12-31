@@ -878,28 +878,36 @@ def discover_videos(settings: Settings, count: int | None = None) -> list[Discov
 
 
 def get_indian_motivation_queries(year: int | None = None) -> tuple[str, ...]:
-    """Return fresh trending Indian motivation/podcast search queries for the current year."""
+    """Return fresh trending Indian English/Hinglish motivational podcast queries."""
     y = int(year or datetime.now(timezone.utc).year)
     return (
-        f"raj shamani podcast motivation {y}",
-        f"ranveer show hindi motivation {y}",
-        f"sonu sharma latest motivational speech {y}",
-        f"sandeep maheshwari latest motivation {y}",
-        f"indian celebrity motivational speech hindi {y}",
-        f"gaur gopal das motivation latest {y}",
+        f"raj shamani english podcast motivation {y}",
+        f"ranveer show english motivation podcast {y}",
+        f"nikhil kamath wtf podcast mindset {y}",
+        f"ankur warikoo english motivation {y}",
+        f"varun mayya mindset podcast {y}",
+        f"gaur gopal das english motivation {y}",
+        f"sandeep maheshwari english motivational speech {y}",
+        f"indian entrepreneur motivation podcast english {y}",
     )
 
 
 def get_foreign_motivation_queries(year: int | None = None) -> tuple[str, ...]:
-    """Return fresh trending English/foreign motivation/podcast search queries for the current year."""
+    """Return fresh trending global English motivational podcast search queries."""
     y = int(year or datetime.now(timezone.utc).year)
     return (
+        f"diary of a ceo steven bartlett motivation {y}",
+        f"chris williamson modern wisdom mindset podcast {y}",
+        f"andrew huberman focus discipline podcast {y}",
+        f"alex hormozi business mindset motivation {y}",
         f"mel robbins podcast motivation {y}",
-        f"chris williamson modern wisdom mindset {y}",
-        f"alex hormozi discipline motivation {y}",
-        f"andrew huberman mindset focus {y}",
-        f"david goggins mindset speech {y}",
-        f"denzel washington motivational speech {y}",
+        f"jay shetty podcast mindset motivation {y}",
+        f"impact theory tom bilyeu motivation {y}",
+        f"david goggins discipline mindset podcast {y}",
+        f"lewis howes school of greatness motivation {y}",
+        f"jordan peterson discipline life advice {y}",
+        f"simon sinek leadership motivation podcast {y}",
+        f"tim ferriss show mindset habits {y}",
     )
 
 
@@ -909,14 +917,33 @@ FOREIGN_MOTIVATION_QUERIES: tuple[str, ...] = get_foreign_motivation_queries()
 
 def discover_mixed_motivation_videos(
     settings: Settings,
-    count: int = 3,
+    count: int = 5,
+    foreign_ratio: float | None = None,
 ) -> list[DiscoveredVideo]:
-    """Discover latest trending motivation videos with a strict ~2 Indian + 1 Foreign/English mix per 3 items."""
+    """Discover latest motivational podcasts with an English-first global + Indian/diverse mix.
+
+    Default mix (~70% Global English + ~30% Indian English/diverse podcasts) so most
+    clips are high-retention English motivational podcasts from India and worldwide.
+    Override ratio via env var FOREIGN_MIX_RATIO (0.0 to 1.0).
+    """
     from dataclasses import replace
+    import os
 
     target_total = max(1, int(count))
-    foreign_target = max(1, target_total // 3) if target_total >= 3 else 0
-    indian_target = max(1, target_total - foreign_target)
+    if foreign_ratio is None:
+        raw_ratio = os.getenv("FOREIGN_MIX_RATIO", "0.70").strip()
+        try:
+            foreign_ratio = max(0.0, min(1.0, float(raw_ratio)))
+        except ValueError:
+            foreign_ratio = 0.70
+
+    if target_total == 1:
+        foreign_target = 1 if foreign_ratio >= 0.5 else 0
+    elif target_total == 2:
+        foreign_target = 1
+    else:
+        foreign_target = max(1, min(target_total - 1, int(round(target_total * foreign_ratio))))
+    indian_target = max(0, target_total - foreign_target)
 
     min_sec = settings.min_video_minutes * 60
     max_sec = settings.max_video_minutes * 60
@@ -927,10 +954,11 @@ def discover_mixed_motivation_videos(
     for_settings = replace(settings, niche_queries=list(get_foreign_motivation_queries()))
 
     logger.info(
-        "Mixed trending motivation discovery: target=%d (Indian=%d, Foreign/English=%d, providers=%s)",
+        "English-first global podcast discovery: target=%d (Global-EN=%d, Indian/Diverse=%d, ratio=%.2f, providers=%s)",
         target_total,
-        indian_target,
         foreign_target,
+        indian_target,
+        foreign_ratio,
         settings.video_providers,
     )
 
@@ -941,55 +969,55 @@ def discover_mixed_motivation_videos(
         fn = _PROVIDER_DISCOVERERS.get(pname.lower().strip())
         if fn is None:
             continue
-        if len(indian_videos) < indian_target:
-            try:
-                found_in = fn(ind_settings, used_ids, min_sec, max_sec, indian_target - len(indian_videos))
-                for v in found_in:
-                    if v.video_id not in used_ids:
-                        v.query = f"[IN] {v.query}"
-                        used_ids.add(v.video_id)
-                        indian_videos.append(v)
-            except Exception as exc:
-                logger.warning("Indian discovery on '%s' failed: %s", pname, exc)
-
         if len(foreign_videos) < foreign_target:
             try:
                 found_fr = fn(for_settings, used_ids, min_sec, max_sec, foreign_target - len(foreign_videos))
                 for v in found_fr:
                     if v.video_id not in used_ids:
-                        v.query = f"[EN] {v.query}"
+                        v.query = f"[GL-EN] {v.query}"
                         used_ids.add(v.video_id)
                         foreign_videos.append(v)
             except Exception as exc:
-                logger.warning("Foreign discovery on '%s' failed: %s", pname, exc)
+                logger.warning("Global English discovery on '%s' failed: %s", pname, exc)
 
-    # Interleave cleanly as: IN, IN, EN, IN, IN, EN ...
+        if len(indian_videos) < indian_target:
+            try:
+                found_in = fn(ind_settings, used_ids, min_sec, max_sec, indian_target - len(indian_videos))
+                for v in found_in:
+                    if v.video_id not in used_ids:
+                        v.query = f"[IN-EN] {v.query}"
+                        used_ids.add(v.video_id)
+                        indian_videos.append(v)
+            except Exception as exc:
+                logger.warning("Indian/diverse discovery on '%s' failed: %s", pname, exc)
+
+    # Interleave English-first: GL-EN, GL-EN, IN-EN, GL-EN, GL-EN, IN-EN ...
     mixed: list[DiscoveredVideo] = []
     ii, fi = 0, 0
-    while len(mixed) < target_total and (ii < len(indian_videos) or fi < len(foreign_videos)):
+    while len(mixed) < target_total and (fi < len(foreign_videos) or ii < len(indian_videos)):
         for _ in range(2):
-            if ii < len(indian_videos) and len(mixed) < target_total:
-                mixed.append(indian_videos[ii])
-                ii += 1
-        if fi < len(foreign_videos) and len(mixed) < target_total:
-            mixed.append(foreign_videos[fi])
-            fi += 1
+            if fi < len(foreign_videos) and len(mixed) < target_total:
+                mixed.append(foreign_videos[fi])
+                fi += 1
+        if ii < len(indian_videos) and len(mixed) < target_total:
+            mixed.append(indian_videos[ii])
+            ii += 1
 
     # Fallback top-up if either bucket returned fewer videos
-    while len(mixed) < target_total and ii < len(indian_videos):
-        mixed.append(indian_videos[ii])
-        ii += 1
     while len(mixed) < target_total and fi < len(foreign_videos):
         mixed.append(foreign_videos[fi])
         fi += 1
+    while len(mixed) < target_total and ii < len(indian_videos):
+        mixed.append(indian_videos[ii])
+        ii += 1
 
     for idx, video in enumerate(mixed, start=1):
         age_d = _parse_upload_age_days(video.upload_date) if video.upload_date else -1
         vpd = int(video.view_count / max(age_d, 1.0)) if age_d > 0 else 0
         logger.info(
-            "Mixed Selected #%d %s [%s]: %s | %s | %dm%02ds | date=%s (age=%dd) | views=%s (%s/d) | score=%.1f",
+            "Selected #%d %s [%s]: %s | %s | %dm%02ds | date=%s (age=%dd) | views=%s (%s/d) | score=%.1f",
             idx,
-            video.query[:4],
+            video.query[:7],
             video.video_id,
             video.title,
             video.channel_name,
