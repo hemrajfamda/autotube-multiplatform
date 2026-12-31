@@ -1,12 +1,12 @@
 {
-  "updated_at": "2026-12-31T14:23:33Z",
+  "updated_at": "2026-12-31T21:22:01Z",
   "source": "youtube_public_live",
   "totals": {
-    "subscribers": 7445,
-    "channel_views": 21820,
+    "subscribers": 7455,
+    "channel_views": 21829,
     "youtube_videos": 209,
     "tracked_videos": 132,
-    "total_likes": 134,
+    "total_likes": 113,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 6070,
+      "view_count": 4883,
       "video_count": 28,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 6070,
-      "tracked_likes": 14
+      "tracked_views": 4883,
+      "tracked_likes": 0
     },
     "channel2": {
       "key": "channel2",
@@ -42,15 +42,15 @@
       "subscriber_count": 0,
       "subscriber_text": "0",
       "hidden_subscribers": false,
-      "view_count": 2214,
+      "view_count": 2215,
       "video_count": 1,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 400",
-      "tracked_views": 2214,
-      "tracked_likes": 28
+      "tracked_views": 2215,
+      "tracked_likes": 14
     },
     "channel3": {
       "key": "channel3",
@@ -63,14 +63,14 @@
       "subscriber_count": 263,
       "subscriber_text": "263",
       "hidden_subscribers": false,
-      "view_count": 1680,
+      "view_count": 1684,
       "video_count": 114,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 400",
-      "tracked_views": 1680,
+      "tracked_views": 1684,
       "tracked_likes": 2
     },
     "channel4": {
@@ -81,8 +81,8 @@
       "url": "https://www.youtube.com/@RealMindsetWithMe",
       "avatar": "",
       "repo": "hemrajfamda/autotube-multiplatform",
-      "subscriber_count": 7030,
-      "subscriber_text": "7.03K",
+      "subscriber_count": 7040,
+      "subscriber_text": "7.04K",
       "hidden_subscribers": false,
       "view_count": 0,
       "video_count": 1,
@@ -105,15 +105,15 @@
       "subscriber_count": 46,
       "subscriber_text": "46",
       "hidden_subscribers": false,
-      "view_count": 11856,
+      "view_count": 13047,
       "video_count": 65,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP Error 403: Forbidden",
-      "tracked_views": 11856,
-      "tracked_likes": 72
+      "tracked_views": 13047,
+      "tracked_likes": 73
     }
   },
   "videos": {
@@ -140,11 +140,11 @@
     "EbXp68Pj6vY": {
       "video_id": "EbXp68Pj6vY",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Antonov An-225 Mriya: दुनिया का सबसे बड़ा कार्गो विमान! #shorts #aviation #history",
-      "published_at": "2026-12-21T03:02:28",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/EbXp68Pj6vY/mqdefault.jpg",
       "views": 604,
-      "likes": 4,
+      "likes": 0,
       "comments": 0
     },
     "jdrKQhlM4Zc": {
@@ -170,21 +170,21 @@
     "p9uDy0fwORk": {
       "video_id": "p9uDy0fwORk",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "India&#39;s First Underwater Tunnel | ब्रह्मपुत्र नदी के नीचे दौड़ेगी ट्रेन! #shorts #india #engineering",
+      "published_at": "2026-12-21T13:15:06",
       "thumbnail": "https://i.ytimg.com/vi/p9uDy0fwORk/mqdefault.jpg",
       "views": 11,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "yzsIdmy-oyU": {
       "video_id": "yzsIdmy-oyU",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "First Train To Sikkim | हिमालय को चीरकर पहुँचेगी पहली ट्रेन! #shorts #indianrailways #sikkim",
-      "published_at": "2026-12-21T13:15:33",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/yzsIdmy-oyU/mqdefault.jpg",
       "views": 874,
-      "likes": 28,
+      "likes": 0,
       "comments": 0
     },
     "uw8FWEGrx_0": {
@@ -210,11 +210,11 @@
     "G1cb_Xgxgu4": {
       "video_id": "G1cb_Xgxgu4",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Mars Without A Spacesuit | बिना स्पेस सूट के मंगल पर खड़े हों तो? #shorts #mars #space",
-      "published_at": "2026-12-22T19:30:48",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/G1cb_Xgxgu4/mqdefault.jpg",
-      "views": 1267,
-      "likes": 10,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "HudFanZqGdo": {
@@ -280,11 +280,11 @@
     "8IMPu58S3kg": {
       "video_id": "8IMPu58S3kg",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "Video 1: Brahmaputra Underwater Tunnel",
+      "published_at": "2026-12-23T01:31:28",
       "thumbnail": "https://i.ytimg.com/vi/8IMPu58S3kg/mqdefault.jpg",
       "views": 6,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "oC4PqRQu-XU": {
@@ -360,11 +360,11 @@
     "rtS2TiSY_PM": {
       "video_id": "rtS2TiSY_PM",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "India&#39;s First Vertical-Lift Sea Bridge | हवा में उठने वाला रेलवे ब्रिज! #shorts #indianrailways #pam",
+      "published_at": "2026-12-24T04:31:44",
       "thumbnail": "https://i.ytimg.com/vi/rtS2TiSY_PM/mqdefault.jpg",
       "views": 218,
-      "likes": 0,
+      "likes": 3,
       "comments": 0
     },
     "DiY6rzOy_K4": {
@@ -373,7 +373,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/DiY6rzOy_K4/mqdefault.jpg",
-      "views": 41,
+      "views": 42,
       "likes": 0,
       "comments": 0
     },
@@ -460,18 +460,18 @@
     "JI4A9irjKEY": {
       "video_id": "JI4A9irjKEY",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
+      "title": "Airplane Black Box Secrets | क्रैश में भी क्यों नहीं टूटता ब्लैक बॉक्स? #shorts #aviation #science",
+      "published_at": "2026-12-25T19:31:40",
       "thumbnail": "https://i.ytimg.com/vi/JI4A9irjKEY/mqdefault.jpg",
       "views": 31,
-      "likes": 0,
+      "likes": 2,
       "comments": 0
     },
     "7FrJV5Sf9eo": {
       "video_id": "7FrJV5Sf9eo",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "Air India ₹2.5 Crore Parts Scam | एयरपोर्ट से विमान के पुर्जे कैसे गायब हुए? #shorts #india #news",
-      "published_at": "2026-12-26T01:31:42",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/7FrJV5Sf9eo/mqdefault.jpg",
       "views": 6,
       "likes": 0,
@@ -530,11 +530,11 @@
     "_p3OGbKWWYI": {
       "video_id": "_p3OGbKWWYI",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "Secret Meaning Of Airport Runway Numbers 09, 18, 27! #shorts #aviation #facts",
+      "published_at": "2026-12-27T01:31:42",
       "thumbnail": "https://i.ytimg.com/vi/_p3OGbKWWYI/mqdefault.jpg",
       "views": 636,
-      "likes": 0,
+      "likes": 9,
       "comments": 0
     },
     "AejNx-7rSEA": {
@@ -590,8 +590,8 @@
     "et1KF1E1eoU": {
       "video_id": "et1KF1E1eoU",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "Why Your Foot Falls Asleep | पैर सुन्न पड़ने पर सुइयाँ क्यों चुभती हैं? #shorts #science #health",
-      "published_at": "2026-12-27T01:31:53",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/et1KF1E1eoU/mqdefault.jpg",
       "views": 12,
       "likes": 0,
@@ -603,7 +603,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
-      "views": 889,
+      "views": 890,
       "likes": 0,
       "comments": 0
     },
@@ -650,11 +650,11 @@
     "73x8MVMkot8": {
       "video_id": "73x8MVMkot8",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "How Non-Stick Teflon Pans Work | नॉन-स्टिक पैन पर खाना क्यों नहीं चिपकता? #shorts #science #kitchen",
-      "published_at": "2026-12-29T01:31:56",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/73x8MVMkot8/mqdefault.jpg",
       "views": 61,
-      "likes": 2,
+      "likes": 0,
       "comments": 0
     },
     "77XPP9eeYZs": {
@@ -663,7 +663,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/77XPP9eeYZs/mqdefault.jpg",
-      "views": 185,
+      "views": 186,
       "likes": 0,
       "comments": 0
     },
@@ -683,7 +683,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/hidNCgrcIYc/mqdefault.jpg",
-      "views": 56,
+      "views": 58,
       "likes": 0,
       "comments": 0
     },
@@ -703,7 +703,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/rEYfHsJgwAw/mqdefault.jpg",
-      "views": 19,
+      "views": 20,
       "likes": 0,
       "comments": 0
     },
@@ -733,7 +733,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/EBkfbDwX6-k/mqdefault.jpg",
-      "views": 972,
+      "views": 975,
       "likes": 0,
       "comments": 0
     },
@@ -753,7 +753,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/1FPDx1xXibg/mqdefault.jpg",
-      "views": 281,
+      "views": 353,
       "likes": 0,
       "comments": 0
     },
@@ -763,7 +763,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/a_34ftUaNh8/mqdefault.jpg",
-      "views": 59,
+      "views": 63,
       "likes": 0,
       "comments": 0
     },
@@ -780,41 +780,41 @@
     "2G_aFerldOA": {
       "video_id": "2G_aFerldOA",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "",
-      "published_at": "",
+      "title": "Discipline Beats Motivation Every Day | Mel Robbins #shorts #motivation",
+      "published_at": "2026-12-28T02:27:46",
       "thumbnail": "https://i.ytimg.com/vi/2G_aFerldOA/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1328,
+      "likes": 3,
       "comments": 0
     },
     "_c8LuRzx4ZI": {
       "video_id": "_c8LuRzx4ZI",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "",
-      "published_at": "",
+      "title": "Stop Making Excuses &amp; Take Action Now | Mel Robbins #shorts #motivation",
+      "published_at": "2026-12-28T04:32:16",
       "thumbnail": "https://i.ytimg.com/vi/_c8LuRzx4ZI/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1292,
+      "likes": 11,
       "comments": 0
     },
     "5-hKCrsZFVY": {
       "video_id": "5-hKCrsZFVY",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "Jitna Bada Challenge Utni Badi Success | By Sandeep Maheshwari #shorts #motivation",
-      "published_at": "2026-12-28T19:32:02",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/5-hKCrsZFVY/mqdefault.jpg",
-      "views": 1736,
-      "likes": 8,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "WYn-uHbyOM4": {
       "video_id": "WYn-uHbyOM4",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "",
-      "published_at": "",
+      "title": "Billionaire S Brain Vs Your Brain | Dr Sweta #shorts #motivation",
+      "published_at": "2026-12-29T01:32:12",
       "thumbnail": "https://i.ytimg.com/vi/WYn-uHbyOM4/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1304,
+      "likes": 8,
       "comments": 0
     },
     "H0syDlABElM": {
@@ -840,11 +840,11 @@
     "JlqUaJdlZXE": {
       "video_id": "JlqUaJdlZXE",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "Bure Se Bure Samay Mein Aapako Himmat Degi | Kindness Sekhar #shorts #motivation",
-      "published_at": "2026-12-30T01:32:05",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/JlqUaJdlZXE/mqdefault.jpg",
       "views": 939,
-      "likes": 10,
+      "likes": 0,
       "comments": 0
     },
     "pTRKHC_Yzpg": {
@@ -860,11 +860,11 @@
     "HcYZaySipJM": {
       "video_id": "HcYZaySipJM",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "",
-      "published_at": "",
+      "title": "Apni Soch Badal Do, Duniya Khud Tumhari | Sandeep Maheshwari Motivation #shorts #motivation",
+      "published_at": "2026-12-30T19:31:55",
       "thumbnail": "https://i.ytimg.com/vi/HcYZaySipJM/mqdefault.jpg",
-      "views": 138,
-      "likes": 0,
+      "views": 198,
+      "likes": 2,
       "comments": 0
     },
     "4XpNWPJxqQw": {
@@ -873,7 +873,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/4XpNWPJxqQw/mqdefault.jpg",
-      "views": 36,
+      "views": 91,
       "likes": 0,
       "comments": 0
     },
@@ -883,18 +883,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/TEJGl1hT5qY/mqdefault.jpg",
-      "views": 0,
+      "views": 3,
       "likes": 0,
       "comments": 0
     },
     "n2DFcRbZqrE": {
       "video_id": "n2DFcRbZqrE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Make 2027 Your Best Year Yet | New Year Motivation #NewYear2027 #Motivation #Shorts",
-      "published_at": "2026-12-25T05:36:43",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/n2DFcRbZqrE/mqdefault.jpg",
-      "views": 275,
-      "likes": 4,
+      "views": 278,
+      "likes": 0,
       "comments": 0
     },
     "T3XgTY5T0l8": {
@@ -903,7 +903,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/T3XgTY5T0l8/mqdefault.jpg",
-      "views": 459,
+      "views": 461,
       "likes": 0,
       "comments": 0
     },
@@ -923,7 +923,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
-      "views": 597,
+      "views": 599,
       "likes": 0,
       "comments": 0
     },
@@ -963,28 +963,28 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/unF_IEz55j8/mqdefault.jpg",
-      "views": 947,
+      "views": 949,
       "likes": 0,
       "comments": 0
     },
     "VTWU4t958EE": {
       "video_id": "VTWU4t958EE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "A Promise To Yourself For 2027 #NewYear2027 #SelfBelief #Motivation",
+      "published_at": "2026-12-28T05:30:21",
       "thumbnail": "https://i.ytimg.com/vi/VTWU4t958EE/mqdefault.jpg",
-      "views": 2,
-      "likes": 0,
+      "views": 3,
+      "likes": 1,
       "comments": 0
     },
     "cI2RfwuiAlE": {
       "video_id": "cI2RfwuiAlE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "He Charged a Dead Robot for 99 Days ⚡ | Tech Motivation #Shorts #Motivation #TechMotivation",
+      "published_at": "2026-12-29T01:30:29",
       "thumbnail": "https://i.ytimg.com/vi/cI2RfwuiAlE/mqdefault.jpg",
       "views": 158,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "776BGh0kQMs": {
@@ -1013,7 +1013,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/QnMWvbXDfDs/mqdefault.jpg",
-      "views": 73,
+      "views": 75,
       "likes": 0,
       "comments": 0
     },
@@ -1043,18 +1043,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/oqNYqAv9wqo/mqdefault.jpg",
-      "views": 0,
+      "views": 2,
       "likes": 0,
       "comments": 0
     },
     "eFzU7bjI7SQ": {
       "video_id": "eFzU7bjI7SQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why 15 Minutes of Daily Movement Rewires Your Brain &amp; Energy 🧠⚡ #shorts #science",
+      "published_at": "2026-12-12T06:01:25",
       "thumbnail": "https://i.ytimg.com/vi/eFzU7bjI7SQ/mqdefault.jpg",
-      "views": 128,
-      "likes": 0,
+      "views": 129,
+      "likes": 2,
       "comments": 0
     },
     "Qj5OVARwL_U": {
@@ -1090,21 +1090,21 @@
     "LATHbBj0cDE": {
       "video_id": "LATHbBj0cDE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why 1% Better Every Day Changes Everything (37.8x Growth Rule) 📈⚡ #shorts #mindset",
+      "published_at": "2026-12-13T06:11:27",
       "thumbnail": "https://i.ytimg.com/vi/LATHbBj0cDE/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1036,
+      "likes": 18,
       "comments": 0
     },
     "f7fjaDmUlQ8": {
       "video_id": "f7fjaDmUlQ8",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "The 80/20 Rule Explained Visually: Why 20% Of Your Effort Drives 80% Results 🎯⚡ #shorts #productivi",
+      "published_at": "2026-12-13T19:53:41",
       "thumbnail": "https://i.ytimg.com/vi/f7fjaDmUlQ8/mqdefault.jpg",
       "views": 145,
-      "likes": 0,
+      "likes": 7,
       "comments": 0
     },
     "COhGKnBnZbM": {
@@ -1150,11 +1150,11 @@
     "CzwRW7HKtpQ": {
       "video_id": "CzwRW7HKtpQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Action Taker vs Perfectionist: Why Launching Now Beats Waiting Forever 🚀⚡ #shorts #motivation",
+      "published_at": "2026-12-15T05:33:48",
       "thumbnail": "https://i.ytimg.com/vi/CzwRW7HKtpQ/mqdefault.jpg",
       "views": 203,
-      "likes": 0,
+      "likes": 4,
       "comments": 0
     },
     "03a3fjQWMEs": {
@@ -1180,11 +1180,11 @@
     "gQY6vGNujmo": {
       "video_id": "gQY6vGNujmo",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Why Avoiding Hard Choices Today Makes Tomorrow 10x Heavier 🌧️⚖️ #shorts #mindset",
-      "published_at": "2026-12-16T05:34:26",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/gQY6vGNujmo/mqdefault.jpg",
       "views": 759,
-      "likes": 25,
+      "likes": 0,
       "comments": 0
     },
     "W15Mi5dD5y4": {
@@ -1200,11 +1200,11 @@
     "T1fQDeJhgX8": {
       "video_id": "T1fQDeJhgX8",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "How To Learn Anything 10x Faster Using The Feynman Technique 🧠⚡ #shorts #learning",
-      "published_at": "2026-12-16T19:33:32",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/T1fQDeJhgX8/mqdefault.jpg",
-      "views": 1066,
-      "likes": 27,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "bwIsJr_22JE": {
@@ -1240,11 +1240,11 @@
     "-6QAaBBExJ0": {
       "video_id": "-6QAaBBExJ0",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "stadium motivation short #shorts",
+      "published_at": "2026-12-18T01:34:45",
       "thumbnail": "https://i.ytimg.com/vi/-6QAaBBExJ0/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1206,
+      "likes": 24,
       "comments": 0
     },
     "7XBRP0bITkc": {
@@ -1280,11 +1280,11 @@
     "AzPzWpm82NQ": {
       "video_id": "AzPzWpm82NQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The Cracked Hourglass | Make Every Second Count #Motivation #Shorts #Animation",
-      "published_at": "2026-12-19T20:51:31",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/AzPzWpm82NQ/mqdefault.jpg",
       "views": 208,
-      "likes": 8,
+      "likes": 0,
       "comments": 0
     },
     "WKsoHwAnxno": {
@@ -1300,11 +1300,11 @@
     "igkQSzlXZsQ": {
       "video_id": "igkQSzlXZsQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "The 5 AM Runner | Outwork Your Excuses #Motivation #Shorts #Animation",
+      "published_at": "2026-12-20T05:32:55",
       "thumbnail": "https://i.ytimg.com/vi/igkQSzlXZsQ/mqdefault.jpg",
       "views": 497,
-      "likes": 0,
+      "likes": 12,
       "comments": 0
     },
     "p3ZUvKSS114": {
@@ -1320,21 +1320,21 @@
     "8dLYlK0s2rg": {
       "video_id": "8dLYlK0s2rg",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The Silent Bamboo | Trust Your Invisible Growth #Motivation #Shorts #Animation",
-      "published_at": "2026-12-21T01:32:58",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/8dLYlK0s2rg/mqdefault.jpg",
       "views": 202,
-      "likes": 4,
+      "likes": 0,
       "comments": 0
     },
     "FU6CGA4Ub4k": {
       "video_id": "FU6CGA4Ub4k",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The Mountain Within | Every Step Upward Counts #Motivation #Shorts #Animation",
-      "published_at": "2026-12-21T05:33:13",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/FU6CGA4Ub4k/mqdefault.jpg",
       "views": 57,
-      "likes": 2,
+      "likes": 0,
       "comments": 0
     },
     "XISno4ffhHk": {
@@ -1380,11 +1380,11 @@
     "YoRDagM_m6Y": {
       "video_id": "YoRDagM_m6Y",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Iron Forges Iron | Gym Discipline #Motivation #Shorts #Animation",
-      "published_at": "2026-12-23T01:37:45",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/YoRDagM_m6Y/mqdefault.jpg",
       "views": 71,
-      "likes": 2,
+      "likes": 0,
       "comments": 0
     },
     "7v4FKCJgHtM": {
@@ -1430,43 +1430,63 @@
     "lcJVRL2y6vw": {
       "video_id": "lcJVRL2y6vw",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Fall Seven, Rise Eight | Unbreakable #Motivation #Shorts #Animation",
+      "published_at": "2026-12-24T19:33:10",
       "thumbnail": "https://i.ytimg.com/vi/lcJVRL2y6vw/mqdefault.jpg",
       "views": 208,
-      "likes": 0,
+      "likes": 4,
       "comments": 0
     }
   },
   "top_videos": [
     {
-      "video_id": "5-hKCrsZFVY",
+      "video_id": "2G_aFerldOA",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "Jitna Bada Challenge Utni Badi Success | By Sandeep Maheshwari #shorts #motivation",
-      "published_at": "2026-12-28T19:32:02",
-      "thumbnail": "https://i.ytimg.com/vi/5-hKCrsZFVY/mqdefault.jpg",
-      "views": 1736,
+      "title": "Discipline Beats Motivation Every Day | Mel Robbins #shorts #motivation",
+      "published_at": "2026-12-28T02:27:46",
+      "thumbnail": "https://i.ytimg.com/vi/2G_aFerldOA/mqdefault.jpg",
+      "views": 1328,
+      "likes": 3,
+      "comments": 0
+    },
+    {
+      "video_id": "WYn-uHbyOM4",
+      "channel_id": "UCukMepdRdUhz-mubziWuhvA",
+      "title": "Billionaire S Brain Vs Your Brain | Dr Sweta #shorts #motivation",
+      "published_at": "2026-12-29T01:32:12",
+      "thumbnail": "https://i.ytimg.com/vi/WYn-uHbyOM4/mqdefault.jpg",
+      "views": 1304,
       "likes": 8,
       "comments": 0
     },
     {
-      "video_id": "G1cb_Xgxgu4",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Mars Without A Spacesuit | बिना स्पेस सूट के मंगल पर खड़े हों तो? #shorts #mars #space",
-      "published_at": "2026-12-22T19:30:48",
-      "thumbnail": "https://i.ytimg.com/vi/G1cb_Xgxgu4/mqdefault.jpg",
-      "views": 1267,
-      "likes": 10,
+      "video_id": "_c8LuRzx4ZI",
+      "channel_id": "UCukMepdRdUhz-mubziWuhvA",
+      "title": "Stop Making Excuses &amp; Take Action Now | Mel Robbins #shorts #motivation",
+      "published_at": "2026-12-28T04:32:16",
+      "thumbnail": "https://i.ytimg.com/vi/_c8LuRzx4ZI/mqdefault.jpg",
+      "views": 1292,
+      "likes": 11,
       "comments": 0
     },
     {
-      "video_id": "T1fQDeJhgX8",
+      "video_id": "-6QAaBBExJ0",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "How To Learn Anything 10x Faster Using The Feynman Technique 🧠⚡ #shorts #learning",
-      "published_at": "2026-12-16T19:33:32",
-      "thumbnail": "https://i.ytimg.com/vi/T1fQDeJhgX8/mqdefault.jpg",
-      "views": 1066,
-      "likes": 27,
+      "title": "stadium motivation short #shorts",
+      "published_at": "2026-12-18T01:34:45",
+      "thumbnail": "https://i.ytimg.com/vi/-6QAaBBExJ0/mqdefault.jpg",
+      "views": 1206,
+      "likes": 24,
+      "comments": 0
+    },
+    {
+      "video_id": "LATHbBj0cDE",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "Why 1% Better Every Day Changes Everything (37.8x Growth Rule) 📈⚡ #shorts #mindset",
+      "published_at": "2026-12-13T06:11:27",
+      "thumbnail": "https://i.ytimg.com/vi/LATHbBj0cDE/mqdefault.jpg",
+      "views": 1036,
+      "likes": 18,
       "comments": 0
     },
     {
@@ -1475,7 +1495,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/EBkfbDwX6-k/mqdefault.jpg",
-      "views": 972,
+      "views": 975,
       "likes": 0,
       "comments": 0
     },
@@ -1495,18 +1515,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/unF_IEz55j8/mqdefault.jpg",
-      "views": 947,
+      "views": 949,
       "likes": 0,
       "comments": 0
     },
     {
       "video_id": "JlqUaJdlZXE",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "Bure Se Bure Samay Mein Aapako Himmat Degi | Kindness Sekhar #shorts #motivation",
-      "published_at": "2026-12-30T01:32:05",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/JlqUaJdlZXE/mqdefault.jpg",
       "views": 939,
-      "likes": 10,
+      "likes": 0,
       "comments": 0
     },
     {
@@ -1515,47 +1535,27 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/2ub8dtth8TY/mqdefault.jpg",
-      "views": 889,
+      "views": 890,
       "likes": 0,
       "comments": 0
     },
     {
       "video_id": "yzsIdmy-oyU",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "First Train To Sikkim | हिमालय को चीरकर पहुँचेगी पहली ट्रेन! #shorts #indianrailways #sikkim",
-      "published_at": "2026-12-21T13:15:33",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/yzsIdmy-oyU/mqdefault.jpg",
       "views": 874,
-      "likes": 28,
+      "likes": 0,
       "comments": 0
     },
     {
       "video_id": "gQY6vGNujmo",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Why Avoiding Hard Choices Today Makes Tomorrow 10x Heavier 🌧️⚖️ #shorts #mindset",
-      "published_at": "2026-12-16T05:34:26",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/gQY6vGNujmo/mqdefault.jpg",
       "views": 759,
-      "likes": 25,
-      "comments": 0
-    },
-    {
-      "video_id": "bYjqtYETrjE",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
-      "views": 730,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "03a3fjQWMEs",
-      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/03a3fjQWMEs/mqdefault.jpg",
-      "views": 718,
       "likes": 0,
       "comments": 0
     }
