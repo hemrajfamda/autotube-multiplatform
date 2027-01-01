@@ -1,12 +1,12 @@
 {
-  "updated_at": "2027-01-01T06:42:27Z",
+  "updated_at": "2027-01-01T17:19:33Z",
   "source": "youtube_public_live",
   "totals": {
-    "subscribers": 7455,
-    "channel_views": 20824,
-    "youtube_videos": 209,
-    "tracked_videos": 133,
-    "total_likes": 30,
+    "subscribers": 7466,
+    "channel_views": 20714,
+    "youtube_videos": 210,
+    "tracked_videos": 136,
+    "total_likes": 22,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 6095,
+      "view_count": 5965,
       "video_count": 28,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 6095,
-      "tracked_likes": 20
+      "tracked_views": 5965,
+      "tracked_likes": 9
     },
     "channel2": {
       "key": "channel2",
@@ -60,18 +60,18 @@
       "url": "https://www.youtube.com/@Growwithbook",
       "avatar": "https://yt3.googleusercontent.com/RyVo0SfldJRNXIumKdGYrRxxaQH6tS_165fhGV1ypsBOZdvT41llOtBhbZDVkHK6L9fLfyxnbl0=s900-c-k-c0x00ffffff-no-rj",
       "repo": "hemrajfamda/autotube-multiplatform",
-      "subscriber_count": 263,
-      "subscriber_text": "263",
+      "subscriber_count": 264,
+      "subscriber_text": "264",
       "hidden_subscribers": false,
-      "view_count": 1687,
+      "view_count": 1698,
       "video_count": 114,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 400",
-      "tracked_views": 1687,
-      "tracked_likes": 7
+      "tracked_views": 1698,
+      "tracked_likes": 0
     },
     "channel4": {
       "key": "channel4",
@@ -81,8 +81,8 @@
       "url": "https://www.youtube.com/@RealMindsetWithMe",
       "avatar": "",
       "repo": "hemrajfamda/autotube-multiplatform",
-      "subscriber_count": 7040,
-      "subscriber_text": "7.04K",
+      "subscriber_count": 7050,
+      "subscriber_text": "7.05K",
       "hidden_subscribers": false,
       "view_count": 0,
       "video_count": 1,
@@ -105,15 +105,15 @@
       "subscriber_count": 46,
       "subscriber_text": "46",
       "hidden_subscribers": false,
-      "view_count": 10827,
-      "video_count": 65,
+      "view_count": 10836,
+      "video_count": 66,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP Error 403: Forbidden",
-      "tracked_views": 10827,
-      "tracked_likes": 2
+      "tracked_views": 10836,
+      "tracked_likes": 12
     }
   },
   "videos": {
@@ -190,21 +190,21 @@
     "uw8FWEGrx_0": {
       "video_id": "uw8FWEGrx_0",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "A Sea of Solar Panels in the Rajasthan Desert! ☀️⚡ Bhadla Solar Park, India",
-      "published_at": "2026-12-21T13:15:12",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/uw8FWEGrx_0/mqdefault.jpg",
-      "views": 1210,
-      "likes": 20,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "Z-rncXlhoBY": {
       "video_id": "Z-rncXlhoBY",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
+      "published_at": "2026-12-22T10:16:38",
       "thumbnail": "https://i.ytimg.com/vi/Z-rncXlhoBY/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1081,
+      "likes": 9,
       "comments": 0
     },
     "G1cb_Xgxgu4": {
@@ -443,7 +443,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/UdUmWRRNPSA/mqdefault.jpg",
-      "views": 225,
+      "views": 229,
       "likes": 0,
       "comments": 0
     },
@@ -540,8 +540,8 @@
     "AejNx-7rSEA": {
       "video_id": "AejNx-7rSEA",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "World&#39;s Most Dangerous Airport Landing | Paro Bhutan #shorts #aviation #bhutan",
+      "published_at": "2026-12-25T04:31:33",
       "thumbnail": "https://i.ytimg.com/vi/AejNx-7rSEA/mqdefault.jpg",
       "views": 31,
       "likes": 0,
@@ -580,8 +580,8 @@
     "zPGXqInviz4": {
       "video_id": "zPGXqInviz4",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why Mosquito Bites Itch | मच्छर काटते ही खुजली क्यों होती है? #shorts #science #biology",
+      "published_at": "2026-12-26T19:32:03",
       "thumbnail": "https://i.ytimg.com/vi/zPGXqInviz4/mqdefault.jpg",
       "views": 0,
       "likes": 0,
@@ -593,7 +593,7 @@
       "title": "Why Your Foot Falls Asleep | पैर सुन्न पड़ने पर सुइयाँ क्यों चुभती हैं? #shorts #science #health",
       "published_at": "2026-12-27T01:31:53",
       "thumbnail": "https://i.ytimg.com/vi/et1KF1E1eoU/mqdefault.jpg",
-      "views": 12,
+      "views": 14,
       "likes": 0,
       "comments": 0
     },
@@ -660,11 +660,11 @@
     "77XPP9eeYZs": {
       "video_id": "77XPP9eeYZs",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "Why SIM Cards Have a Cut Corner | सिम कार्ड का एक कोना कटा क्यों होता है? #shorts #tech #facts",
-      "published_at": "2026-12-29T04:31:54",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/77XPP9eeYZs/mqdefault.jpg",
-      "views": 189,
-      "likes": 7,
+      "views": 192,
+      "likes": 0,
       "comments": 0
     },
     "u9OWpRnIUxk": {
@@ -683,7 +683,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/hidNCgrcIYc/mqdefault.jpg",
-      "views": 58,
+      "views": 60,
       "likes": 0,
       "comments": 0
     },
@@ -733,7 +733,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/EBkfbDwX6-k/mqdefault.jpg",
-      "views": 975,
+      "views": 977,
       "likes": 0,
       "comments": 0
     },
@@ -753,7 +753,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/1FPDx1xXibg/mqdefault.jpg",
-      "views": 353,
+      "views": 350,
       "likes": 0,
       "comments": 0
     },
@@ -863,7 +863,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/HcYZaySipJM/mqdefault.jpg",
-      "views": 243,
+      "views": 279,
       "likes": 0,
       "comments": 0
     },
@@ -873,18 +873,18 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/4XpNWPJxqQw/mqdefault.jpg",
-      "views": 122,
+      "views": 167,
       "likes": 0,
       "comments": 0
     },
     "TEJGl1hT5qY": {
       "video_id": "TEJGl1hT5qY",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "If You Only Do One Thing For Yourself | The Reset #shorts #motivation",
-      "published_at": "2026-12-31T04:32:07",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/TEJGl1hT5qY/mqdefault.jpg",
-      "views": 3,
-      "likes": 1,
+      "views": 1,
+      "likes": 0,
       "comments": 0
     },
     "VyUPpz_u8Cs": {
@@ -894,6 +894,26 @@
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/VyUPpz_u8Cs/mqdefault.jpg",
       "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    "SLHJXvmRgxI": {
+      "video_id": "SLHJXvmRgxI",
+      "channel_id": "UCukMepdRdUhz-mubziWuhvA",
+      "title": "Develop A Strong Mind And Never Give Up | Unstoppable Daily #shorts #motivation",
+      "published_at": "2027-01-01T01:32:14",
+      "thumbnail": "https://i.ytimg.com/vi/SLHJXvmRgxI/mqdefault.jpg",
+      "views": 1,
+      "likes": 1,
+      "comments": 0
+    },
+    "ApR7BBlQfnk": {
+      "video_id": "ApR7BBlQfnk",
+      "channel_id": "UCukMepdRdUhz-mubziWuhvA",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/ApR7BBlQfnk/mqdefault.jpg",
+      "views": 2,
       "likes": 0,
       "comments": 0
     },
@@ -913,7 +933,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/T3XgTY5T0l8/mqdefault.jpg",
-      "views": 464,
+      "views": 465,
       "likes": 0,
       "comments": 0
     },
@@ -933,7 +953,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/0wjYv_1M-Tw/mqdefault.jpg",
-      "views": 600,
+      "views": 601,
       "likes": 0,
       "comments": 0
     },
@@ -950,11 +970,11 @@
     "RRgbo-WfhOk": {
       "video_id": "RRgbo-WfhOk",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "365 Fresh Chances | Make Every Day Matter #365Days #NewYear2027 #Motivation",
+      "published_at": "2026-12-27T05:06:27",
       "thumbnail": "https://i.ytimg.com/vi/RRgbo-WfhOk/mqdefault.jpg",
       "views": 195,
-      "likes": 0,
+      "likes": 5,
       "comments": 0
     },
     "yzVzIvoaQmM": {
@@ -973,7 +993,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/unF_IEz55j8/mqdefault.jpg",
-      "views": 952,
+      "views": 953,
       "likes": 0,
       "comments": 0
     },
@@ -1023,7 +1043,7 @@
       "title": "He Tested Broken Wings for 99 Days 🪽 | Inventor Story #Shorts #Inventor #TechMotivation",
       "published_at": "2026-12-30T01:30:11",
       "thumbnail": "https://i.ytimg.com/vi/QnMWvbXDfDs/mqdefault.jpg",
-      "views": 85,
+      "views": 86,
       "likes": 2,
       "comments": 0
     },
@@ -1054,6 +1074,16 @@
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/oqNYqAv9wqo/mqdefault.jpg",
       "views": 2,
+      "likes": 0,
+      "comments": 0
+    },
+    "fLpl0O90OX0": {
+      "video_id": "fLpl0O90OX0",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/fLpl0O90OX0/mqdefault.jpg",
+      "views": 1,
       "likes": 0,
       "comments": 0
     },
@@ -1160,11 +1190,11 @@
     "CzwRW7HKtpQ": {
       "video_id": "CzwRW7HKtpQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Action Taker vs Perfectionist: Why Launching Now Beats Waiting Forever 🚀⚡ #shorts #motivation",
+      "published_at": "2026-12-15T05:33:48",
       "thumbnail": "https://i.ytimg.com/vi/CzwRW7HKtpQ/mqdefault.jpg",
       "views": 203,
-      "likes": 0,
+      "likes": 4,
       "comments": 0
     },
     "03a3fjQWMEs": {
@@ -1333,7 +1363,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/8dLYlK0s2rg/mqdefault.jpg",
-      "views": 203,
+      "views": 206,
       "likes": 0,
       "comments": 0
     },
@@ -1350,11 +1380,11 @@
     "XISno4ffhHk": {
       "video_id": "XISno4ffhHk",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Build In The Quiet | Late Night Creator #Motivation #Shorts #Animation",
+      "published_at": "2026-12-21T19:32:51",
       "thumbnail": "https://i.ytimg.com/vi/XISno4ffhHk/mqdefault.jpg",
       "views": 47,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "X-XUPGW4VHU": {
@@ -1433,7 +1463,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
-      "views": 730,
+      "views": 731,
       "likes": 0,
       "comments": 0
     },
@@ -1450,13 +1480,13 @@
   },
   "top_videos": [
     {
-      "video_id": "uw8FWEGrx_0",
+      "video_id": "Z-rncXlhoBY",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "A Sea of Solar Panels in the Rajasthan Desert! ☀️⚡ Bhadla Solar Park, India",
-      "published_at": "2026-12-21T13:15:12",
-      "thumbnail": "https://i.ytimg.com/vi/uw8FWEGrx_0/mqdefault.jpg",
-      "views": 1210,
-      "likes": 20,
+      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
+      "published_at": "2026-12-22T10:16:38",
+      "thumbnail": "https://i.ytimg.com/vi/Z-rncXlhoBY/mqdefault.jpg",
+      "views": 1081,
+      "likes": 9,
       "comments": 0
     },
     {
@@ -1465,7 +1495,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/EBkfbDwX6-k/mqdefault.jpg",
-      "views": 975,
+      "views": 977,
       "likes": 0,
       "comments": 0
     },
@@ -1485,7 +1515,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/unF_IEz55j8/mqdefault.jpg",
-      "views": 952,
+      "views": 953,
       "likes": 0,
       "comments": 0
     },
@@ -1535,7 +1565,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/bYjqtYETrjE/mqdefault.jpg",
-      "views": 730,
+      "views": 731,
       "likes": 0,
       "comments": 0
     },
