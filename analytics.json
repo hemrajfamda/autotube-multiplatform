@@ -1,12 +1,12 @@
 {
-  "updated_at": "2027-01-01T17:19:33Z",
+  "updated_at": "2027-01-01T23:31:22Z",
   "source": "youtube_public_live",
   "totals": {
     "subscribers": 7466,
-    "channel_views": 20714,
+    "channel_views": 19639,
     "youtube_videos": 210,
     "tracked_videos": 136,
-    "total_likes": 22,
+    "total_likes": 51,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 5965,
+      "view_count": 4886,
       "video_count": 28,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 5965,
-      "tracked_likes": 9
+      "tracked_views": 4886,
+      "tracked_likes": 0
     },
     "channel2": {
       "key": "channel2",
@@ -63,15 +63,15 @@
       "subscriber_count": 264,
       "subscriber_text": "264",
       "hidden_subscribers": false,
-      "view_count": 1698,
+      "view_count": 1700,
       "video_count": 114,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 400",
-      "tracked_views": 1698,
-      "tracked_likes": 0
+      "tracked_views": 1700,
+      "tracked_likes": 2
     },
     "channel4": {
       "key": "channel4",
@@ -105,15 +105,15 @@
       "subscriber_count": 46,
       "subscriber_text": "46",
       "hidden_subscribers": false,
-      "view_count": 10836,
+      "view_count": 10838,
       "video_count": 66,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP Error 403: Forbidden",
-      "tracked_views": 10836,
-      "tracked_likes": 12
+      "tracked_views": 10838,
+      "tracked_likes": 34
     }
   },
   "videos": {
@@ -200,11 +200,11 @@
     "Z-rncXlhoBY": {
       "video_id": "Z-rncXlhoBY",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
-      "published_at": "2026-12-22T10:16:38",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/Z-rncXlhoBY/mqdefault.jpg",
-      "views": 1081,
-      "likes": 9,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "G1cb_Xgxgu4": {
@@ -443,7 +443,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/UdUmWRRNPSA/mqdefault.jpg",
-      "views": 229,
+      "views": 230,
       "likes": 0,
       "comments": 0
     },
@@ -540,8 +540,8 @@
     "AejNx-7rSEA": {
       "video_id": "AejNx-7rSEA",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "World&#39;s Most Dangerous Airport Landing | Paro Bhutan #shorts #aviation #bhutan",
-      "published_at": "2026-12-25T04:31:33",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/AejNx-7rSEA/mqdefault.jpg",
       "views": 31,
       "likes": 0,
@@ -580,8 +580,8 @@
     "zPGXqInviz4": {
       "video_id": "zPGXqInviz4",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "Why Mosquito Bites Itch | मच्छर काटते ही खुजली क्यों होती है? #shorts #science #biology",
-      "published_at": "2026-12-26T19:32:03",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/zPGXqInviz4/mqdefault.jpg",
       "views": 0,
       "likes": 0,
@@ -590,10 +590,10 @@
     "et1KF1E1eoU": {
       "video_id": "et1KF1E1eoU",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "Why Your Foot Falls Asleep | पैर सुन्न पड़ने पर सुइयाँ क्यों चुभती हैं? #shorts #science #health",
-      "published_at": "2026-12-27T01:31:53",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/et1KF1E1eoU/mqdefault.jpg",
-      "views": 14,
+      "views": 15,
       "likes": 0,
       "comments": 0
     },
@@ -650,11 +650,11 @@
     "73x8MVMkot8": {
       "video_id": "73x8MVMkot8",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "",
-      "published_at": "",
+      "title": "How Non-Stick Teflon Pans Work | नॉन-स्टिक पैन पर खाना क्यों नहीं चिपकता? #shorts #science #kitchen",
+      "published_at": "2026-12-29T01:31:56",
       "thumbnail": "https://i.ytimg.com/vi/73x8MVMkot8/mqdefault.jpg",
       "views": 61,
-      "likes": 0,
+      "likes": 2,
       "comments": 0
     },
     "77XPP9eeYZs": {
@@ -713,7 +713,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/e44rAP91AQk/mqdefault.jpg",
-      "views": 415,
+      "views": 416,
       "likes": 0,
       "comments": 0
     },
@@ -763,7 +763,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/a_34ftUaNh8/mqdefault.jpg",
-      "views": 63,
+      "views": 64,
       "likes": 0,
       "comments": 0
     },
@@ -830,11 +830,11 @@
     "lQFJKZqywtg": {
       "video_id": "lQFJKZqywtg",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "",
-      "published_at": "",
+      "title": "Restart Your Life Today | Sonu Sharma #shorts #motivation",
+      "published_at": "2026-12-29T19:32:28",
       "thumbnail": "https://i.ytimg.com/vi/lQFJKZqywtg/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1171,
+      "likes": 15,
       "comments": 0
     },
     "JlqUaJdlZXE": {
@@ -863,7 +863,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/HcYZaySipJM/mqdefault.jpg",
-      "views": 279,
+      "views": 305,
       "likes": 0,
       "comments": 0
     },
@@ -873,7 +873,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/4XpNWPJxqQw/mqdefault.jpg",
-      "views": 167,
+      "views": 195,
       "likes": 0,
       "comments": 0
     },
@@ -900,11 +900,11 @@
     "SLHJXvmRgxI": {
       "video_id": "SLHJXvmRgxI",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "Develop A Strong Mind And Never Give Up | Unstoppable Daily #shorts #motivation",
-      "published_at": "2027-01-01T01:32:14",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/SLHJXvmRgxI/mqdefault.jpg",
-      "views": 1,
-      "likes": 1,
+      "views": 2,
+      "likes": 0,
       "comments": 0
     },
     "ApR7BBlQfnk": {
@@ -913,7 +913,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/ApR7BBlQfnk/mqdefault.jpg",
-      "views": 2,
+      "views": 4,
       "likes": 0,
       "comments": 0
     },
@@ -970,11 +970,11 @@
     "RRgbo-WfhOk": {
       "video_id": "RRgbo-WfhOk",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "365 Fresh Chances | Make Every Day Matter #365Days #NewYear2027 #Motivation",
-      "published_at": "2026-12-27T05:06:27",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/RRgbo-WfhOk/mqdefault.jpg",
       "views": 195,
-      "likes": 5,
+      "likes": 0,
       "comments": 0
     },
     "yzVzIvoaQmM": {
@@ -1040,11 +1040,11 @@
     "QnMWvbXDfDs": {
       "video_id": "QnMWvbXDfDs",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "He Tested Broken Wings for 99 Days 🪽 | Inventor Story #Shorts #Inventor #TechMotivation",
-      "published_at": "2026-12-30T01:30:11",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/QnMWvbXDfDs/mqdefault.jpg",
       "views": 86,
-      "likes": 2,
+      "likes": 0,
       "comments": 0
     },
     "qd9xev8N_ng": {
@@ -1060,8 +1060,8 @@
     "ADHa56tbkRk": {
       "video_id": "ADHa56tbkRk",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "He Guarded Empty Dirt for 99 Days 🎋 | Bamboo Lesson #Shorts #Motivation #BambooStory",
+      "published_at": "2026-12-30T19:30:19",
       "thumbnail": "https://i.ytimg.com/vi/ADHa56tbkRk/mqdefault.jpg",
       "views": 0,
       "likes": 0,
@@ -1080,11 +1080,11 @@
     "fLpl0O90OX0": {
       "video_id": "fLpl0O90OX0",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "He Polished a Dull Rock for 99 Days 💎 | Self Worth #Shorts #Motivation #Animation",
+      "published_at": "2027-01-01T01:30:22",
       "thumbnail": "https://i.ytimg.com/vi/fLpl0O90OX0/mqdefault.jpg",
       "views": 1,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "eFzU7bjI7SQ": {
@@ -1160,11 +1160,11 @@
     "gAMPjl0rokk": {
       "video_id": "gAMPjl0rokk",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Stop Wasting Energy On Things You Cannot Control 🎯⚡ #shorts #mindset",
+      "published_at": "2026-12-14T05:49:25",
       "thumbnail": "https://i.ytimg.com/vi/gAMPjl0rokk/mqdefault.jpg",
-      "views": 404,
-      "likes": 0,
+      "views": 406,
+      "likes": 17,
       "comments": 0
     },
     "a3vZQK12Sb4": {
@@ -1190,11 +1190,11 @@
     "CzwRW7HKtpQ": {
       "video_id": "CzwRW7HKtpQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Action Taker vs Perfectionist: Why Launching Now Beats Waiting Forever 🚀⚡ #shorts #motivation",
-      "published_at": "2026-12-15T05:33:48",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/CzwRW7HKtpQ/mqdefault.jpg",
       "views": 203,
-      "likes": 4,
+      "likes": 0,
       "comments": 0
     },
     "03a3fjQWMEs": {
@@ -1250,11 +1250,11 @@
     "bwIsJr_22JE": {
       "video_id": "bwIsJr_22JE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "video 3 stronger than yesterday",
+      "published_at": "2026-12-17T01:33:33",
       "thumbnail": "https://i.ytimg.com/vi/bwIsJr_22JE/mqdefault.jpg",
       "views": 106,
-      "likes": 0,
+      "likes": 6,
       "comments": 0
     },
     "68OZ1beinjo": {
@@ -1300,21 +1300,21 @@
     "aEHLGNRQh3k": {
       "video_id": "aEHLGNRQh3k",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "The Last Mile | Never Quit When You Are Closest #Motivation #Shorts #Animation",
+      "published_at": "2026-12-18T19:33:29",
       "thumbnail": "https://i.ytimg.com/vi/aEHLGNRQh3k/mqdefault.jpg",
       "views": 174,
-      "likes": 0,
+      "likes": 3,
       "comments": 0
     },
     "PzMmx3qonRo": {
       "video_id": "PzMmx3qonRo",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "The Midnight Scholar | Study In Silence, Shine In Public #Motivation #Shorts #Animation",
+      "published_at": "2026-12-19T01:33:34",
       "thumbnail": "https://i.ytimg.com/vi/PzMmx3qonRo/mqdefault.jpg",
       "views": 121,
-      "likes": 0,
+      "likes": 5,
       "comments": 0
     },
     "AzPzWpm82NQ": {
@@ -1370,21 +1370,21 @@
     "FU6CGA4Ub4k": {
       "video_id": "FU6CGA4Ub4k",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "The Mountain Within | Every Step Upward Counts #Motivation #Shorts #Animation",
+      "published_at": "2026-12-21T05:33:13",
       "thumbnail": "https://i.ytimg.com/vi/FU6CGA4Ub4k/mqdefault.jpg",
       "views": 57,
-      "likes": 0,
+      "likes": 2,
       "comments": 0
     },
     "XISno4ffhHk": {
       "video_id": "XISno4ffhHk",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Build In The Quiet | Late Night Creator #Motivation #Shorts #Animation",
-      "published_at": "2026-12-21T19:32:51",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/XISno4ffhHk/mqdefault.jpg",
       "views": 47,
-      "likes": 1,
+      "likes": 0,
       "comments": 0
     },
     "X-XUPGW4VHU": {
@@ -1480,13 +1480,13 @@
   },
   "top_videos": [
     {
-      "video_id": "Z-rncXlhoBY",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science",
-      "published_at": "2026-12-22T10:16:38",
-      "thumbnail": "https://i.ytimg.com/vi/Z-rncXlhoBY/mqdefault.jpg",
-      "views": 1081,
-      "likes": 9,
+      "video_id": "lQFJKZqywtg",
+      "channel_id": "UCukMepdRdUhz-mubziWuhvA",
+      "title": "Restart Your Life Today | Sonu Sharma #shorts #motivation",
+      "published_at": "2026-12-29T19:32:28",
+      "thumbnail": "https://i.ytimg.com/vi/lQFJKZqywtg/mqdefault.jpg",
+      "views": 1171,
+      "likes": 15,
       "comments": 0
     },
     {
