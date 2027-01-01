@@ -239,8 +239,40 @@
       "clips_sent": 1,
       "status": "completed",
       "processed_at": "2026-12-31T18:02:47.151438+00:00"
+    },
+    "jNGAQ_1PvHs": {
+      "title": "Goals Don't Change Your Life. Who You Become Does.",
+      "channel_name": "Lewis Howes",
+      "url": "https://www.youtube.com/watch?v=jNGAQ_1PvHs",
+      "clips_sent": 2,
+      "status": "completed",
+      "processed_at": "2027-01-01T01:41:54.470933+00:00"
+    },
+    "fsIh4FZHVfQ": {
+      "title": "#1 Harvard Researcher: How to Be Happier in 2027",
+      "channel_name": "Mel Robbins",
+      "url": "https://www.youtube.com/watch?v=fsIh4FZHVfQ",
+      "clips_sent": 2,
+      "status": "completed",
+      "processed_at": "2027-01-01T01:45:22.806216+00:00"
+    },
+    "3ZzuVLc1hgQ": {
+      "title": "If YOU Have A Goal For 2027, You NEED To See This",
+      "channel_name": "The Diary Of A CEO Clips",
+      "url": "https://www.youtube.com/watch?v=3ZzuVLc1hgQ",
+      "clips_sent": 2,
+      "status": "completed",
+      "processed_at": "2027-01-01T01:52:16.324215+00:00"
+    },
+    "3DJrWfBP6vM": {
+      "title": "“I Spent 80 Years at War With Myself” - Sylvester Stallone",
+      "channel_name": "Chris Williamson",
+      "url": "https://www.youtube.com/watch?v=3DJrWfBP6vM",
+      "clips_sent": 2,
+      "status": "completed",
+      "processed_at": "2027-01-01T01:54:22.815562+00:00"
     }
   },
-  "total_clips_sent": 50,
-  "last_run_at": "2026-12-31T18:02:47.151438+00:00"
+  "total_clips_sent": 58,
+  "last_run_at": "2027-01-01T01:54:22.815562+00:00"
 }
