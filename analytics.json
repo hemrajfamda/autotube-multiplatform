@@ -1,12 +1,12 @@
 {
-  "updated_at": "2027-01-01T23:31:22Z",
+  "updated_at": "2027-01-02T05:57:56Z",
   "source": "youtube_public_live",
   "totals": {
     "subscribers": 7466,
-    "channel_views": 19639,
-    "youtube_videos": 210,
-    "tracked_videos": 136,
-    "total_likes": 51,
+    "channel_views": 22317,
+    "youtube_videos": 211,
+    "tracked_videos": 138,
+    "total_likes": 80,
     "total_comments": 0
   },
   "channels": {
@@ -21,15 +21,15 @@
       "subscriber_count": 106,
       "subscriber_text": "106",
       "hidden_subscribers": false,
-      "view_count": 4886,
+      "view_count": 7336,
       "video_count": 28,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 403: Request had insufficient authentication scopes.",
-      "tracked_views": 4886,
-      "tracked_likes": 0
+      "tracked_views": 7336,
+      "tracked_likes": 19
     },
     "channel2": {
       "key": "channel2",
@@ -42,15 +42,15 @@
       "subscriber_count": 0,
       "subscriber_text": "0",
       "hidden_subscribers": false,
-      "view_count": 2215,
+      "view_count": 2216,
       "video_count": 1,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 400",
-      "tracked_views": 2215,
-      "tracked_likes": 0
+      "tracked_views": 2216,
+      "tracked_likes": 3
     },
     "channel3": {
       "key": "channel3",
@@ -63,15 +63,15 @@
       "subscriber_count": 264,
       "subscriber_text": "264",
       "hidden_subscribers": false,
-      "view_count": 1700,
+      "view_count": 1701,
       "video_count": 114,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP 400",
-      "tracked_views": 1700,
-      "tracked_likes": 2
+      "tracked_views": 1701,
+      "tracked_likes": 0
     },
     "channel4": {
       "key": "channel4",
@@ -105,15 +105,15 @@
       "subscriber_count": 46,
       "subscriber_text": "46",
       "hidden_subscribers": false,
-      "view_count": 10838,
-      "video_count": 66,
+      "view_count": 11064,
+      "video_count": 67,
       "analytics_28d": null,
       "analytics_7d": null,
       "status": "public_live",
       "error": "",
       "api_note": "HTTP Error 403: Forbidden",
-      "tracked_views": 10838,
-      "tracked_likes": 34
+      "tracked_views": 11064,
+      "tracked_likes": 53
     }
   },
   "videos": {
@@ -210,11 +210,11 @@
     "G1cb_Xgxgu4": {
       "video_id": "G1cb_Xgxgu4",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Mars Without A Spacesuit | बिना स्पेस सूट के मंगल पर खड़े हों तो? #shorts #mars #space",
+      "published_at": "2026-12-22T19:30:48",
       "thumbnail": "https://i.ytimg.com/vi/G1cb_Xgxgu4/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1268,
+      "likes": 10,
       "comments": 0
     },
     "HudFanZqGdo": {
@@ -250,11 +250,11 @@
     "pahMBIryEE8": {
       "video_id": "pahMBIryEE8",
       "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
+      "title": "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ? #shorts #facts #science",
+      "published_at": "2026-12-23T19:31:43",
       "thumbnail": "https://i.ytimg.com/vi/pahMBIryEE8/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1182,
+      "likes": 9,
       "comments": 0
     },
     "UZV0vrQgVmI": {
@@ -360,11 +360,11 @@
     "rtS2TiSY_PM": {
       "video_id": "rtS2TiSY_PM",
       "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
+      "title": "India&#39;s First Vertical-Lift Sea Bridge | हवा में उठने वाला रेलवे ब्रिज! #shorts #indianrailways #pam",
+      "published_at": "2026-12-24T04:31:44",
       "thumbnail": "https://i.ytimg.com/vi/rtS2TiSY_PM/mqdefault.jpg",
       "views": 218,
-      "likes": 0,
+      "likes": 3,
       "comments": 0
     },
     "DiY6rzOy_K4": {
@@ -373,7 +373,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/DiY6rzOy_K4/mqdefault.jpg",
-      "views": 42,
+      "views": 43,
       "likes": 0,
       "comments": 0
     },
@@ -423,7 +423,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/MrhvCEXhU-M/mqdefault.jpg",
-      "views": 26,
+      "views": 27,
       "likes": 0,
       "comments": 0
     },
@@ -650,11 +650,11 @@
     "73x8MVMkot8": {
       "video_id": "73x8MVMkot8",
       "channel_id": "UCJooWmSSeD_EiMErdssi-mQ",
-      "title": "How Non-Stick Teflon Pans Work | नॉन-स्टिक पैन पर खाना क्यों नहीं चिपकता? #shorts #science #kitchen",
-      "published_at": "2026-12-29T01:31:56",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/73x8MVMkot8/mqdefault.jpg",
       "views": 61,
-      "likes": 2,
+      "likes": 0,
       "comments": 0
     },
     "77XPP9eeYZs": {
@@ -830,11 +830,11 @@
     "lQFJKZqywtg": {
       "video_id": "lQFJKZqywtg",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "Restart Your Life Today | Sonu Sharma #shorts #motivation",
-      "published_at": "2026-12-29T19:32:28",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/lQFJKZqywtg/mqdefault.jpg",
-      "views": 1171,
-      "likes": 15,
+      "views": 0,
+      "likes": 0,
       "comments": 0
     },
     "JlqUaJdlZXE": {
@@ -850,11 +850,11 @@
     "pTRKHC_Yzpg": {
       "video_id": "pTRKHC_Yzpg",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "",
-      "published_at": "",
+      "title": "Build A Million | Vaibhav Sisinty #shorts #motivation",
+      "published_at": "2026-12-30T04:31:54",
       "thumbnail": "https://i.ytimg.com/vi/pTRKHC_Yzpg/mqdefault.jpg",
-      "views": 0,
-      "likes": 0,
+      "views": 1114,
+      "likes": 2,
       "comments": 0
     },
     "HcYZaySipJM": {
@@ -863,7 +863,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/HcYZaySipJM/mqdefault.jpg",
-      "views": 305,
+      "views": 315,
       "likes": 0,
       "comments": 0
     },
@@ -873,7 +873,7 @@
       "title": "",
       "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/4XpNWPJxqQw/mqdefault.jpg",
-      "views": 195,
+      "views": 208,
       "likes": 0,
       "comments": 0
     },
@@ -900,11 +900,11 @@
     "SLHJXvmRgxI": {
       "video_id": "SLHJXvmRgxI",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "",
-      "published_at": "",
+      "title": "Develop A Strong Mind And Never Give Up | Unstoppable Daily #shorts #motivation",
+      "published_at": "2027-01-01T01:32:14",
       "thumbnail": "https://i.ytimg.com/vi/SLHJXvmRgxI/mqdefault.jpg",
       "views": 2,
-      "likes": 0,
+      "likes": 2,
       "comments": 0
     },
     "ApR7BBlQfnk": {
@@ -915,6 +915,16 @@
       "thumbnail": "https://i.ytimg.com/vi/ApR7BBlQfnk/mqdefault.jpg",
       "views": 4,
       "likes": 0,
+      "comments": 0
+    },
+    "1i8VWngVWJY": {
+      "video_id": "1i8VWngVWJY",
+      "channel_id": "UCukMepdRdUhz-mubziWuhvA",
+      "title": "The Only 31 Minutes You Need To Find | Jordan Peterson Motivation #shorts #motivation",
+      "published_at": "2027-01-01T19:32:08",
+      "thumbnail": "https://i.ytimg.com/vi/1i8VWngVWJY/mqdefault.jpg",
+      "views": 1,
+      "likes": 1,
       "comments": 0
     },
     "n2DFcRbZqrE": {
@@ -1030,8 +1040,8 @@
     "nKUAXQlh-Wg": {
       "video_id": "nKUAXQlh-Wg",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "He Sent a Signal Into Empty Space for 99 Days 📡 #Shorts #Tech #Space",
+      "published_at": "2026-12-29T19:30:25",
       "thumbnail": "https://i.ytimg.com/vi/nKUAXQlh-Wg/mqdefault.jpg",
       "views": 0,
       "likes": 0,
@@ -1060,8 +1070,8 @@
     "ADHa56tbkRk": {
       "video_id": "ADHa56tbkRk",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "He Guarded Empty Dirt for 99 Days 🎋 | Bamboo Lesson #Shorts #Motivation #BambooStory",
-      "published_at": "2026-12-30T19:30:19",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/ADHa56tbkRk/mqdefault.jpg",
       "views": 0,
       "likes": 0,
@@ -1080,11 +1090,21 @@
     "fLpl0O90OX0": {
       "video_id": "fLpl0O90OX0",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "He Polished a Dull Rock for 99 Days 💎 | Self Worth #Shorts #Motivation #Animation",
-      "published_at": "2027-01-01T01:30:22",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/fLpl0O90OX0/mqdefault.jpg",
       "views": 1,
-      "likes": 1,
+      "likes": 0,
+      "comments": 0
+    },
+    "-uHZr-2JJcg": {
+      "video_id": "-uHZr-2JJcg",
+      "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
+      "title": "",
+      "published_at": "",
+      "thumbnail": "https://i.ytimg.com/vi/-uHZr-2JJcg/mqdefault.jpg",
+      "views": 226,
+      "likes": 0,
       "comments": 0
     },
     "eFzU7bjI7SQ": {
@@ -1160,11 +1180,11 @@
     "gAMPjl0rokk": {
       "video_id": "gAMPjl0rokk",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "Stop Wasting Energy On Things You Cannot Control 🎯⚡ #shorts #mindset",
-      "published_at": "2026-12-14T05:49:25",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/gAMPjl0rokk/mqdefault.jpg",
       "views": 406,
-      "likes": 17,
+      "likes": 0,
       "comments": 0
     },
     "a3vZQK12Sb4": {
@@ -1180,11 +1200,11 @@
     "e8wwDV4BodI": {
       "video_id": "e8wwDV4BodI",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why 1 Hour Of Deep Focus Beats 5 Hours Of Distraction 🔒⚡ #shorts #focus",
+      "published_at": "2026-12-15T01:33:30",
       "thumbnail": "https://i.ytimg.com/vi/e8wwDV4BodI/mqdefault.jpg",
       "views": 226,
-      "likes": 0,
+      "likes": 5,
       "comments": 0
     },
     "CzwRW7HKtpQ": {
@@ -1200,21 +1220,21 @@
     "03a3fjQWMEs": {
       "video_id": "03a3fjQWMEs",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why One-Size-Fits-All Grades Miss True Genius 🎓⚡ #shorts #mindset",
+      "published_at": "2026-12-15T19:33:16",
       "thumbnail": "https://i.ytimg.com/vi/03a3fjQWMEs/mqdefault.jpg",
       "views": 718,
-      "likes": 0,
+      "likes": 8,
       "comments": 0
     },
     "RFhwS0xfq0M": {
       "video_id": "RFhwS0xfq0M",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why The Back-Bench Dreamer Often Outbuilds The Top Scorer 🎓🚀 #shorts #mindset",
+      "published_at": "2026-12-16T01:33:48",
       "thumbnail": "https://i.ytimg.com/vi/RFhwS0xfq0M/mqdefault.jpg",
       "views": 478,
-      "likes": 0,
+      "likes": 21,
       "comments": 0
     },
     "gQY6vGNujmo": {
@@ -1300,21 +1320,21 @@
     "aEHLGNRQh3k": {
       "video_id": "aEHLGNRQh3k",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The Last Mile | Never Quit When You Are Closest #Motivation #Shorts #Animation",
-      "published_at": "2026-12-18T19:33:29",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/aEHLGNRQh3k/mqdefault.jpg",
       "views": 174,
-      "likes": 3,
+      "likes": 0,
       "comments": 0
     },
     "PzMmx3qonRo": {
       "video_id": "PzMmx3qonRo",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The Midnight Scholar | Study In Silence, Shine In Public #Motivation #Shorts #Animation",
-      "published_at": "2026-12-19T01:33:34",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/PzMmx3qonRo/mqdefault.jpg",
       "views": 121,
-      "likes": 5,
+      "likes": 0,
       "comments": 0
     },
     "AzPzWpm82NQ": {
@@ -1340,11 +1360,11 @@
     "igkQSzlXZsQ": {
       "video_id": "igkQSzlXZsQ",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "The 5 AM Runner | Outwork Your Excuses #Motivation #Shorts #Animation",
+      "published_at": "2026-12-20T05:32:55",
       "thumbnail": "https://i.ytimg.com/vi/igkQSzlXZsQ/mqdefault.jpg",
       "views": 497,
-      "likes": 0,
+      "likes": 12,
       "comments": 0
     },
     "p3ZUvKSS114": {
@@ -1370,11 +1390,11 @@
     "FU6CGA4Ub4k": {
       "video_id": "FU6CGA4Ub4k",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "The Mountain Within | Every Step Upward Counts #Motivation #Shorts #Animation",
-      "published_at": "2026-12-21T05:33:13",
+      "title": "",
+      "published_at": "",
       "thumbnail": "https://i.ytimg.com/vi/FU6CGA4Ub4k/mqdefault.jpg",
       "views": 57,
-      "likes": 2,
+      "likes": 0,
       "comments": 0
     },
     "XISno4ffhHk": {
@@ -1440,11 +1460,11 @@
     "P3BkdaA6DRE": {
       "video_id": "P3BkdaA6DRE",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Brick By Brick | Master Your Craft #Motivation #Shorts #Animation",
+      "published_at": "2026-12-23T19:32:53",
       "thumbnail": "https://i.ytimg.com/vi/P3BkdaA6DRE/mqdefault.jpg",
       "views": 67,
-      "likes": 0,
+      "likes": 1,
       "comments": 0
     },
     "DHfypSjhcEQ": {
@@ -1480,13 +1500,33 @@
   },
   "top_videos": [
     {
-      "video_id": "lQFJKZqywtg",
+      "video_id": "G1cb_Xgxgu4",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "Mars Without A Spacesuit | बिना स्पेस सूट के मंगल पर खड़े हों तो? #shorts #mars #space",
+      "published_at": "2026-12-22T19:30:48",
+      "thumbnail": "https://i.ytimg.com/vi/G1cb_Xgxgu4/mqdefault.jpg",
+      "views": 1268,
+      "likes": 10,
+      "comments": 0
+    },
+    {
+      "video_id": "pahMBIryEE8",
+      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
+      "title": "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ? #shorts #facts #science",
+      "published_at": "2026-12-23T19:31:43",
+      "thumbnail": "https://i.ytimg.com/vi/pahMBIryEE8/mqdefault.jpg",
+      "views": 1182,
+      "likes": 9,
+      "comments": 0
+    },
+    {
+      "video_id": "pTRKHC_Yzpg",
       "channel_id": "UCukMepdRdUhz-mubziWuhvA",
-      "title": "Restart Your Life Today | Sonu Sharma #shorts #motivation",
-      "published_at": "2026-12-29T19:32:28",
-      "thumbnail": "https://i.ytimg.com/vi/lQFJKZqywtg/mqdefault.jpg",
-      "views": 1171,
-      "likes": 15,
+      "title": "Build A Million | Vaibhav Sisinty #shorts #motivation",
+      "published_at": "2026-12-30T04:31:54",
+      "thumbnail": "https://i.ytimg.com/vi/pTRKHC_Yzpg/mqdefault.jpg",
+      "views": 1114,
+      "likes": 2,
       "comments": 0
     },
     {
@@ -1572,31 +1612,11 @@
     {
       "video_id": "03a3fjQWMEs",
       "channel_id": "UCPE7iY6gqgVeJNnrWTOiFhQ",
-      "title": "",
-      "published_at": "",
+      "title": "Why One-Size-Fits-All Grades Miss True Genius 🎓⚡ #shorts #mindset",
+      "published_at": "2026-12-15T19:33:16",
       "thumbnail": "https://i.ytimg.com/vi/03a3fjQWMEs/mqdefault.jpg",
       "views": 718,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "_p3OGbKWWYI",
-      "channel_id": "UCEkUhXPBTCLzWtbYPhp9W7A",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/_p3OGbKWWYI/mqdefault.jpg",
-      "views": 636,
-      "likes": 0,
-      "comments": 0
-    },
-    {
-      "video_id": "EbXp68Pj6vY",
-      "channel_id": "UChqxtmrcQbT2FTBTXN4detw",
-      "title": "",
-      "published_at": "",
-      "thumbnail": "https://i.ytimg.com/vi/EbXp68Pj6vY/mqdefault.jpg",
-      "views": 604,
-      "likes": 0,
+      "likes": 8,
       "comments": 0
     }
   ],
