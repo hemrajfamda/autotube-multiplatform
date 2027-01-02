@@ -3592,7 +3592,7 @@
       "height": 1920,
       "file_hash": "57a9893b3977f9ae95c12bb5435ca8ba342835a2fadbb336baad63d169516174",
       "raw_file_hash": "db27fbb74fd1a6e8dbf5930b637a3945fc1f9c5ccb67954580c50417c538a141",
-      "status": "ready",
+      "status": "failed",
       "metadata_received": true,
       "scheduled_at": "2027-01-02 15:00:00",
       "scheduled_timezone": "IST",
@@ -3600,10 +3600,11 @@
       "preview_message_id": "82",
       "youtube_video_id": "",
       "youtube_url": "",
-      "error": "",
+      "error": "('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})",
       "created_at": "2026-12-27 01:57:48",
-      "updated_at": "2026-12-27 01:57:52",
-      "preview_method": "bot_api"
+      "updated_at": "2027-01-02 15:01:19",
+      "preview_method": "bot_api",
+      "upload_started_at": "2027-01-02 15:01:19"
     },
     {
       "job_id": "AT-C5414886E9E3",
